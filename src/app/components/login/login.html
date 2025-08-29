@@ -1,0 +1,82 @@
+<!-- Background -->
+<div class="flex flex-col grow bg-baby-green">
+  <!-- cuadro login -->
+  <div class="flex grow p-10">
+    <!-- aside -->
+    <div class="flex w-8/12 justify-center items-center relative">
+      <div class="flex flex-col w-full h-full gap-3 absolute top-2 left-0">
+        <h3 class="text-2xl">Resolviendo tus PQR con inteligencia y agilidad.</h3>
+        <p class="text-sm">Somos la solución inteligente para tus peticiones,<br /> quejas y reclamos.</p>
+      </div>
+      <div class="flex relative size-70">
+        <img ngSrc="assets/img/login-bot.gif" priority fill alt="">
+      </div>
+    </div>
+    <!-- form -->
+    <div class="flex grow justify-center items-center">
+      <div class="flex flex-col w-sm bg-white shadow-2xl rounded-3xl py-16">
+        <form action="#" class="flex flex-col justify-center grow gap-6" [formGroup]="loginForm">
+          <div class="flex flex-col gap-6">
+            <div class="font-bold text-teal-500 text-center">
+              <span class="text-4xl uppercase">agente ai</span><br/>
+              <span class="text-xl">Gestor de PQR</span>
+            </div>
+            <h2 class="text-2xl font-bold text-neutral-500 text-center">¡Bienvenido!</h2>
+          </div>
+          <div class="flex flex-col items-center gap-8">
+
+            <div class="flex flex-col">
+              <p-floatlabel>
+                <input
+                  type="email"
+                  id="username"
+                  name="username"
+                  pInputText
+                  pSize="small"
+                  autocomplete="on"
+                  formControlName="username">
+                <label for="username">Usuario</label>
+              </p-floatlabel>
+            </div>
+
+            <div class="flex flex-col">
+              <p-floatlabel>
+                <p-password
+                  [feedback]="false"
+                  [toggleMask]="true"
+                  inputId="password"
+                  name="password"
+                  size="small"
+                  autocomplete="on"
+                  formControlName="password"/>
+                <label for="password">Contraseña</label>
+              </p-floatlabel>
+
+              <a href="#" class="text-teal-500 hover:underline">
+                <span class="text-xs">¿Olvidaste tu contraseña?</span>
+              </a>
+            </div>
+
+            <p-button
+              label="Iniciar sesión"
+              class="self-center"
+              size="small"
+              (onClick)="auth_click()" />
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- informacion de pie de pagína -->
+<div class="flex w-full py-2 justify-center text-gray-500 bg-white gap-4 text-xs">
+  <p>© 2025 ISES Todos los derechos reservados.</p>
+  <a href="#" class="hover:underline">Política de Privacidad</a>
+  <a href="#" class="hover:underline">Términos y Condiciones</a>
+  <a href="#" class="hover:underline">Contáctanos</a>
+</div>
+
+<p-block-ui [blocked]="blockUI()" [className]="'flex justify-center items-center'">
+  <p-progress-spinner ariaLabel="loading"/>
+</p-block-ui>

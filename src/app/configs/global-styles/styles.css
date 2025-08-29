@@ -1,0 +1,12 @@
+/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+@import "typeface-montserrat";
+@import "typeface-roboto";
+@import "primeicons/primeicons.css";
+@plugin "tailwindcss-primeui";
+
+@theme {
+  --font-sans: "Montserrat";
+  --font-display: "Roboto";
+  --color-baby-green: #ddf6f3
+}

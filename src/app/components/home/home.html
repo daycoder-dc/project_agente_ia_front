@@ -1,0 +1,11 @@
+<div class="flex grow justify-between p-1 gap-1">
+  <h1 class="text-xl text-bold text-blue-400">Home</h1>
+  <p-button
+    label="log out"
+    size="small"
+    (onClick)="logout_click()"/>
+</div>
+
+<p-blockui [blocked]="blockUI()" [className]="'flex justify-center items-center'">
+  <p-progress-spinner></p-progress-spinner>
+</p-blockui>
