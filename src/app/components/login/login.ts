@@ -3,7 +3,6 @@ import { ProgressSpinner } from "primeng/progressspinner";
 import { Component, inject, signal } from "@angular/core";
 import { NgOptimizedImage } from "@angular/common";
 import { HttpClient } from "@angular/common/http";
-import { FloatLabel } from "primeng/floatlabel";
 import { InputText } from "primeng/inputtext";
 import { Password } from "primeng/password";
 import { BlockUI } from "primeng/blockui";
@@ -23,7 +22,6 @@ import { Button } from "primeng/button";
   imports: [
     ReactiveFormsModule,
     ProgressSpinner,
-    FloatLabel,
     NgOptimizedImage,
     InputText,
     Password,
