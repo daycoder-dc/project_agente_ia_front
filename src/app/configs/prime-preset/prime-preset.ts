@@ -10,7 +10,7 @@ export const customPreset = definePreset(Material, {
       colorScheme: {
         light: {
           root: {
-            hoverBorderColor: "{teal.500}",
+            hoverBorderColor: "{primary.200}",
             focusRing: {
               width: "1px",
               color: "none"
@@ -24,56 +24,72 @@ export const customPreset = definePreset(Material, {
         sm: {
           paddingY: '0.3rem'
         }
+      },
+      colorScheme: {
+        light: {
+          root: {
+            primary: {
+              background: "{primary.500}"
+            }
+          }
+        }
+      }
+    },
+    menu: {
+      item: {
+        padding: '0.5rem 0.1rem',
+        focusBackground: '{primary.50}',
+      },
+      list: {
+        padding: '0.3rem 0.1rem'
       }
     }
   },
   semantic: {
     primary: {
-      50: '{teal.50}',
+      50: '#ddf6f3',
       100: '{teal.100}',
-      200: '{teal.200}',
+      200: '#7fd6cc',
       300: '{teal.300}',
       400: '{teal.400}',
-      500: '{teal.500}',
+      500: '#00ae9a',
       600: '{teal.600}',
       700: '{teal.700}',
       800: '{teal.800}',
       900: '{teal.900}',
       950: '{teal.950}'
     },
-    semantic: {
-      colorScheme: {
-        light: {
-          surface: {
-            0: '#ffffff',
-            50: '{teal.50}',
-            100: '{teal.100}',
-            200: '{teal.200}',
-            300: '{teal.300}',
-            400: '{teal.400}',
-            500: '{teal.500}',
-            600: '{teal.600}',
-            700: '{teal.700}',
-            800: '{teal.800}',
-            900: '{teal.900}',
-            950: '{teal.950}'
-          }
-        },
-        dark: {
-          surface: {
-            0: '#ffffff',
-            50: '{slate.50}',
-            100: '{slate.100}',
-            200: '{slate.200}',
-            300: '{slate.300}',
-            400: '{slate.400}',
-            500: '{slate.500}',
-            600: '{slate.600}',
-            700: '{slate.700}',
-            800: '{slate.800}',
-            900: '{slate.900}',
-            950: '{slate.950}'
-          }
+    colorScheme: {
+      light: {
+        surface: {
+          0: '#ffffff',
+          50: '{primary.50}',
+          100: '{primary.100}',
+          200: '{primary.200}',
+          300: '{primary.300}',
+          400: '{primary.400}',
+          500: '{primary.500}',
+          600: '{primary.600}',
+          700: '{primary.700}',
+          800: '{primary.800}',
+          900: '{primary.900}',
+          950: '{primary.950}'
+        }
+      },
+      dark: {
+        surface: {
+          0: '#ffffff',
+          50: '{slate.50}',
+          100: '{slate.100}',
+          200: '{slate.200}',
+          300: '{slate.300}',
+          400: '{slate.400}',
+          500: '{slate.500}',
+          600: '{slate.600}',
+          700: '{slate.700}',
+          800: '{slate.800}',
+          900: '{slate.900}',
+          950: '{slate.950}'
         }
       }
     }

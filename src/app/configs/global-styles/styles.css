@@ -4,9 +4,13 @@
 @import "typeface-roboto";
 @import "primeicons/primeicons.css";
 @plugin "tailwindcss-primeui";
+@custom-variant dark (&:where(.mode-dark, .mode-dark *));
 
 @theme {
   --font-sans: "Montserrat";
   --font-display: "Roboto";
-  --color-baby-green: #ddf6f3
+  --color-primary-50: #ddf6f3;
+  --color-primary-200: #7fd6cc;
+  --color-primary-500: #00ae9a;
 }
+

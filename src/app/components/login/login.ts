@@ -1,11 +1,11 @@
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { ProgressSpinner } from "primeng/progressspinner";
-import { Component, inject, signal } from "@angular/core";
+import { BlockUIService } from "@service/blockui-service";
+import { SwalService } from "@service/swal-service";
 import { NgOptimizedImage } from "@angular/common";
 import { HttpClient } from "@angular/common/http";
+import { Component, inject } from "@angular/core";
 import { InputText } from "primeng/inputtext";
 import { Password } from "primeng/password";
-import { BlockUI } from "primeng/blockui";
 import { Router } from "@angular/router";
 import { Button } from "primeng/button";
 
@@ -21,45 +21,87 @@ import { Button } from "primeng/button";
   `,
   imports: [
     ReactiveFormsModule,
-    ProgressSpinner,
     NgOptimizedImage,
     InputText,
     Password,
-    BlockUI,
     Button,
-],
+  ]
 })
 export class Login {
+  private readonly blockUI = inject(BlockUIService);
+  private readonly swal = inject(SwalService);
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
 
-  protected readonly blockUI = signal(false);
-
   protected readonly loginForm = new FormGroup({
-    username: new FormControl<string>("", { nonNullable: true, validators: [
-      Validators.required
-    ] }),
-    password: new FormControl<string>("", { nonNullable: true, validators: [
-      Validators.required
-    ] })
+    username: new FormControl<string>("", {
+      nonNullable: true, validators: [
+        Validators.required
+      ]
+    }),
+    password: new FormControl<string>("", {
+      nonNullable: true, validators: [
+        Validators.required
+      ]
+    })
   });
 
   protected auth_click() {
-    this.blockUI.set(true);
+    const form = this.loginForm;
+    let hasError = false;
 
+    for (const controlName in form.controls) {
+      const control = form.get(controlName);
+
+      if (control) {
+        control.markAsTouched();
+
+        if (control.hasError("required")) {
+          hasError = true;
+        }
+      }
+    }
+
+    if (hasError) {
+      console.error("campos requeridos");
+      return;
+    }
+
+    this.blockUI.show()
     const obs = this.http.post("v1/usuarios/auth", {
-      correo: this.loginForm.controls.username.value,
-      password: this.loginForm.controls.password.value
+      correo: form.controls.username.value,
+      password: form.controls.password.value
     });
 
     obs.subscribe({
       next: () => {
-        this.blockUI.set(false);
+        this.blockUI.hide();
         this.router.navigate(['/home']);
       },
-      error: (_) => {
-        this.blockUI.set(false);
+      error: (error) => {
+        console.error(error);
+
+        this.blockUI.hide();
+        this.swal.show({
+          icon: "error",
+          html: `
+            <div>
+              <p class="text-sm"><strong>Usuario</strong> o <Strong>contraseña</Strong> incorrectos.</p>
+              <p class="text-xs">Verifica e inténtalo nuevamente.</p>
+            </div>
+          `
+        });
       },
-    })
+    });
+  }
+
+  protected isInvalid(controlName: string) {
+    const control = this.loginForm.get(controlName);
+
+    if (control) {
+      return control.hasError("required") && control.touched;
+    }
+
+    return true;
   }
 }

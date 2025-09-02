@@ -1,11 +1,13 @@
-<div class="flex grow justify-between p-1 gap-1">
-  <h1 class="text-xl text-bold text-blue-400">Home</h1>
-  <p-button
-    label="log out"
-    size="small"
-    (onClick)="logout_click()"/>
-</div>
+<!-- Barra de menus -->
+<home-topBar />
 
-<p-blockui [blocked]="blockUI()" [className]="'flex justify-center items-center'">
-  <p-progress-spinner></p-progress-spinner>
-</p-blockui>
+<!-- Contenido del home -->
+<div class="flex grow">
+  <!-- menú -->
+  <home-menu />
+
+  <!-- content view -->
+  <div class="flex grow overflow-auto">
+    <router-outlet />
+  </div>
+</div>

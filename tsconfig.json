@@ -17,7 +17,8 @@
     "paths": {
       "@component/*": ["./src/app/components/*"],
       "@config/*": ["./src/app/configs/*"],
-      "@guard/*": ["./src/app/guards/*"]
+      "@guard/*": ["./src/app/guards/*"],
+      "@service/*": ["./src/app/services/*"]
     }
   },
   "angularCompilerOptions": {

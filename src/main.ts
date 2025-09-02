@@ -1,7 +1,8 @@
-import { provideHttpClient, withFetch, withInterceptors, withXsrfConfiguration } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideAnimationsAsync } from "@angular/platform-browser/animations/async";
 import { requestInterceptor } from "@config/interceptors/request-interceptor";
 import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideSweetAlert2 } from "@sweetalert2/ngx-sweetalert2";
 import { bootstrapApplication } from '@angular/platform-browser';
 import { customPreset } from "@config/prime-preset/prime-preset";
 import { ApplicationConfig, provideBrowserGlobalErrorListeners,
@@ -10,7 +11,6 @@ import { routes } from './app/routes/app.routes';
 import { providePrimeNG } from "primeng/config";
 import { es } from "primelocale/js/es.js";
 import { App } from './app/app';
-
 
 const appConfig: ApplicationConfig = {
   providers: [
@@ -22,10 +22,6 @@ const appConfig: ApplicationConfig = {
     provideAnimationsAsync(),
     provideHttpClient(
       withFetch(),
-      withXsrfConfiguration({
-        cookieName: 'token',
-        headerName: 'X-Custom-Xsrf-Header'
-      }),
       withInterceptors([ requestInterceptor ])
     ),
     providePrimeNG({
@@ -43,6 +39,10 @@ const appConfig: ApplicationConfig = {
         tooltip: 1100   // tooltip
       },
       translation: es
+    }),
+    provideSweetAlert2({
+      fireOnInit: false,
+      dismissOnDestroy: true
     })
   ]
 }

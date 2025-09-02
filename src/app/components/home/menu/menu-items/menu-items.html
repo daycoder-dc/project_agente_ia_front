@@ -1,0 +1,28 @@
+<ul>
+  @for (item of items(); track $index) {
+    <li class="px-0 py-2 hover:bg-primary-50 cursor-context-menu select-none" (click)="toggle(item)">
+      <div class="flex items-center min-w-40">
+        @if (item.icon) {
+          <i class="size-4 my-0 mx-3 pi text-orange-300" [class]="item.icon"></i>
+        } @else {
+          <i class="size-4 my-0 mx-3 pi pi-circle-on text-xs! text-orange-300"></i>
+        }
+        <div class="flex grow">
+          @if (item.path) {
+            <a [routerLink]="item.path" [replaceUrl]="true" class="grow text-sm mr-2">{{ item.label }}</a>
+          } @else {
+            <span class="grow text-sm mr-2">{{ item.label }}</span>
+          }
+        </div>
+        @if (item.items && item.items.length > 0) {
+          <i class="pi mx-2" [class]="!item.show ? 'pi-angle-right' : 'pi-angle-down'"></i>
+        }
+      </div>
+    </li>
+    @if (item.items) {
+      <li class="select-none" [class]="!item.show ? 'hidden' : 'ml-3 animate-fadein'">
+        <menu-items [items]="item.items" />
+      </li>
+    }
+  }
+</ul>

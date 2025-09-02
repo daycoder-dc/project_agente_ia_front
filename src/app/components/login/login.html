@@ -1,5 +1,5 @@
-<!-- Background -->
-<div class="flex flex-col grow bg-baby-green">
+<!-- main -->
+<div class="flex flex-col grow bg-primary-50">
   <!-- cuadro login -->
   <div class="flex grow p-10">
     <!-- aside -->
@@ -17,7 +17,7 @@
       <div class="flex flex-col w-sm bg-white shadow-2xl rounded-3xl py-8">
         <form action="#" class="flex flex-col justify-center grow gap-6" [formGroup]="loginForm">
           <div class="flex flex-col gap-6">
-            <div class="font-bold text-teal-500 text-center">
+            <div class="font-bold text-primary-500 text-center">
               <span class="text-4xl">AGENTE IA<br/>Gestor de PQR</span>
             </div>
 
@@ -30,7 +30,13 @@
               <div class="flex flex-col min-w-2xs gap-1">
                 <label for="username" class="text-sm ml-4 text-neutral-500">Usuario:</label>
                 <input type="email" id="username" name="username" pInputText pSize="small" autocomplete="off"
-                  class="w-full" formControlName="username" [maxlength]="250">
+                  class="w-full" formControlName="username" [maxlength]="250" [invalid]="isInvalid('username')">
+                @if (isInvalid("username")) {
+                  <small class="text-orange-500 flex items-center gap-1 ml-4">
+                    <i class="pi pi-exclamation-circle"></i>
+                    <span>Ingresa tu correo electronico</span>
+                  </small>
+                }
               </div>
 
               <!-- Campo de contraseña -->
@@ -38,10 +44,17 @@
                 <div class="flex flex-col min-w-2xs gap-1">
                   <label for="password" class="text-sm ml-4 text-neutral-500">Contraseña:</label>
                   <p-password [feedback]="false" [toggleMask]="true" inputId="password" name="password" size="small"
-                    autocomplete="off"  formControlName="password" [maxLength]="250" inputStyleClass="w-full"/>
+                    autocomplete="off"  formControlName="password" [maxLength]="250" inputStyleClass="w-full"
+                    [invalid]="isInvalid('password')"/>
+                  @if (isInvalid("password")) {
+                    <small class="text-orange-500 flex items-center gap-1 ml-4">
+                      <i class="pi pi-exclamation-circle"></i>
+                      <span>Ingresa tu contraseña</span>
+                    </small>
+                  }
                 </div>
 
-                <a href="#" class="text-teal-500 hover:underline">
+                <a href="#" class="text-primary-200 hover:underline">
                   <span class="text-xs ml-4">¿Olvidaste tu contraseña?</span>
                 </a>
               </div>
@@ -63,7 +76,3 @@
   <a href="#" class="hover:underline">Términos y Condiciones</a>
   <a href="#" class="hover:underline">Contáctanos</a>
 </div>
-
-<p-block-ui [blocked]="blockUI()" [className]="'flex justify-center items-center'">
-  <p-progress-spinner ariaLabel="loading" />
-</p-block-ui>
