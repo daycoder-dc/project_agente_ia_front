@@ -14,7 +14,7 @@ export class TopBarService {
 
   public cerrar_sesion() {
     this.blockUIService.show();
-    this.http.get("v1/usuarios/auth/log-out").subscribe(() => {
+    this.http.get("v1/auth/log-out").subscribe(() => {
       timer(1000).subscribe(() => {
         this.blockUIService.hide();
         this.router.navigate(["/"]);

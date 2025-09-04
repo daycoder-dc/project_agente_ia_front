@@ -8,7 +8,7 @@ import { Menu } from "primeng/menu";
 
 @Component({
   selector: "home-topBar",
-  templateUrl: "./topBar.html",
+  templateUrl: "./topbar.html",
   styles: `
     :host {
       display: flex;

@@ -1,0 +1,6 @@
+services:
+  app:
+    image: front-hla:latest
+    container_name: front-hla
+    ports:
+      - 4200:80

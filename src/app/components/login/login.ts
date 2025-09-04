@@ -68,7 +68,7 @@ export class Login {
     }
 
     this.blockUI.show()
-    const obs = this.http.post("v1/usuarios/auth", {
+    const obs = this.http.post("v1/auth/log-in", {
       correo: form.controls.username.value,
       password: form.controls.password.value
     });

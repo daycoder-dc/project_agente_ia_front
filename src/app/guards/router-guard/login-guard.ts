@@ -12,7 +12,7 @@ export const LoginGuard: CanActivateFn = async () => {
   if (cookies.get("rubbing") == "") {
     try {
       await lastValueFrom(
-        http.get("v1/usuarios/auth")
+        http.get("v1/auth")
       );
 
       return router.createUrlTree(["/home"]);

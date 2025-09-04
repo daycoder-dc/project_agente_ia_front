@@ -9,7 +9,7 @@ export const HomeGuard: CanActivateFn = async () => {
 
   try {
     await lastValueFrom(
-      http.get("v1/usuarios/auth")
+      http.get("v1/auth")
     );
   } catch (error) {
     return router.createUrlTree(["/"]);

@@ -3,7 +3,6 @@ import { Component, inject, signal } from "@angular/core";
 import { ProgressSpinner } from "primeng/progressspinner";
 import { SwalService } from "@service/swal-service";
 import { HttpClient } from "@angular/common/http";
-import { Button } from "primeng/button";
 
 @Component({
   selector: "home-menu",
@@ -16,7 +15,6 @@ import { Button } from "primeng/button";
   imports: [
     ProgressSpinner,
     MenuItems,
-    Button,
   ]
 })
 export class MenuCustom {
@@ -31,7 +29,7 @@ export class MenuCustom {
   }
 
   private async fetchMenu() {
-    const path = "v1/modulos/menus/get-menu";
+    const path = "v1/menus/get-menu";
 
     this.http.get<MenuItemType[]>(path).subscribe({
       next: (res) => {
