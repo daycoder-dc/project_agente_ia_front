@@ -43,6 +43,49 @@ export const customPreset = definePreset(Material, {
       list: {
         padding: '0.3rem 0.1rem'
       }
+    },
+    dialog: {
+      root: {
+        shadow: "0px 0px 3px 1px rgba(31,31,31,0.5)",
+      }
+    },
+    panelmenu: {
+      panel: {
+        borderColor: "oklch(92.2% 0 0)"
+      },
+      item: {
+        padding: ".6rem .7rem",
+        color: "#313131",
+        focusBackground: "#ddf6f3",
+        focusColor: "#313131"
+      },
+    },
+    toggleswitch: {
+      root: {
+        width: '2rem',
+        height: '0.5rem'
+      },
+      handle: {
+        size: "1rem"
+      }
+    },
+    tooltip: {
+      root: {
+        background: 'var(--color-neutral-200)',
+        color: 'var(--color-neutral-700)',
+        shadow: 'none'
+      },
+      css: `
+        .p-tooltip-text {
+          font-size: 10pt;
+          font-weight: 600;
+        }
+      `
+    },
+    checkbox: {
+      root: {
+        borderColor: 'var(--color-neutral-300)'
+      }
     }
   },
   semantic: {

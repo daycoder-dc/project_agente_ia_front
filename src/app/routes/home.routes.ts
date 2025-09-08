@@ -13,7 +13,7 @@ export const HomeRoutes: Routes = [
   },
   {
     path: "roles-y-permisos",
-    loadComponent: () => import("@component/roles-permisos/roles/roles")
+    loadComponent: () => import("@component/roles/roles")
       .then(c => c.Roles)
   }
 ];

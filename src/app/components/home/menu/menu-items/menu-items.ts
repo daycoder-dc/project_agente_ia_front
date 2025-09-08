@@ -1,5 +1,6 @@
 import { Component, model } from "@angular/core";
 import { RouterLink } from "@angular/router";
+import { MenuType } from "./type/menu-type";
 
 @Component({
   selector: "menu-items",
@@ -9,19 +10,9 @@ import { RouterLink } from "@angular/router";
   ]
 })
 export class MenuItems {
-  public readonly items = model.required<MenuItemType[]>();
+  public readonly items = model.required<MenuType[]>();
 
-  protected toggle(item: MenuItemType) {
+  protected toggle(item: MenuType) {
     item.show = !item.show;
   }
-}
-
-export type MenuItemType = {
-  id: number;
-  label: string;
-  orden: number;
-  icon?: string;
-  path?: string;
-  items?: MenuItemType[];
-  show?: boolean;
 }

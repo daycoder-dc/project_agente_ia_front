@@ -1,8 +1,9 @@
-import { MenuItems, MenuItemType } from "./menu-items/menu-items";
-import { Component, inject, signal } from "@angular/core";
+import { Component, inject, signal, viewChild } from "@angular/core";
+import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { ProgressSpinner } from "primeng/progressspinner";
-import { SwalService } from "@service/swal-service";
-import { HttpClient } from "@angular/common/http";
+import { UsuarioService } from "@service/usuario-service";
+import { MenuItems } from "./menu-items/menu-items";
+import { Button } from "primeng/button";
 
 @Component({
   selector: "home-menu",
@@ -14,39 +15,33 @@ import { HttpClient } from "@angular/common/http";
   `,
   imports: [
     ProgressSpinner,
+    SwalComponent,
     MenuItems,
+    Button,
   ]
 })
 export class MenuCustom {
-  protected readonly items = signal<MenuItemType[]>([]);
+  private readonly swal = viewChild.required<SwalComponent>("mySwal");
+
+  protected readonly usuarioService = inject(UsuarioService);
   protected readonly expand_menu = signal(false);
 
-  private readonly swal = inject(SwalService);
-  private readonly http = inject(HttpClient);
-
   ngOnInit() {
-    this.fetchMenu();
-  }
+    const swal = this.swal();
 
-  private async fetchMenu() {
-    const path = "v1/menus/get-menu";
-
-    this.http.get<MenuItemType[]>(path).subscribe({
-      next: (res) => {
-        this.items.set(res);
-      },
+    this.usuarioService.fetchMenu.subscribe({
       error: (error) => {
-        console.error(error);
-
-        this.swal.show({
+        swal.update({
           icon: "error",
-          text: error.statusText
+          text: `Ocurrio un error interno: ${error.statusText ?? '500'}`
         });
+
+        swal.fire();
       }
     });
   }
 
-  protected menu_expand() {
-
+  protected get items() {
+    return this.usuarioService.getMenus();
   }
 }

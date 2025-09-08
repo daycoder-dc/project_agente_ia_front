@@ -1,0 +1,32 @@
+<div class="flex flex-col grow" [ngClass]="getMenuClass">
+  @for (form of getMenu.controls; track $index) {
+    @let has_submenu = form.controls.submenu.length > 0;
+    @let nombre = form.controls.nombre.value;
+    @let expanded = form.controls.expanded.value;
+
+    <div class="flex flex-col" [formGroup]="form.controls.permisos">
+      <div class="flex px-3 py-1.5 w-full rounded-lg hover:bg-primary-50" [ngClass]="getItemClass">
+        <div class="flex grow items-center gap-2 select-none" (click)="item_click(form)">
+          @if (has_submenu) {
+            @if (expanded == true) {
+              <i class="pi pi-angle-down"></i>
+            } @else {
+              <i class="pi pi-angle-right"></i>
+            }
+          }
+          <span>{{ nombre }}</span>
+        </div>
+        @if (!has_submenu) {
+          <div class="flex gap-4 self-end pe-2">
+            <p-checkbox [binary]="true" formControlName="p_ver" />
+            <p-checkbox [binary]="true" formControlName="p_crear"/>
+            <p-checkbox [binary]="true" formControlName="p_editar"/>
+          </div>
+        }
+      </div>
+      @if (has_submenu) {
+        <rol-layoutItems [formMenu]="form.controls.submenu" [nivel]="getNivel + 1" [expand]="expanded" />
+      }
+    </div>
+  }
+</div>

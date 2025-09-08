@@ -42,7 +42,7 @@ const appConfig: ApplicationConfig = {
     }),
     provideSweetAlert2({
       fireOnInit: false,
-      dismissOnDestroy: true
+      dismissOnDestroy: true,
     })
   ]
 }

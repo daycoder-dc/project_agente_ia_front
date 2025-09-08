@@ -1,0 +1,69 @@
+import { FormRolMenu } from "@component/roles/layout/rol-layout-service";
+import { FormArray, FormGroup, ReactiveFormsModule } from "@angular/forms";
+import { Component, input } from "@angular/core";
+import { Checkbox } from "primeng/checkbox";
+import { NgClass } from "@angular/common";
+
+@Component({
+  selector: "rol-layoutItems",
+  templateUrl: "./rol-layout-items.html",
+  styles: `
+    :host {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+  `,
+  imports: [
+    ReactiveFormsModule,
+    Checkbox,
+    NgClass
+  ]
+})
+export class RolLayoutItems {
+  public readonly formMenu = input.required<FormArray<FormGroup<FormRolMenu>>>();
+  public readonly nivel = input.required<number>();
+  public readonly expand = input(true);
+
+  protected getMenuClass: Record<string, boolean> = {};
+  protected getItemClass: Record<string, boolean> = {};
+
+  protected ngOnInit() {
+    this.getItemClass = {
+      'bg-neutral-100': this.getNivel == 1,
+      'border': this.getNivel == 1,
+      'border-neutral-300': this.getNivel == 1
+    };
+  }
+
+  protected ngOnChanges() {
+    this.getMenuClass = {
+      'border': this.getNivel > 1 && this.getExpand,
+      'border-neutral-300': this.getNivel > 1 && this.getExpand,
+      'rounded-lg': this.getNivel > 1 && this.getExpand,
+      'gap-2': this.getNivel == 1 && this.getExpand,
+      'h-0': this.getExpand == false,
+      'animate-fadein': this.getExpand == true
+    };
+  }
+
+  public get getMenu() {
+    return this.formMenu();
+  }
+
+  public get getNivel() {
+    return this.nivel();
+  }
+
+  public get getExpand() {
+    return this.expand();
+  }
+
+  public item_click(form: FormGroup<FormRolMenu>) {
+    const expanded = form.controls.expanded.value;
+
+    form.patchValue({
+      expanded: !expanded
+    });
+  }
+}

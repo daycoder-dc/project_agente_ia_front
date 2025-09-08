@@ -1,9 +1,9 @@
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
+import { Component, inject, viewChild } from "@angular/core";
 import { BlockUIService } from "@service/blockui-service";
-import { SwalService } from "@service/swal-service";
 import { NgOptimizedImage } from "@angular/common";
 import { HttpClient } from "@angular/common/http";
-import { Component, inject } from "@angular/core";
 import { InputText } from "primeng/inputtext";
 import { Password } from "primeng/password";
 import { Router } from "@angular/router";
@@ -22,14 +22,16 @@ import { Button } from "primeng/button";
   imports: [
     ReactiveFormsModule,
     NgOptimizedImage,
+    SwalComponent,
     InputText,
     Password,
     Button,
   ]
 })
 export class Login {
+  private readonly swal = viewChild.required<SwalComponent>("mySwal");
+
   private readonly blockUI = inject(BlockUIService);
-  private readonly swal = inject(SwalService);
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
 
@@ -47,6 +49,7 @@ export class Login {
   });
 
   protected auth_click() {
+    const swal = this.swal();
     const form = this.loginForm;
     let hasError = false;
 
@@ -82,8 +85,11 @@ export class Login {
         console.error(error);
 
         this.blockUI.hide();
-        this.swal.show({
+
+        swal.update({
           icon: "error",
+          showCancelButton: false,
+          confirmButtonText: "OK",
           html: `
             <div>
               <p class="text-sm"><strong>Usuario</strong> o <Strong>contraseña</Strong> incorrectos.</p>
@@ -91,6 +97,8 @@ export class Login {
             </div>
           `
         });
+
+        swal.fire();
       },
     });
   }

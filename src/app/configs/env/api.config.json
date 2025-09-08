@@ -1,0 +1,4 @@
+{
+  "backend": "http://localhost:3200",
+  "credentials": true
+}

@@ -1,0 +1,8 @@
+<rol-layuoutModal title="crear rol - permisos" [open]="open()"
+(onSave)="guardar_click()" (onCancel)="cancelar_click()" />
+
+<swal #mySwal width="26rem" padding="0.8rem" [customClass]="{
+    container: 'z-1200!',
+    confirmButton: 'bg-primary-500! py-1!',
+    cancelButton: 'py-1!',
+  }" />
