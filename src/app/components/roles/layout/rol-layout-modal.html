@@ -9,7 +9,7 @@
     <form class="flex flex-col w-full" action="#" [formGroup]="form">
       <div class="flex flex-col gap-1">
         <label for="gerente">Nombre del rol:</label>
-        <input type="text" pInputText pSize="small" class="py-1.5! w-6/12" id="gerencia"
+        <input type="text" pInputText pSize="small" class="w-6/12" id="gerencia"
           name="gerencia" formControlName="nombre" [maxlength]="250" [invalid]="isInvalid('nombre', form)">
         @if (isInvalid('nombre', form)) {
           <small class="text-red-500 ml-3">Requerido</small>

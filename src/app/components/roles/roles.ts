@@ -5,6 +5,9 @@ import { RolDto, RolService, } from "./roles-service";
 import { EditarRol } from "./editar-rol/editar-rol";
 import { CrearRol } from "./crear-rol/crear-rol";
 import { TooltipModule } from "primeng/tooltip";
+import { IconField } from "primeng/iconfield";
+import { InputIcon } from "primeng/inputicon";
+import { InputText } from "primeng/inputtext";
 import { FormsModule } from "@angular/forms";
 import { TableModule } from "primeng/table";
 import { VerRol } from "./ver-rol/ver-rol";
@@ -28,6 +31,9 @@ import { Button } from "primeng/button";
     FormsModule,
     TableModule,
     EditarRol,
+    IconField,
+    InputText,
+    InputIcon,
     DatePipe,
     CrearRol,
     VerRol,

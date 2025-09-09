@@ -4,19 +4,20 @@ import { definePreset } from "@primeuix/themes";
 export const customPreset = definePreset(Material, {
   components: {
     inputtext: {
-      root: {
-        borderRadius: '3rem',
-      },
       colorScheme: {
         light: {
           root: {
             hoverBorderColor: "{primary.200}",
+            disabledBackground: 'var(--color-neutral-100)',
+            disabledColor: 'var(--color-neutral-800)',
+            borderRadius: '3rem',
+            sm: {
+              paddingY: '0.4rem'
+            },
             focusRing: {
               width: "1px",
               color: "none"
             },
-            disabledBackground: 'var(--color-neutral-100)',
-            disabledColor: 'var(--color-neutral-800)'
           }
         }
       }

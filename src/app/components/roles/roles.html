@@ -2,14 +2,28 @@
   <div class="flex justify-center">
     <h1 class="font-bold text-4xl text-neutral-800 text-shadow-lg mx-0 my-8">ROLES Y PERMISOS</h1>
   </div>
-  <div class="flex justify-end px-2">
-    <p-button label="Añadir" icon="pi pi-plus" variant="outlined" size="small"
-    [rounded]="true" severity="info" (onClick)="agregar_rol()"/>
-  </div>
   <div class="flex flex-col">
-    <p-table [value]="rolService.tablaDto()" [tableStyle]="{'min-width': '50rem'}" [rows]="5"
+    <p-table #dtRoles [value]="rolService.tablaDto()" [tableStyle]="{'min-width': '50rem'}" [rows]="5"
       [paginator]="true" [rowsPerPageOptions]="[5, 10, 20]" [showCurrentPageReport]="true"
-      currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros" size="small">
+      currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros" size="small"
+      [globalFilterFields]="['nombre', 'fecha_sistema']">
+      <ng-template #caption>
+        <div class="flex py-2">
+          <div class="flex">
+            <p-iconfield iconPosition="left">
+              <p-inputicon>
+                <i class="pi pi-search"></i>
+              </p-inputicon>
+              <input type="text" pInputText (input)="dtRoles.filterGlobal($event.target.value, 'contains')"
+                placeholder="Buscar" pSize="small">
+            </p-iconfield>
+          </div>
+          <div class="flex grow justify-end px-2">
+            <p-button label="Añadir" icon="pi pi-plus" variant="outlined" size="small"
+            [rounded]="true" severity="info" (onClick)="agregar_rol()"/>
+          </div>
+        </div>
+      </ng-template>
       <ng-template #header>
         <tr>
           <th pSortableColumn="nombre">

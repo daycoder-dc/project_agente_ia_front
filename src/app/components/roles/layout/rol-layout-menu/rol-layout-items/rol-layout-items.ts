@@ -66,4 +66,15 @@ export class RolLayoutItems {
       expanded: !expanded
     });
   }
+
+  public checkbox_change(form: FormGroup<FormRolMenu>) {
+    const editar = form.controls.permisos.controls.p_editar.value;
+    const crear = form.controls.permisos.controls.p_crear.value;
+
+    if (editar && crear) {
+      form.controls.permisos.patchValue({
+        p_ver: true
+      });
+    }
+  }
 }
