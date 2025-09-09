@@ -1,5 +1,5 @@
-import { definePreset } from "@primeuix/themes";
 import Material from "@primeuix/themes/material";
+import { definePreset } from "@primeuix/themes";
 
 export const customPreset = definePreset(Material, {
   components: {
@@ -14,7 +14,9 @@ export const customPreset = definePreset(Material, {
             focusRing: {
               width: "1px",
               color: "none"
-            }
+            },
+            disabledBackground: 'var(--color-neutral-100)',
+            disabledColor: 'var(--color-neutral-800)'
           }
         }
       }
@@ -38,42 +40,67 @@ export const customPreset = definePreset(Material, {
     menu: {
       item: {
         padding: '0.5rem 0.1rem',
-        focusBackground: '{primary.50}',
       },
       list: {
         padding: '0.3rem 0.1rem'
+      },
+      colorScheme: {
+        light: {
+          item: {
+            focusBackground: '{primary.50}',
+          }
+        }
       }
     },
     dialog: {
-      root: {
-        shadow: "0px 0px 3px 1px rgba(31,31,31,0.5)",
+      colorScheme: {
+        light: {
+          root: {
+            shadow: "0px 0px 3px 1px rgba(31,31,31,0.5)",
+          }
+        }
       }
     },
     panelmenu: {
-      panel: {
-        borderColor: "oklch(92.2% 0 0)"
-      },
       item: {
         padding: ".6rem .7rem",
-        color: "#313131",
-        focusBackground: "#ddf6f3",
-        focusColor: "#313131"
       },
+      colorScheme: {
+        light: {
+          panel: {
+            borderColor: "oklch(92.2% 0 0)"
+          },
+          item: {
+            color: "#313131",
+            focusBackground: "#ddf6f3",
+            focusColor: "#313131"
+          }
+        }
+      }
     },
     toggleswitch: {
-      root: {
-        width: '2rem',
-        height: '0.5rem'
-      },
-      handle: {
-        size: "1rem"
+      colorScheme: {
+        light: {
+          root: {
+            width: '2rem',
+            height: '0.5rem',
+            background: 'var(--color-neutral-200)'
+          },
+          handle: {
+            size: "1rem"
+          }
+        }
       }
     },
     tooltip: {
-      root: {
-        background: 'var(--color-neutral-200)',
-        color: 'var(--color-neutral-700)',
-        shadow: 'none'
+      colorScheme: {
+        light: {
+          root: {
+            background: 'var(--color-neutral-200)',
+            color: 'var(--color-neutral-700)',
+            shadow: 'none'
+          },
+        }
       },
       css: `
         .p-tooltip-text {
@@ -83,24 +110,30 @@ export const customPreset = definePreset(Material, {
       `
     },
     checkbox: {
-      root: {
-        borderColor: 'var(--color-neutral-300)'
+      colorScheme: {
+        light: {
+          root: {
+            borderColor: 'var(--color-neutral-300)',
+            disabledBackground: 'var(--color-neutral-300)',
+            checkedDisabledBorderColor: 'var(--color-neutral-300)'
+          },
+        }
       }
     }
   },
   semantic: {
     primary: {
       50: '#ddf6f3',
-      100: '{teal.100}',
+      100: 'oklch(95.3% 0.051 180.801)',
       200: '#7fd6cc',
-      300: '{teal.300}',
-      400: '{teal.400}',
+      300: 'oklch(85.5% 0.138 181.071)',
+      400: 'oklch(77.7% 0.152 181.912)',
       500: '#00ae9a',
-      600: '{teal.600}',
-      700: '{teal.700}',
-      800: '{teal.800}',
-      900: '{teal.900}',
-      950: '{teal.950}'
+      600: 'oklch(60% 0.118 184.704)',
+      700: 'oklch(51.1% 0.096 186.391)',
+      800: 'oklch(43.7% 0.078 188.216)',
+      900: 'oklch(38.6% 0.063 188.416)',
+      950: 'oklch(38.6% 0.063 188.416)'
     },
     colorScheme: {
       light: {

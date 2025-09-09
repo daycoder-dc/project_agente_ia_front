@@ -14,3 +14,19 @@
   --color-primary-500: #00ae9a;
 }
 
+/* Personalización de la tabla */
+.p-datatable {
+  @apply border border-primary-500 rounded-xl pt-1 px-3 m-5;
+}
+
+.p-datatable .p-datatable-table .p-datatable-tbody tr {
+  @apply hover:bg-primary-50;
+}
+
+.p-datatable .p-datatable-table .p-datatable-tbody tr td {
+  @apply border-primary-500;
+}
+
+.p-datatable .p-datatable-table .p-datatable-thead tr th {
+  @apply border-primary-500;
+}

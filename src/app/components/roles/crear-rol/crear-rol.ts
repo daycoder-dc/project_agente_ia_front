@@ -1,10 +1,7 @@
 import { RolLayoutModal } from "@component/roles/layout/rol-layout-modal";
 import { Component, inject, model, viewChild } from "@angular/core";
-import { RolLayoutService } from "../layout/rol-layout-service";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
-import { BlockUIService } from "@service/blockui-service";
-import { HttpClient } from "@angular/common/http";
-import { RolesService } from "../roles-service";
+import { RolService } from "../roles-service";
 
 @Component({
   selector: "rol-crear",
@@ -17,40 +14,28 @@ import { RolesService } from "../roles-service";
   imports: [
     RolLayoutModal,
     SwalComponent,
-  ],
-  providers: [
-    RolLayoutService,
   ]
 })
 export class CrearRol {
   public readonly open = model.required<boolean>();
 
   private readonly swal = viewChild.required<SwalComponent>("mySwal");
-  private readonly rolLayoutService = inject(RolLayoutService);
-  private readonly block = inject(BlockUIService);
-  private readonly http = inject(HttpClient);
-  private readonly rolesService = inject(RolesService);
+  private readonly rolService = inject(RolService);
 
-  protected reset_form() {
-    const form = this.rolLayoutService.formRol;
-
-    const reset_menu_recursivo = (menu: typeof form.controls.menu) => {
-      for (const item of menu.controls) {
-        item.controls.expanded.reset();
-        item.controls.permisos.reset();
-        reset_menu_recursivo(item.controls.submenu);
-      }
-    }
-
-    reset_menu_recursivo(form.controls.menu);
-    form.controls.id.reset();
-    form.controls.nombre.reset();
+  protected ngOnInit() {
+    const form = this.rolService.nuevoFormRol();
+    this.rolService.formulario.set(form);
   }
 
   protected guardar_click() {
+    const form = this.rolService.formulario();
     const swal = this.swal();
-    const form = this.rolLayoutService.formRol;
     let hasError = false;
+
+    if (form == null) {
+      console.error("Formulario nulo");
+      return;
+    }
 
     for (const name in form.controls) {
       const control = form.get(name);
@@ -90,46 +75,42 @@ export class CrearRol {
     swal.update({
       icon: "question",
       text: "¿Estás seguro de guardar este rol?",
-      showCancelButton: true,
+      showDenyButton: true,
       confirmButtonText: 'Sí',
-      cancelButtonText: 'No',
+      denyButtonText: 'No',
     });
 
     swal.fire().then((res) => {
-      if (res) {
-        this.block.show();
-        this.http.post("v1/roles/create", data).subscribe({
+      if (res.isConfirmed) {
+        this.rolService.fetch_guardar_rol(data).subscribe({
           complete: () => {
-            this.block.hide();
-            this.reset_form();
-            this.cancelar_click();
-
             swal.update({
               icon: "success",
               text: "¡Guardado exitosamente!",
-              showCancelButton: false,
+              showDenyButton: false,
               confirmButtonText: "OK"
             });
 
-            swal.fire().then((ok) => {
-              if (ok) {
-                this.rolesService.fetch_roles.subscribe();
+            swal.fire().then((res) => {
+              if (res.isConfirmed) {
+                this.open.set(false);
+                this.rolService.fetch_roles.subscribe();
               }
             });
           },
           error: (error) => {
-            console.error(error);
-
-            this.block.hide();
-            this.reset_form();
-            this.cancelar_click();
-
             swal.update({
               icon: "error",
-              text: `Ocurrio un error interno: ${error.statusText ?? '500'}`,
-              showCancelButton: false,
+              text: `Error: ${error.statusText ?? '500'}`,
+              showDenyButton: false,
               confirmButtonText: "OK"
             });
+
+            if (error.status == 403) {
+              swal.update({
+                text: `Error: ${ error.error?.error?.message ?? 'No se pudo guardar el rol' }`,
+              });
+            }
 
             swal.fire();
           }
@@ -139,7 +120,6 @@ export class CrearRol {
   }
 
   protected cancelar_click() {
-    this.reset_form();
     this.open.set(false);
   }
 }

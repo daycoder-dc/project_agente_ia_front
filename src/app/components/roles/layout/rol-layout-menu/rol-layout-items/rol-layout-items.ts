@@ -1,5 +1,5 @@
-import { FormRolMenu } from "@component/roles/layout/rol-layout-service";
 import { FormArray, FormGroup, ReactiveFormsModule } from "@angular/forms";
+import { FormRolMenu } from "@component/roles/roles-service";
 import { Component, input } from "@angular/core";
 import { Checkbox } from "primeng/checkbox";
 import { NgClass } from "@angular/common";

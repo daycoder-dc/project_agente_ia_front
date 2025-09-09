@@ -18,9 +18,22 @@
       <rol-layoutMenu [formMenu]="form.controls.menu"/>
       <div class="flex justify-center gap-6">
         <p-button label="Cancelar" (onClick)="cancelar_click()" size="small" variant="outlined"
-          [rounded]="true" severity="warn" icon="pi pi-ban" />
-        <p-button label="Guardar" (onClick)="guardar_click()" size="small" variant="outlined"
-          [rounded]="true" icon="pi pi-check" />
+          [rounded]="true" severity="danger" icon="pi pi-ban" />
+
+        @if (!ver_modo) {
+          @if (editar_modo) {
+            <p-button label="Guardar" (onClick)="guardar_click()" size="small" variant="outlined"
+              [rounded]="true" icon="pi pi-check" [hidden]="!editable()" />
+          } @else {
+            <p-button label="Guardar" (onClick)="guardar_click()" size="small" variant="outlined"
+              [rounded]="true" icon="pi pi-check" />
+          }
+        }
+
+        @if (editar_modo && !editable()) {
+          <p-button label="Editar" (onClick)="editar_click()" size="small" variant="outlined"
+            [rounded]="true" icon="pi pi-pencil" severity="warn" />
+        }
       </div>
     </form>
   </ng-template>

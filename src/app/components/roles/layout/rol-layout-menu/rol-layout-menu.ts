@@ -1,6 +1,6 @@
 import { RolLayoutItems } from "./rol-layout-items/rol-layout-items";
+import { FormRolMenu } from "@component/roles/roles-service";
 import { FormArray, FormGroup } from "@angular/forms";
-import { FormRolMenu } from "../rol-layout-service";
 import { Component, input } from "@angular/core";
 
 @Component({
