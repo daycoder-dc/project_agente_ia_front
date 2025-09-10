@@ -1,7 +1,11 @@
 <div class="flex grow flex-col">
+  <!-- Título -->
   <div class="flex justify-center">
-    <h1 class="font-bold text-4xl text-neutral-800 text-shadow-lg mx-0 my-8">ROLES Y PERMISOS</h1>
+    <h1 class="font-bold text-neutral-800 text-shadow-lg my-8">
+      <span class="text-4xl">ROLES Y PERMISOS</span>
+    </h1>
   </div>
+  <!-- Tabla -->
   <div class="flex flex-col">
     <p-table #dtRoles [value]="rolService.tablaDto()" [tableStyle]="{'min-width': '50rem'}" [rows]="5"
       [paginator]="true" [rowsPerPageOptions]="[5, 10, 20]" [showCurrentPageReport]="true"
@@ -28,18 +32,18 @@
         <tr>
           <th pSortableColumn="nombre">
             <div class="flex items-center gap-2">
-              <span class="uppercase">Nombre del rol</span>
+              <span class="uppercase">nombre del rol</span>
               <p-sortIcon field="nombre"/>
             </div>
           </th>
           <th pSortableColumn="fecha_sistema">
             <div class="flex items-center gap-2">
-              <span class="uppercase">Fecha de creación</span>
+              <span class="uppercase">fecha de creación</span>
               <p-sortIcon field="fecha_sistema"/>
             </div>
           </th>
           <th class="text-center!">
-            <span class="uppercase">Acciones</span>
+            <span class="uppercase">acciones</span>
           </th>
         </tr>
       </ng-template>

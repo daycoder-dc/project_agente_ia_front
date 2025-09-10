@@ -1,7 +1,8 @@
+import { Component, inject, input, model } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { RolLayoutModal } from "../layout/rol-layout-modal";
-import { Component, inject, input, model } from "@angular/core";
-import { RolDto, RolService } from "../roles-service";
+import { RolService } from "../roles-service";
+import { RolDto } from "@type/rol-dto";
 
 @Component({
   selector: "rol-ver",

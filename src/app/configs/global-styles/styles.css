@@ -16,7 +16,11 @@
 
 /* Personalización de la tabla */
 .p-datatable {
-  @apply border border-primary-500 rounded-xl pt-1 px-3 m-5;
+  @apply border border-primary-200 rounded-xl pt-1 px-3 m-5;
+}
+
+.p-datatable .p-datatable-header {
+  @apply border-primary-200;
 }
 
 .p-datatable .p-datatable-table .p-datatable-tbody tr {
@@ -24,9 +28,21 @@
 }
 
 .p-datatable .p-datatable-table .p-datatable-tbody tr td {
-  @apply border-primary-500;
+  @apply border-primary-200;
 }
 
 .p-datatable .p-datatable-table .p-datatable-thead tr th {
-  @apply border-primary-500;
+  @apply border-primary-200;
+}
+
+.p-datatable .p-paginator .p-select {
+  @apply border-primary-200 hover:border-primary-500;
+}
+
+.p-datatable .p-paginator .p-select.p-disabled {
+  @apply bg-neutral-200;
+}
+
+.p-datatable .p-paginator .p-paginator-current {
+  @apply text-neutral-500;
 }

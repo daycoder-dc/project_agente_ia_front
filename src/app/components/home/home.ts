@@ -1,5 +1,6 @@
+import { UsuarioService } from "@service/usuario-service";
+import { Component, inject } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
-import { Component } from "@angular/core";
 import { TopBar } from "./topbar/topbar";
 import { MenuCustom } from "./menu/menu";
 
@@ -19,4 +20,20 @@ import { MenuCustom } from "./menu/menu";
     TopBar,
   ]
 })
-export class Home { }
+export class Home {
+  protected readonly usuarioService = inject(UsuarioService);
+
+  ngOnInit() {
+    this.usuarioService.fetchUsuario.subscribe({
+      error: (error) => {
+        console.error(error);
+      }
+    });
+  }
+
+  protected get welcome_name() {
+    const usuario = this.usuarioService.getUsuario();
+    const nombre = usuario.persona?.nombres.split(" ").at(0);
+    return nombre ? `Hola, ${nombre}` : "";
+  }
+}

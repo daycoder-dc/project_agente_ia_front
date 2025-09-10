@@ -1,10 +1,10 @@
 import { ToggleSwitch, ToggleSwitchChangeEvent } from "primeng/toggleswitch";
 import { Component, inject, signal, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
-import { RolDto, RolService, } from "./roles-service";
 import { EditarRol } from "./editar-rol/editar-rol";
 import { CrearRol } from "./crear-rol/crear-rol";
 import { TooltipModule } from "primeng/tooltip";
+import { RolService, } from "./roles-service";
 import { IconField } from "primeng/iconfield";
 import { InputIcon } from "primeng/inputicon";
 import { InputText } from "primeng/inputtext";
@@ -13,6 +13,7 @@ import { TableModule } from "primeng/table";
 import { VerRol } from "./ver-rol/ver-rol";
 import { DatePipe } from "@angular/common";
 import { Button } from "primeng/button";
+import { RolDto } from "@type/rol-dto";
 
 @Component({
   selector: "roles",

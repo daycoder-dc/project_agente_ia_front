@@ -18,7 +18,8 @@
       "@component/*": ["./src/app/components/*"],
       "@config/*": ["./src/app/configs/*"],
       "@guard/*": ["./src/app/guards/*"],
-      "@service/*": ["./src/app/services/*"]
+      "@service/*": ["./src/app/services/*"],
+      "@type/*": ["./src/app/dto/*"]
     }
   },
   "angularCompilerOptions": {

@@ -1,6 +1,5 @@
 import { Component, inject, signal, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
-import { ProgressSpinner } from "primeng/progressspinner";
 import { UsuarioService } from "@service/usuario-service";
 import { MenuItems } from "./menu-items/menu-items";
 import { Button } from "primeng/button";
@@ -14,7 +13,6 @@ import { Button } from "primeng/button";
     }
   `,
   imports: [
-    ProgressSpinner,
     SwalComponent,
     MenuItems,
     Button,

@@ -1,0 +1,65 @@
+<div class="flex grow flex-col">
+  <!-- Título -->
+  <div class="flex justify-center">
+    <h1 class="font-bold text-neutral-800 text-shadow-lg my-8">
+      <span class="text-4xl">USUARIOS</span>
+    </h1>
+  </div>
+  <!-- Tabla -->
+  <div class="flex flex-col">
+    <p-table #dtUsuarios [value]="usuariosService.dtUsuarios()" [tableStyle]="{'min-width': '50rem'}"
+      [rows]="5" [paginator]="true" [rowsPerPageOptions]="[5, 10, 20]" [showCurrentPageReport]="true"
+      currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros" size="small"
+      [globalFilterFields]="[]">
+      <ng-template #caption>
+        <div class="flex py-2">
+          <div class="flex">
+            <p-iconfield iconPosition="left">
+              <p-inputicon>
+                <i class="pi pi-search"></i>
+              </p-inputicon>
+              <input type="text" pInputText (input)="dtUsuarios.filterGlobal($event.target.value, 'contains')"
+                placeholder="Buscar" pSize="small">
+            </p-iconfield>
+          </div>
+          <div class="flex grow justify-end px-2">
+            <p-button label="Añadir" icon="pi pi-plus" variant="outlined" size="small"
+              [rounded]="true" severity="info" />
+          </div>
+        </div>
+      </ng-template>
+      <ng-template #header>
+        <tr>
+          <th>
+            <span class="uppercase">usuario</span>
+          </th>
+          <th>
+            <span class="uppercase">identificación</span>
+          </th>
+          <th>
+            <span class="uppercase">nombres</span>
+          </th>
+          <th>
+            <span class="uppercase">apellidos</span>
+          </th>
+          <th>
+            <span class="uppercase">correo corporativo</span>
+          </th>
+          <th>
+            <span class="uppercase">rol</span>
+          </th>
+          <th>
+            <span class="uppercase">proyecto</span>
+          </th>
+          <th>
+            <span class="uppercase">estado</span>
+          </th>
+          <th>
+            <span class="uppercase">acciones</span>
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-item></ng-template>
+    </p-table>
+  </div>
+</div>

@@ -1,7 +1,8 @@
-import { Component, inject, signal, viewChild } from "@angular/core";
-import { TopBarService } from "./topbar-service";
+import { Component, inject, input, signal, viewChild } from "@angular/core";
+import { UsuarioService } from "@service/usuario-service";
 import { UI_MENU_BAR } from "./ui/ui-menubar";
 import { Menubar } from "primeng/menubar";
+import { Router } from "@angular/router";
 import { Avatar } from "primeng/avatar";
 import { Button } from "primeng/button";
 import { Menu } from "primeng/menu";
@@ -20,18 +21,19 @@ import { Menu } from "primeng/menu";
     Button,
     Avatar,
     Menu
-  ],
-  providers: [
-    TopBarService
   ]
 })
 export class TopBar {
-  private readonly menu = viewChild.required<Menu>("menu");
-  private readonly topbar_service = inject(TopBarService);
-  private readonly signal_image_avatar = signal("");
+  public readonly welcome_user = input.required<string>();
 
-  ngOnInit() {
-    this.signal_image_avatar.set(this.topbar_service.defualtAvatar);
+  private readonly menu = viewChild.required<Menu>("menu");
+
+  private readonly usuarioService = inject(UsuarioService);
+  private readonly router = inject(Router);
+
+  protected readonly avatars = {
+    woman: "assets/img/women-avatar.svg",
+    man: "assets/img/man-avatar.svg"
   }
 
   protected get uiMenubar() {
@@ -39,14 +41,28 @@ export class TopBar {
   }
 
   protected get image_avatar() {
-    return this.signal_image_avatar();
+    const usuario = this.usuarioService.getUsuario()
+
+    return usuario &&
+      usuario.persona?.sexo_id == 2 ?
+      this.avatars.woman :
+      this.avatars.man;
   }
 
   protected readonly menu_items = [
     {
       label: 'Cerrar sesión',
       icon: 'pi pi-times',
-      command: () => this.topbar_service.cerrar_sesion()
+      command: () => {
+        this.usuarioService.fetchLogout.subscribe({
+          complete: () => {
+            this.router.navigate(["/"]);
+          },
+          error: (error) => {
+            console.error(error);
+          }
+        });
+      }
     }
   ]
 

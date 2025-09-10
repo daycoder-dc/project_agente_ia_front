@@ -2,7 +2,7 @@
 
   <ng-template #end>
     <div class="flex items-center gap-2">
-      <span class="text-md font-bold text-white">Hola, Janeth</span>
+      <span class="text-md font-bold text-white capitalize">{{ welcome_user() }}</span>
       <p-button [rounded]="true" [text]="true" styleClass="p-0!" size="small" (onClick)="menu_click($event)">
         <p-avatar [image]="image_avatar" shape="circle" size="large" />
       </p-button>

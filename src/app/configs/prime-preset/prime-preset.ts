@@ -7,7 +7,7 @@ export const customPreset = definePreset(Material, {
       colorScheme: {
         light: {
           root: {
-            hoverBorderColor: "{primary.200}",
+            hoverBorderColor: "{primary.500}",
             disabledBackground: 'var(--color-neutral-100)',
             disabledColor: 'var(--color-neutral-800)',
             borderRadius: '3rem',

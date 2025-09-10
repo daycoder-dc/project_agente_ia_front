@@ -1,4 +1,4 @@
-export type MenuType = {
+export type MenuDto = {
   id: number;
   label: string;
   orden: number;
@@ -7,5 +7,5 @@ export type MenuType = {
   icon?: string;
   path?: string;
   show?: boolean;
-  items: MenuType[];
+  items: MenuDto[];
 }
