@@ -1,16 +1,19 @@
 <div class="flex grow flex-col">
   <!-- Título -->
   <div class="flex justify-center">
-    <h1 class="font-bold text-neutral-800 text-shadow-lg my-8">
+    <h1 class="text-title">
       <span class="text-4xl">USUARIOS</span>
     </h1>
   </div>
   <!-- Tabla -->
   <div class="flex flex-col">
-    <p-table #dtUsuarios [value]="usuariosService.dtUsuarios()" [tableStyle]="{'min-width': '50rem'}"
-      [rows]="5" [paginator]="true" [rowsPerPageOptions]="[5, 10, 20]" [showCurrentPageReport]="true"
+    <p-table #dtUsuarios [value]="usuariosService.usuariosDto()" [rows]="5"
+      [paginator]="true" [rowsPerPageOptions]="[5, 10, 20]" [showCurrentPageReport]="true"
       currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros" size="small"
-      [globalFilterFields]="[]">
+      [globalFilterFields]="[
+        'username', 'persona.identificacion', 'persona.nombres', 'persona.apellidos', 'fecha_sistema',
+        'persona.correo', 'persona.rol.nombre', 'persona.proyecto.nombre', 'estado.nombre'
+      ]" >
       <ng-template #caption>
         <div class="flex py-2">
           <div class="flex">
@@ -24,42 +27,118 @@
           </div>
           <div class="flex grow justify-end px-2">
             <p-button label="Añadir" icon="pi pi-plus" variant="outlined" size="small"
-              [rounded]="true" severity="info" />
+              [rounded]="true" severity="info" (onClick)="fn_crear_usuario()" />
           </div>
         </div>
       </ng-template>
       <ng-template #header>
         <tr>
-          <th>
-            <span class="uppercase">usuario</span>
+          <th class="min-w-24" pSortableColumn="username">
+            <div class="flex items-center gap-2">
+              <span class="uppercase">usuario</span>
+              <p-sortIcon field="username"/>
+            </div>
           </th>
-          <th>
-            <span class="uppercase">identificación</span>
+          <th class="min-w-28" pSortableColumn="persona.identificacion">
+            <div class="flex items-center gap-2">
+              <span class="uppercase">identificación</span>
+              <p-sortIcon field="persona.identificacion" />
+            </div>
           </th>
-          <th>
-            <span class="uppercase">nombres</span>
+          <th class="min-w-44" pSortableColumn="persona.nombres">
+            <div class="flex items-center gap-2">
+              <span class="uppercase">nombres</span>
+              <p-sortIcon field="persona.nombres" />
+            </div>
           </th>
-          <th>
-            <span class="uppercase">apellidos</span>
+          <th class="min-w-56" pSortableColumn="persona.apellidos">
+            <div class="flex items-center gap-2">
+              <span class="uppercase">apellidos</span>
+              <p-sortIcon field="persona.apellidos" />
+            </div>
           </th>
-          <th>
-            <span class="uppercase">correo corporativo</span>
+          <th class="min-w-60" pSortableColumn="persona.correo">
+            <div class="flex items-center gap-2">
+              <span class="uppercase">correo corporativo</span>
+              <p-sortIcon field="persona.correo"/>
+            </div>
           </th>
-          <th>
-            <span class="uppercase">rol</span>
+          <th class="min-w-36" pSortableColumn="persona.rol.nombre">
+            <div class="flex items-center gap-2">
+              <span class="uppercase">rol</span>
+              <p-sortIcon field="persona.rol.nombre" />
+            </div>
           </th>
-          <th>
-            <span class="uppercase">proyecto</span>
+          <th class="min-w-36" pSortableColumn="persona.proyecto.nombre">
+            <div class="flex items-center gap-2">
+              <span class="uppercase">proyecto</span>
+              <p-sortIcon field="persona.proyecto.nombre" />
+            </div>
           </th>
-          <th>
-            <span class="uppercase">estado</span>
+          <th class="min-w-52" pSortableColumn="fecha_sistema">
+            <div class="flex items-center gap-2">
+              <span>Fecha de creación</span>
+              <p-sortIcon field="fecha_sistema" />
+            </div>
           </th>
-          <th>
+          <th class="min-w-32" pSortableColumn="estado.nombre">
+            <div class="flex items-center gap-2">
+              <span class="uppercase">estado</span>
+              <p-sortIcon field="estado.nombre"/>
+            </div>
+          </th>
+          <th class="min-w-32">
             <span class="uppercase">acciones</span>
           </th>
         </tr>
       </ng-template>
-      <ng-template #body let-item></ng-template>
+      <ng-template #body let-item>
+        <tr>
+          <td>{{ item.username }}</td>
+          <td>{{ item.persona.identificacion }}</td>
+          <td class="capitalize">{{ item.persona.nombres }}</td>
+          <td class="capitalize">{{ item.persona.apellidos }}</td>
+          <td>{{ item.persona.correo }}</td>
+          <td>{{ item.persona.rol.nombre }}</td>
+          <td>{{ item.persona.proyecto.nombre }}</td>
+          <td>{{ item.fecha_sistema | date:"dd-MM-yyyy hh:mm a" }}</td>
+          <td>{{ item.estado.nombre }}</td>
+          <td>
+            <div class="flex justify-center gap-2">
+              <p-button variant="outlined" size="small" [text]="false" icon="pi pi-eye"
+                severity="info" pTooltip="Ver" tooltipPosition="top" (onClick)="fn_ver_usuario(item.id)"/>
+
+              <p-button variant="outlined" size="small" [text]="false" icon="pi pi-pencil"
+                severity="warn" pTooltip="Editar" tooltipPosition="top" (onClick)="fn_editar_usuario(item.id)"/>
+
+              <div class="btn-toggle">
+                <p-toggleswitch size="small" [(ngModel)]="item.habilitado"
+                  [pTooltip]="item.habilitado ? 'Habilitado' : 'Deshabilitado'" tooltipPosition="top" />
+              </div>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
     </p-table>
   </div>
 </div>
+
+@defer {
+  @if (open_modal_crea_usuario) {
+    <usuario-modalCrear [(open)]="open_modal_crea_usuario"/>
+  }
+}
+
+@defer {
+  @if (open_modal_editar_usuario) {
+    <usuario-modalEditar [(open)]="open_modal_editar_usuario" />
+  }
+}
+
+@defer {
+  @if (open_modal_ver_usuario) {
+    <usuario-modalVer [(open)]="open_modal_ver_usuario" />
+  }
+}
+
+<swal #mySwal/>

@@ -1,6 +1,5 @@
 export interface UsuarioDto {
   id: number;
-  estado_id: number;
   username: string;
   actualiza_password: boolean;
   actualiza_usuario: boolean;
@@ -13,10 +12,20 @@ export interface UsuarioDto {
     apellidos: string;
     identificacion: string;
     correo: string;
-    rol_id: number;
-    proyecto_id: number;
     sexo_id: number;
     editado_por: number;
     fecha_editado: string;
+    rol: {
+      id: number;
+      nombre: string;
+    },
+    proyecto: {
+      id: number;
+      nombre: string;
+    }
+  },
+  estado: {
+    id: number;
+    nombre: string;
   }
 }

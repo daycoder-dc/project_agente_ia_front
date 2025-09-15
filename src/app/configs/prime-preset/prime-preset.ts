@@ -120,6 +120,25 @@ export const customPreset = definePreset(Material, {
           },
         }
       }
+    },
+    select: {
+      colorScheme: {
+        light: {
+          root: {
+            hoverBorderColor: "{primary.500}",
+            disabledBackground: "var(--color-neutral-100)",
+            disabledColor: "var(--color-neutral-800)",
+            borderRadius: "3rem",
+            sm: {
+              paddingY: "0.4rem"
+            },
+            focusRing: {
+              width: "1px",
+              color: "none"
+            }
+          }
+        }
+      }
     }
   },
   semantic: {

@@ -3,7 +3,9 @@
 @import "typeface-montserrat";
 @import "typeface-roboto";
 @import "primeicons/primeicons.css";
+
 @plugin "tailwindcss-primeui";
+
 @custom-variant dark (&:where(.mode-dark, .mode-dark *));
 
 @theme {
@@ -12,6 +14,21 @@
   --color-primary-50: #ddf6f3;
   --color-primary-200: #7fd6cc;
   --color-primary-500: #00ae9a;
+}
+
+@layer components {
+  .btn-toggle {
+    @apply flex justify-center items-center border border-primary-500 rounded p-1;
+  }
+
+  .text-title {
+    @apply font-bold text-neutral-800 text-shadow-lg my-8;
+  }
+}
+
+/* Personalización del BlockUI*/
+.p-blockui {
+  z-index: 2000;
 }
 
 /* Personalización de la tabla */
@@ -36,7 +53,7 @@
 }
 
 .p-datatable .p-paginator .p-select {
-  @apply border-primary-200 hover:border-primary-500;
+  @apply border-primary-200 hover:border-primary-500 rounded-md p-0;
 }
 
 .p-datatable .p-paginator .p-select.p-disabled {
@@ -45,4 +62,21 @@
 
 .p-datatable .p-paginator .p-paginator-current {
   @apply text-neutral-500;
+}
+
+/* Personalización de sweetalert */
+.swal2-container {
+  z-index: 1200;
+}
+
+.swal2-container .swal2-popup .swal2-actions .swal2-confirm {
+  @apply bg-primary-500 py-1;
+}
+
+.swal2-container .swal2-popup .swal2-actions .swal2-deny {
+  @apply bg-red-500 py-1;
+}
+
+.swal2-container .swal2-popup .swal2-actions .swal2-cancel {
+  @apply py-1;
 }

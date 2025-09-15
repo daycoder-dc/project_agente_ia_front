@@ -1,28 +1,29 @@
-<ul>
+<ul class="flex flex-col">
   @for (item of items(); track $index) {
     @if (item.visible) {
-      <li class="px-0 py-2 hover:bg-primary-50 cursor-context-menu select-none" (click)="toggle(item)">
-        <div class="flex items-center min-w-40">
-          @if (item.icon) {
-            <i class="my-0 mx-3 pi text-orange-300 text-xl!" [class]="item.icon"></i>
-          } @else {
-            <i class="my-0 mx-3 pi pi-circle-on text-xs! text-orange-300"></i>
-          }
-          <div class="flex grow">
+      <li class="flex hover:bg-primary-50 cursor-context-menu select-none" (click)="toggle(item)">
+        <!-- Icono -->
+        <div class="flex justify-center items-center size-10">
+          <i class="inline-flex text-orange-300 text-xl! pi" [class]="item.icon || 'text-xs! pi-circle-on'"></i>
+        </div>
+          <!-- Nombere -->
+          <div class="flex items-center grow">
             @if (item.path) {
               <a [routerLink]="item.path" [replaceUrl]="true" class="grow text-sm mr-2">{{ item.label }}</a>
             } @else {
-              <span class="grow text-sm mr-2">{{ item.label }}</span>
+              <span class="grow text-sm">{{ item.label }}</span>
             }
           </div>
-          @if (item.items && item.items.length > 0) {
-            <i class="pi mx-2" [class]="!item.show ? 'pi-angle-right' : 'pi-angle-down'"></i>
-          }
-        </div>
+          <!-- Flecha -->
+          <div class="flex items-center">
+            @if (item.items && item.items.length > 0) {
+              <i class="inline-flex pi mr-3" [class]="!item.show ? 'pi-angle-right' : 'pi-angle-down'"></i>
+            }
+          </div>
       </li>
       @if (item.items) {
-        <li class="select-none" [class]="!item.show ? 'hidden' : 'ml-3 animate-fadein'">
-          <menu-items [items]="item.items" />
+        <li class="select-none ml-2" [class]="!item.show ? 'hidden' : 'animate-fadein'">
+          <menu-items [items]="item.items"  />
         </li>
       }
     }

@@ -1,0 +1,99 @@
+<p-dialog [visible]="open()" [resizable]="false" [closable]="false" [draggable]="false"
+  [style]="{'width': '40rem'}">
+  <ng-template #header>
+    <div class="flex justify-center w-full">
+      <h2 class="font-semibold text-lg uppercase">{{ title() }}</h2>
+    </div>
+  </ng-template>
+  <ng-template #content>
+    <form class="flex w-full justify-center gap-10" action="#" [formGroup]="form">
+      <div class="flex flex-col w-5/12 gap-3">
+        <!-- Usuario -->
+        <div class="flex flex-col gap-1">
+          <label for="usuario">Usuario</label>
+          <input type="text" pInputText pSize="small" id="usuario" name="usuario" maxlength="250"
+            formControlName="usuario" [invalid]="fn_is_invalid('usuario', 'required')">
+          @if (fn_is_invalid('usuario', 'required')) {
+            <small class="text-red-500 ml-3">Requerido</small>
+          }
+        </div>
+        <!-- Nombres -->
+        <div class="flex flex-col gap-1">
+          <label for="nombres">Nombres</label>
+          <input type="text" pInputText pSize="small" id="nombres" name="nombres" maxlength="250"
+            formControlName="nombres" [invalid]="fn_is_invalid('nombres', 'required')">
+          @if (fn_is_invalid('nombres', 'required')) {
+            <small class="text-red-500 ml-3">Requerido</small>
+          }
+        </div>
+        <!-- Rol -->
+        <div class="flex flex-col gap-1">
+          <label for="rol">Rol</label>
+          <p-select [options]="roles()" id="rol" name="nombres" size="small" appendTo="body"
+            formControlName="rol_id" optionValue="id" optionLabel="nombre"
+            [invalid]="fn_is_invalid('rol_id', 'required', 'min')"/>
+          @if (fn_is_invalid('rol_id', 'required', 'min')) {
+            <small class="text-red-500 ml-3">Requerido</small>
+          }
+        </div>
+        <!-- Correo corporativo -->
+        <div class="flex flex-col gap-1">
+          <label for="correo">Correo Electrónico</label>
+          <input type="email" pInputText pSize="small" id="correo" name="correo" maxlength="250"
+            formControlName="correo" [invalid]="fn_is_invalid('correo', 'required', 'email')">
+          @if (fn_is_invalid('correo', 'required')) {
+            <small class="text-red-500 ml-3">Requerido</small>
+          }
+          @else if (fn_is_invalid('correo', 'email', 'pattern')) {
+            <small class="text-red-500 ml-3">Correo no válido</small>
+          }
+        </div>
+      </div>
+      <div class="flex flex-col w-5/12 gap-3">
+        <!-- Identificación -->
+        <div class="flex flex-col gap-1">
+          <label for="idenficacion">Identificación</label>
+          <input type="text" pInputText pSize="small" id="identificacion" name="identificacion" maxlength="250"
+            formControlName="identificacion" pKeyFilter="num" [invalid]="fn_is_invalid('identificacion', 'required')">
+          @if (fn_is_invalid('identificacion', 'required')) {
+            <small class="text-red-500 ml-3">Requerido</small>
+          }
+        </div>
+        <!-- Apellidos -->
+        <div class="flex flex-col gap-1">
+          <label for="apellidos">Apellidos</label>
+          <input type="text" pInputText pSize="small" id="apellidos" name="apellidos" maxlength="250"
+            formControlName="apellidos" [invalid]="fn_is_invalid('apellidos', 'required')">
+          @if (fn_is_invalid('apellidos', 'required')) {
+            <small class="text-red-500 ml-3">Requerido</small>
+          }
+        </div>
+        <!-- Proyecto -->
+        <div class="flex flex-col gap-1">
+          <label for="proyecto">Proyecto</label>
+          <p-select [options]="proyectos()" id="proyecto" name="proyecto" size="small" appendTo="body"
+            formControlName="proyecto_id" optionValue="id" optionLabel="nombre"
+            [invalid]="fn_is_invalid('proyecto_id', 'required', 'min')" />
+          @if (fn_is_invalid('proyecto_id', 'required', 'min')) {
+            <small class="text-red-500 ml-3">Requerido</small>
+          }
+        </div>
+      </div>
+    </form>
+    <div class="flex justify-center gap-6 w-full mt-6">
+      <p-button label="Cancelar" size="small" variant="outlined" severity="danger"
+        icon="pi pi-ban" [rounded]="true" (onClick)="fn_cancel()" />
+
+      @if (getModo != "VIEW") {
+        <p-button label="Guardar" size="small" variant="outlined" severity="primary"
+          icon="pi pi-check" [rounded]="true" [hidden]="!habilitar_guardar && getModo == 'EDIT'"
+          (onClick)="fn_save()"/>
+      }
+
+      @if (getModo == "EDIT") {
+        <p-button label="Editar" size="small" variant="outlined" severity="warn"
+          icon="pi pi-pencil" [rounded]="true" (onClick)="fn_edit()" />
+      }
+    </div>
+  </ng-template>
+</p-dialog>

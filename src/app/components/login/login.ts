@@ -15,8 +15,9 @@ import { Button } from "primeng/button";
   styles: `
     :host {
       display: flex;
-      flex-grow: 1;
       flex-direction: column;
+      flex-grow: 1;
+      overflow: auto;
     }
   `,
   imports: [

@@ -8,84 +8,14 @@ import { Observable } from "rxjs";
 
 @Injectable({ providedIn: "root" })
 export class RolService {
-  public readonly tablaDto = signal<RolDto[]>([]);
-  public readonly formulario = signal<FormGroup<FormRol> | null>(null);
-
   private readonly usuairoService = inject(UsuarioService);
   private readonly block = inject(BlockUIService);
   private readonly http = inject(HttpClient);
 
-  public get fetch_roles() {
-    return new Observable<RolDto[]>((subscriber) => {
-      this.block.show();
+  public readonly rolesDto = signal<RolDto[]>([]);
+  public readonly rolId = signal(0);
 
-      this.http.get<RolDto[]>("v1/roles/all").subscribe({
-        next: (res) => {
-          this.block.hide();
-          this.tablaDto.set(res);
-
-          subscriber.complete();
-        },
-        error: (error) => {
-          this.block.hide();
-          subscriber.error(error);
-        }
-      });
-    });
-  }
-
-  public fetch_rolById(id: number) {
-    return new Observable<RolDto>((subscriber) => {
-      this.block.show();
-
-      this.http.get<RolDto>(`v1/roles/find/${id}`).subscribe({
-        next: (res) => {
-          this.block.hide();
-          subscriber.next(res);
-        },
-        error: (error) => {
-          this.block.hide();
-          subscriber.error(error);
-        }
-      })
-    });
-  }
-
-  public fetch_editar_rol(id: number, data:any) {
-    return new Observable((subs) => {
-      this.block.show()
-
-      this.http.patch("v1/roles/update", data, { params: { id }}).subscribe({
-        complete: () => {
-          this.block.hide();
-          subs.complete();
-        },
-        error: (error) => {
-          this.block.hide();
-          subs.error(error);
-        }
-      })
-    });
-  }
-
-  public fetch_guardar_rol(data:any) {
-    return new Observable((subs) => {
-      this.block.show();
-
-      this.http.post("v1/roles/create", data).subscribe({
-        complete: () => {
-          this.block.hide();
-          subs.complete();
-        },
-        error: (error) => {
-          this.block.hide();
-          subs.error(error);
-        }
-      })
-    });
-  }
-
-  public nuevoFormRol() {
+  public createFormRol() {
     const form = new FormGroup<FormRol>({
       id: new FormControl(0, { nonNullable: true }),
       nombre: new FormControl("", { nonNullable: true, validators: [Validators.required] }),
@@ -130,6 +60,95 @@ export class RolService {
 
     menu_recursivo(menu_origin, menu_target, 1);
     return form;
+  }
+
+  public get fetch_get_roles() {
+    return new Observable<RolDto[]>((subs) => {
+      this.block.show();
+
+      this.http.get<RolDto[]>("v1/roles/all").subscribe({
+        next: (res) => {
+          this.block.hide();
+          this.rolesDto.set(res);
+          subs.next(res);
+        },
+        complete: () => {
+          this.block.hide();
+          subs.complete();
+        },
+        error: (error) => {
+          this.block.hide();
+          subs.error(error);
+        }
+      });
+    });
+  }
+
+  public get fetch_get_roles_byId() {
+    const id = this.rolId();
+
+    return new Observable<RolDto>((subs) => {
+      this.block.show();
+
+      this.http.get<RolDto>(`v1/roles/find/${id}`).subscribe({
+        next: (res) => {
+          this.block.hide();
+          subs.next(res);
+        },
+        complete: () => {
+          this.block.hide();
+          subs.complete();
+        },
+        error: (error) => {
+          this.block.hide();
+          subs.error(error);
+        }
+      })
+    });
+  }
+
+  public fetch_patch_rol(data: any) {
+    const id = this.rolId();
+
+    return new Observable((subs) => {
+      this.block.show()
+
+      this.http.patch("v1/roles/update", data, { params: { id } }).subscribe({
+        next: (res) => {
+          this.block.hide();
+          subs.next(res);
+        },
+        complete: () => {
+          this.block.hide();
+          subs.complete();
+        },
+        error: (error) => {
+          this.block.hide();
+          subs.error(error);
+        }
+      })
+    });
+  }
+
+  public fetch_post_rol(data: any) {
+    return new Observable((subs) => {
+      this.block.show();
+
+      this.http.post("v1/roles/create", data).subscribe({
+        next: (res) => {
+          this.block.hide();
+          subs.next(res);
+        },
+        complete: () => {
+          this.block.hide();
+          subs.complete();
+        },
+        error: (error) => {
+          this.block.hide();
+          subs.error(error);
+        }
+      })
+    });
   }
 }
 

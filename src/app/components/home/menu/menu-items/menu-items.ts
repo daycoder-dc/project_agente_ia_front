@@ -6,7 +6,7 @@ import { MenuDto } from "@type/menu-dto";
   selector: "menu-items",
   templateUrl: "./menu-items.html",
   imports: [
-    RouterLink
+    RouterLink,
   ]
 })
 export class MenuItems {

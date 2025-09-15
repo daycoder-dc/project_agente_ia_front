@@ -1,8 +1,9 @@
+import { RolModalEditar } from "./rol-layout-modal/rol-modal-editar/rol-modal-editar";
+import { RolModalCrear } from "./rol-layout-modal/rol-modal-crear/rol-modal-crear";
+import { RolModalVer } from "./rol-layout-modal/rol-modal-ver/rol-modal-ver";
 import { ToggleSwitch, ToggleSwitchChangeEvent } from "primeng/toggleswitch";
-import { Component, inject, signal, viewChild } from "@angular/core";
+import { Component, inject, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
-import { EditarRol } from "./editar-rol/editar-rol";
-import { CrearRol } from "./crear-rol/crear-rol";
 import { TooltipModule } from "primeng/tooltip";
 import { RolService, } from "./roles-service";
 import { IconField } from "primeng/iconfield";
@@ -10,55 +11,54 @@ import { InputIcon } from "primeng/inputicon";
 import { InputText } from "primeng/inputtext";
 import { FormsModule } from "@angular/forms";
 import { TableModule } from "primeng/table";
-import { VerRol } from "./ver-rol/ver-rol";
 import { DatePipe } from "@angular/common";
 import { Button } from "primeng/button";
 import { RolDto } from "@type/rol-dto";
 
 @Component({
-  selector: "roles",
+  selector: "app-roles",
   templateUrl: "./roles.html",
   styles: `
     :host {
       display: flex;
       flex-direction: column;
       flex-grow: 1;
+      overflow: auto;
     }
   `,
   imports: [
     SwalComponent,
+    RolModalEditar,
+    RolModalCrear,
     TooltipModule,
     ToggleSwitch,
+    RolModalVer,
     FormsModule,
     TableModule,
-    EditarRol,
     IconField,
     InputText,
     InputIcon,
     DatePipe,
-    CrearRol,
-    VerRol,
     Button,
-  ],
+],
 })
 export class Roles {
   private readonly swal = viewChild.required<SwalComponent>("mySwal");
 
   protected readonly rolService = inject(RolService);
-  protected readonly rolDto = signal<RolDto | null>(null);
 
-  protected open_agregar_rol = false;
-  protected open_editar_rol = false;
-  protected open_ver_rol = false;
+  protected open_modal_crear_rol = false;
+  protected open_modal_editar_rol = false;
+  protected open_modal_ver_rol = false;
 
   protected ngOnInit() {
     const swal = this.swal();
 
-    this.rolService.fetch_roles.subscribe({
+    this.rolService.fetch_get_roles.subscribe({
       error: (error) => {
         swal.update({
           icon: "error",
-          text: `Ocurrio un error interno: ${error.statusText ?? '500'}`,
+          text: `Error: ${error?.statusText ?? error?.toString()}`,
           showCancelButton: false,
           showConfirmButton: true,
           confirmButtonText: "OK"
@@ -69,41 +69,21 @@ export class Roles {
     });
   }
 
-  protected agregar_rol() {
-    this.open_agregar_rol = true;
+  protected fn_crear_rol() {
+    this.open_modal_crear_rol = true;
   }
 
-  protected ver_rol(id: number) {
-    const request = this.rolService.fetch_rolById(id);
-
-    request.subscribe({
-      next: (res) => {
-
-        this.rolDto.set(res);
-        this.open_ver_rol = true;
-      },
-      error: (error) => {
-        console.error(error);
-      }
-    });
+  protected fn_ver_rol(id: number) {
+    this.rolService.rolId.set(id);
+    this.open_modal_ver_rol = true;
   }
 
-  protected editar_rol(id: number) {
-    const request = this.rolService.fetch_rolById(id);
-
-    request.subscribe({
-      next: (res) => {
-
-        this.rolDto.set(res);
-        this.open_editar_rol = true;
-      },
-      error: (error) => {
-        console.error(error);
-      }
-    });
+  protected fn_editar_rol(id: number) {
+    this.rolService.rolId.set(id);
+    this.open_modal_editar_rol = true;
   }
 
-  protected habilitar_rol(event: ToggleSwitchChangeEvent, rolDto: RolDto) {
+  protected fn_habilitar_rol(event: ToggleSwitchChangeEvent, rolDto: RolDto) {
     const estado = ['deshabilita', 'habilita'];
     const checked = Number(event.checked);
     const swal = this.swal();
@@ -119,16 +99,17 @@ export class Roles {
 
     swal.fire().then((result) => {
       if (result.isConfirmed) {
-        const id = rolDto.id;
         const data = { 'habilitado': event.checked };
 
-        this.rolService.fetch_editar_rol(id, data).subscribe({
+        this.rolService.rolId.set(rolDto.id);
+        this.rolService.fetch_patch_rol(data).subscribe({
           complete: () => {
             swal.update({
               icon: "success",
               text: `¡Rol ${estado[checked]}do exitosamente!`,
               showDenyButton: false,
-              confirmButtonText: "Ok"
+              showConfirmButton: true,
+              confirmButtonText: "Cerrar"
             });
 
             swal.fire();
@@ -137,8 +118,9 @@ export class Roles {
             swal.update({
               icon: "error",
               text: `Error: ${error.statusText || "500"}`,
-              showDenyButton: false,
-              confirmButtonText: "Ok"
+              showConfirmButton: false,
+              showDenyButton: true,
+              denyButtonText: "Cerrar"
             });
 
             swal.fire();

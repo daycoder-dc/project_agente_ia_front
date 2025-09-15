@@ -12,6 +12,7 @@ import { MenuCustom } from "./menu/menu";
       display: flex;
       flex-direction: column;
       flex-grow: 1;
+      overflow: auto;
     }
   `,
   imports: [

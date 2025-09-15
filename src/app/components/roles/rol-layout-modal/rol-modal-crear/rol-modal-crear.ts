@@ -1,11 +1,11 @@
-import { RolLayoutModal } from "@component/roles/layout/rol-layout-modal";
 import { Component, inject, model, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
-import { RolService } from "../roles-service";
+import { RolService } from "@component/roles/roles-service";
+import { RolLayoutModal } from "../rol-layout-modal";
 
 @Component({
-  selector: "rol-crear",
-  templateUrl: "./crear-rol.html",
+  selector: "rol-modalCrear",
+  templateUrl: "./rol-modal-crear.html",
   styles: `
     :host {
       display: flex;
@@ -16,29 +16,20 @@ import { RolService } from "../roles-service";
     SwalComponent,
   ]
 })
-export class CrearRol {
+export class RolModalCrear {
   public readonly open = model.required<boolean>();
 
   private readonly swal = viewChild.required<SwalComponent>("mySwal");
   private readonly rolService = inject(RolService);
 
-  protected ngOnInit() {
-    const form = this.rolService.nuevoFormRol();
-    this.rolService.formulario.set(form);
-  }
+  protected form = this.rolService.createFormRol();
 
-  protected guardar_click() {
-    const form = this.rolService.formulario();
+  protected fn_save() {
     const swal = this.swal();
     let hasError = false;
 
-    if (form == null) {
-      console.error("Formulario nulo");
-      return;
-    }
-
-    for (const name in form.controls) {
-      const control = form.get(name);
+    for (const name in this.form.controls) {
+      const control = this.form.get(name);
 
       if (control && control.invalid) {
         control.markAsTouched();
@@ -47,16 +38,15 @@ export class CrearRol {
     }
 
     if (hasError) {
-      console.log("🐞 \x1b[0;31mCampos requeridos\x1b[0m");
       return;
     }
 
     const data: Record<string, any> = {
-      'nombre': form.controls.nombre.value,
+      'nombre': this.form.controls.nombre.value,
       'permisos': []
     }
 
-    const menu_recursivo = (menu: typeof form.controls.menu) => {
+    const menu_recursivo = (menu: typeof this.form.controls.menu) => {
       for (const item of menu.controls) {
         data["permisos"].push({
           menu_id: item.controls.id.value,
@@ -70,31 +60,32 @@ export class CrearRol {
       }
     }
 
-    menu_recursivo(form.controls.menu);
+    menu_recursivo(this.form.controls.menu);
 
     swal.update({
       icon: "question",
       text: "¿Estás seguro de guardar este rol?",
       showDenyButton: true,
-      confirmButtonText: 'Sí',
+      confirmButtonText: 'Si',
       denyButtonText: 'No',
     });
 
     swal.fire().then((res) => {
       if (res.isConfirmed) {
-        this.rolService.fetch_guardar_rol(data).subscribe({
+        this.rolService.fetch_post_rol(data).subscribe({
           complete: () => {
             swal.update({
               icon: "success",
               text: "¡Guardado exitosamente!",
               showDenyButton: false,
-              confirmButtonText: "OK"
+              showConfirmButton: true,
+              confirmButtonText: "Cerrar"
             });
 
             swal.fire().then((res) => {
               if (res.isConfirmed) {
+                this.rolService.fetch_get_roles.subscribe();
                 this.open.set(false);
-                this.rolService.fetch_roles.subscribe();
               }
             });
           },
@@ -102,15 +93,10 @@ export class CrearRol {
             swal.update({
               icon: "error",
               text: `Error: ${error.statusText ?? '500'}`,
-              showDenyButton: false,
-              confirmButtonText: "OK"
+              showConfirmButton: false,
+              showDenyButton: true,
+              denyButtonText: "Cerrar"
             });
-
-            if (error.status == 403) {
-              swal.update({
-                text: `Error: ${ error.error?.error?.message ?? 'No se pudo guardar el rol' }`,
-              });
-            }
 
             swal.fire();
           }
@@ -119,7 +105,7 @@ export class CrearRol {
     });
   }
 
-  protected cancelar_click() {
+  protected fn_cancel() {
     this.open.set(false);
   }
 }

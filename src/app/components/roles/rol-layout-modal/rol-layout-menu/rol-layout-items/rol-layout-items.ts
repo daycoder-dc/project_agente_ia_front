@@ -61,10 +61,7 @@ export class RolLayoutItems {
 
   public item_click(form: FormGroup<FormRolMenu>) {
     const expanded = form.controls.expanded.value;
-
-    form.patchValue({
-      expanded: !expanded
-    });
+    form.patchValue({ expanded: !expanded });
   }
 
   public checkbox_change(form: FormGroup<FormRolMenu>) {

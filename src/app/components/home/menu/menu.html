@@ -1,22 +1,32 @@
 <!-- menu -->
-<div class="flex flex-col border-r-2 py-3 border-primary-200 min-w-60">
+<div class="flex flex-col border-r-2 py-3 border-primary-200 overflow-hidden" [ngClass]="show_menu ? 'w-60':'w-16'">
   <div class="flex flex-col gap-2">
     <div class="flex flex-col px-3">
-      <p-button [text]="false" [rounded]="true" icon="pi pi-angle-right" variant="outlined"
-        size="small"/>
+      <p-button [text]="false" [rounded]="true" [icon]="show_menu ? 'pi pi-angle-left' : 'pi pi-angle-right'"
+        variant="outlined" size="small" (onClick)="fn_toggle_menu()"/>
     </div>
     <div class="flex flex-col">
-      <menu-items [items]="items" />
+      @if (show_menu == true) {
+        <menu-items [items]="items" />
+      } @else {
+        <ul class="flex flex-col">
+          @for (item of items; track $index) {
+            <li class="flex grow cursor-context-menu hover:bg-primary-50 select-none">
+              @if (item.path) {
+                <a [routerLink]="item.path" [replaceUrl]="true" class="flex grow h-10 justify-center items-center">
+                  <i class="inline-flex text-orange-300 text-xl! pi" [ngClass]="item.icon"></i>
+                </a>
+              } @else {
+                <div class="flex grow h-10 justify-center items-center">
+                  <i class="inline-flex text-orange-300 text-xl! pi" [ngClass]="item.icon"></i>
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      }
     </div>
   </div>
 </div>
 
-<swal
-  #mySwal
-  width="26rem"
-  padding="0.8rem"
-  [customClass]="{
-    container: 'z-1200!',
-    confirmButton: 'bg-primary-500! py-1!',
-    cancelButton: 'py-1!',
-  }"/>
+<swal #mySwal />

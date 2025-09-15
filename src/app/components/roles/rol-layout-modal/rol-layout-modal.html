@@ -7,32 +7,28 @@
   </ng-template>
   <ng-template #content>
     <form class="flex flex-col w-full" action="#" [formGroup]="form">
+      <!-- Nombre del rol -->
       <div class="flex flex-col gap-1">
         <label for="gerente">Nombre del rol:</label>
         <input type="text" pInputText pSize="small" class="w-6/12" id="gerencia"
-          name="gerencia" formControlName="nombre" [maxlength]="250" [invalid]="isInvalid('nombre', form)">
-        @if (isInvalid('nombre', form)) {
+          name="gerencia" formControlName="nombre" maxlength="250" [invalid]="fn_is_invalid('nombre', 'required')">
+        @if (fn_is_invalid('nombre', 'required')) {
           <small class="text-red-500 ml-3">Requerido</small>
         }
       </div>
       <rol-layoutMenu [formMenu]="form.controls.menu"/>
       <div class="flex justify-center gap-6">
-        <p-button label="Cancelar" (onClick)="cancelar_click()" size="small" variant="outlined"
+        <p-button label="Cancelar" (onClick)="fn_cancel()" size="small" variant="outlined"
           [rounded]="true" severity="danger" icon="pi pi-ban" />
 
-        @if (!ver_modo) {
-          @if (editar_modo) {
-            <p-button label="Guardar" (onClick)="guardar_click()" size="small" variant="outlined"
-              [rounded]="true" icon="pi pi-check" [hidden]="!editable()" />
-          } @else {
-            <p-button label="Guardar" (onClick)="guardar_click()" size="small" variant="outlined"
-              [rounded]="true" icon="pi pi-check" />
-          }
+        @if (getModo != "VIEW") {
+          <p-button label="Guardar" (onClick)="fn_save()" size="small" variant="outlined"
+            [rounded]="true" icon="pi pi-check" [hidden]="!habilitar_guardar() && getModo == 'EDIT'" />
         }
 
-        @if (editar_modo && !editable()) {
-          <p-button label="Editar" (onClick)="editar_click()" size="small" variant="outlined"
-            [rounded]="true" icon="pi pi-pencil" severity="warn" />
+        @if (getModo == 'EDIT') {
+          <p-button label="Editar" (onClick)="fn_edit()" size="small" variant="outlined"
+            [rounded]="true" icon="pi pi-pencil" severity="warn" [hidden]="habilitar_guardar()" />
         }
       </div>
     </form>
