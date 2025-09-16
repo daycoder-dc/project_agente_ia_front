@@ -1,5 +1,7 @@
+import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
+import { Component, inject, viewChild } from "@angular/core";
 import { UsuarioService } from "@service/usuario-service";
-import { Component, inject } from "@angular/core";
+import { errorTemplate } from "@hook/pretty-sweetalert";
 import { RouterOutlet } from "@angular/router";
 import { TopBar } from "./topbar/topbar";
 import { MenuCustom } from "./menu/menu";
@@ -19,15 +21,20 @@ import { MenuCustom } from "./menu/menu";
     RouterOutlet,
     MenuCustom,
     TopBar,
+    SwalComponent,
   ]
 })
 export class Home {
   protected readonly usuarioService = inject(UsuarioService);
 
+  private readonly swal = viewChild.required<SwalComponent>("mySwalHome");
+
   ngOnInit() {
+    const swal = this.swal();
     this.usuarioService.fetchUsuario.subscribe({
       error: (error) => {
-        console.error(error);
+        swal.update(errorTemplate(error));
+        swal.fire();
       }
     });
   }

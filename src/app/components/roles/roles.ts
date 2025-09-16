@@ -1,7 +1,9 @@
+import { errorTemplate, questionTemplate, successTemplate, warningTemplate } from "@hook/pretty-sweetalert";
 import { RolModalEditar } from "./rol-layout-modal/rol-modal-editar/rol-modal-editar";
 import { RolModalCrear } from "./rol-layout-modal/rol-modal-crear/rol-modal-crear";
 import { RolModalVer } from "./rol-layout-modal/rol-modal-ver/rol-modal-ver";
 import { ToggleSwitch, ToggleSwitchChangeEvent } from "primeng/toggleswitch";
+import { UsuariosService } from "@component/usuarios/usuarios-service";
 import { Component, inject, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { TooltipModule } from "primeng/tooltip";
@@ -14,6 +16,7 @@ import { TableModule } from "primeng/table";
 import { DatePipe } from "@angular/common";
 import { Button } from "primeng/button";
 import { RolDto } from "@type/rol-dto";
+import { lastValueFrom } from "rxjs";
 
 @Component({
   selector: "app-roles",
@@ -40,10 +43,12 @@ import { RolDto } from "@type/rol-dto";
     InputIcon,
     DatePipe,
     Button,
-],
+  ],
 })
 export class Roles {
   private readonly swal = viewChild.required<SwalComponent>("mySwal");
+
+  private readonly usuariosService = inject(UsuariosService);
 
   protected readonly rolService = inject(RolService);
 
@@ -56,14 +61,7 @@ export class Roles {
 
     this.rolService.fetch_get_roles.subscribe({
       error: (error) => {
-        swal.update({
-          icon: "error",
-          text: `Error: ${error?.statusText ?? error?.toString()}`,
-          showCancelButton: false,
-          showConfirmButton: true,
-          confirmButtonText: "OK"
-        });
-
+        swal.update(errorTemplate(error));
         swal.fire();
       }
     });
@@ -88,41 +86,39 @@ export class Roles {
     const checked = Number(event.checked);
     const swal = this.swal();
 
-    swal.update({
-      icon: "question",
-      text: `¿Estás seguro de ${estado[checked]}r este rol?`,
-      showConfirmButton: true,
-      showDenyButton: true,
-      denyButtonText: "No",
-      confirmButtonText: "Si"
-    });
+    swal.update(questionTemplate(`¿Estás seguro de ${estado[checked]}r este rol?`));
 
-    swal.fire().then((result) => {
+    swal.fire().then(async(result) => {
       if (result.isConfirmed) {
         const data = { 'habilitado': event.checked };
+        const filter = `rol.id eq ${rolDto.id} and $.habilitado = true`;
 
         this.rolService.rolId.set(rolDto.id);
+
+        if (event.checked == false) {
+          const result = await lastValueFrom(
+            this.usuariosService.fetch_get_usuario(filter)
+          );
+
+          if (result != null) {
+            rolDto.habilitado = true;
+
+            swal.update(warningTemplate(`
+              <p>No puedes <strong>deshabilitar</strong> este rol porque ya está siendo usado.</p>
+              <small>Revisa primero qué usuarios lo están utilizando.</small>
+            `));
+            swal.fire();
+            return;
+          }
+        }
+
         this.rolService.fetch_patch_rol(data).subscribe({
           complete: () => {
-            swal.update({
-              icon: "success",
-              text: `¡Rol ${estado[checked]}do exitosamente!`,
-              showDenyButton: false,
-              showConfirmButton: true,
-              confirmButtonText: "Cerrar"
-            });
-
+            swal.update(successTemplate(`¡Rol ${estado[checked]}do!`));
             swal.fire();
           },
           error: (error) => {
-            swal.update({
-              icon: "error",
-              text: `Error: ${error.statusText || "500"}`,
-              showConfirmButton: false,
-              showDenyButton: true,
-              denyButtonText: "Cerrar"
-            });
-
+            swal.update(errorTemplate(error));
             swal.fire();
           }
         });

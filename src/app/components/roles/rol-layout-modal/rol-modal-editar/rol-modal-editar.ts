@@ -1,3 +1,4 @@
+import { errorTemplate, questionTemplate, successTemplate } from "@hook/pretty-sweetalert";
 import { Component, inject, model, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { RolService } from "@component/roles/roles-service";
@@ -25,7 +26,11 @@ export class RolModalEditar {
   protected readonly form = this.rolService.createFormRol();
 
   protected ngOnInit() {
-    this.rolService.fetch_get_roles_byId.subscribe({
+    const swal = this.swal();
+    const id = this.rolService.rolId();
+    const filter = `$.id eq ${id}`;
+
+    this.rolService.fetch_get_rol(filter).subscribe({
       next: (res) => {
         this.form.patchValue({
           id: res.id,
@@ -56,7 +61,9 @@ export class RolModalEditar {
         this.form.disable();
       },
       error: (error) => {
-        console.error(error);
+        this.fn_cancel();
+        swal.update(errorTemplate(error));
+        swal.fire();
       }
     });
   }
@@ -101,40 +108,18 @@ export class RolModalEditar {
 
     menu_recursivo(this.form.controls.menu);
 
-    swal.update({
-      icon: "question",
-      text: "¿Estás seguro de editar este rol?",
-      showDenyButton: true,
-      confirmButtonText: 'Sí',
-      denyButtonText: 'No',
-    });
-
+    swal.update(questionTemplate("¿Estás seguro de editar este rol?"));
     swal.fire().then((res) => {
       if (res.isConfirmed) {
         this.rolService.rolId.set(id);
         this.rolService.fetch_patch_rol(data).subscribe({
           complete: () => {
             this.fn_cancel();
-
-            swal.update({
-              icon: "success",
-              text: "¡Editado exitosamente!",
-              showDenyButton: false,
-              showConfirmButton: true,
-              confirmButtonText: "Cerrar"
-            });
-
+            swal.update(successTemplate("¡rol editado!"));
             swal.fire();
           },
           error: (error) => {
-            swal.update({
-              icon: "error",
-              text: `Error: ${error.statusText ?? error.toString()}`,
-              showDenyButton: true,
-              showConfirmButton: false,
-              denyButtonText: "Cerrar"
-            });
-
+            swal.update(errorTemplate(error));
             swal.fire();
           }
         });

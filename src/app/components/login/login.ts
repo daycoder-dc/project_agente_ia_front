@@ -1,9 +1,10 @@
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import { errorSimpleTemplate, warningTemplate } from "@hook/pretty-sweetalert";
+import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { Component, inject, viewChild } from "@angular/core";
 import { BlockUIService } from "@service/blockui-service";
 import { NgOptimizedImage } from "@angular/common";
-import { HttpClient } from "@angular/common/http";
 import { InputText } from "primeng/inputtext";
 import { Password } from "primeng/password";
 import { Router } from "@angular/router";
@@ -30,7 +31,7 @@ import { Button } from "primeng/button";
   ]
 })
 export class Login {
-  private readonly swal = viewChild.required<SwalComponent>("mySwal");
+  private readonly swal = viewChild.required<SwalComponent>("mySwalLogin");
 
   private readonly blockUI = inject(BlockUIService);
   private readonly http = inject(HttpClient);
@@ -82,22 +83,22 @@ export class Login {
         this.blockUI.hide();
         this.router.navigate(['/home']);
       },
-      error: (error) => {
+      error: (error:HttpErrorResponse) => {
         console.error(error);
 
         this.blockUI.hide();
 
-        swal.update({
-          icon: "error",
-          showCancelButton: false,
-          confirmButtonText: "OK",
-          html: `
-            <div>
-              <p class="text-sm"><strong>Usuario</strong> o <Strong>contraseña</Strong> incorrectos.</p>
-              <p class="text-xs">Verifica e inténtalo nuevamente.</p>
-            </div>
-          `
-        });
+        swal.update(errorSimpleTemplate(`
+          <p><strong>Usuario</strong> o <Strong>contraseña</Strong> incorrectos.</p>
+          <small>Verifica e inténtalo nuevamente.</small>
+        `));
+
+        if (error.status == 403) {
+          swal.update(warningTemplate(`
+            <p>Tu cuenta ha sido deshabilitada por el administrador.</p>
+            <small>Si crees que se trata de un error,<br/> por favor <strong>contacta al soporte</strong>.</small>
+          `));
+        }
 
         swal.fire();
       },

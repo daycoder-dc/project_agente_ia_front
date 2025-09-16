@@ -2,6 +2,7 @@ import { UsuariosService } from "@component/usuarios/usuarios-service";
 import { Component, inject, model, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { UsuarioLayoutModal } from "../usuario-layout-modal";
+import { errorTemplate } from "@hook/pretty-sweetalert";
 
 @Component({
   selector: "usuario-modalVer",
@@ -25,10 +26,12 @@ export class UsuarioModalVer {
   protected readonly form = this.usuariosService.createFormUsuario();
 
   protected ngOnInit() {
+    const id = this.usuariosService.usuarioId();
     const swal = this.swal();
+    const filter = `$.id eq ${id}`
 
     this.form.disable();
-    this.usuariosService.fetch_get_usuario_byId.subscribe({
+    this.usuariosService.fetch_get_usuario(filter).subscribe({
       next: (res) => {
         this.form.patchValue({
           id: res.id,
@@ -42,19 +45,10 @@ export class UsuarioModalVer {
         });
       },
       error: (error) => {
-        console.error(error);
-
-        swal.update({
-          icon: "error",
-          text: `Error: ${error?.statusText ||error?.toString()}`,
-          showDenyButton: true,
-          showConfirmButton: false,
-          denyButtonText: "Cerrar"
-        });
-
+        swal.update(errorTemplate(error));
         swal.fire();
       }
-    })
+    });
   }
 
   protected fn_cancel() {

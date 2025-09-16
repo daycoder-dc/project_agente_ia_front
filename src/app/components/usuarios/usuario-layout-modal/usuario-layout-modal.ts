@@ -52,7 +52,8 @@ export class UsuarioLayoutModal {
   protected ngOnInit() {
     this.usuariosService.fetch_get_roles.subscribe({
       next: (res) => {
-        this.roles.set(res);
+        const roles = res.filter(it => it.habilitado == true);
+        this.roles.set(roles);
       },
       error: (error) => {
         console.error(error);
@@ -61,7 +62,8 @@ export class UsuarioLayoutModal {
 
     this.usuariosService.fetch_get_proyectos.subscribe({
       next: (res) => {
-        this.proyectos.set(res);
+        const proyectos = res.filter(it => it.habilitado == true);
+        this.proyectos.set(proyectos);
       },
       error: (error) => {
         console.error(error);
@@ -78,7 +80,13 @@ export class UsuarioLayoutModal {
   }
 
   protected fn_edit() {
-    this.form.enable();
+    this.form.controls.nombres.enable();
+    this.form.controls.apellidos.enable();
+    this.form.controls.identificacion.enable();
+    this.form.controls.rol_id.enable();
+    this.form.controls.proyecto_id.enable();
+    this.form.controls.correo.enable();
+
     this.habilitar_guardar.set(true);
   }
 

@@ -1,3 +1,4 @@
+import { errorTemplate, questionTemplate, successTemplate } from "@hook/pretty-sweetalert";
 import { UsuariosService } from "@component/usuarios/usuarios-service";
 import { Component, inject, model, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
@@ -31,7 +32,7 @@ export class UsuarioModalCrear {
     for (const name in this.form.controls) {
       const control = this.form.get(name);
 
-      if (control &&control.invalid) {
+      if (control && control.invalid) {
         control.markAsTouched();
         hasErrors = true;
       }
@@ -51,27 +52,12 @@ export class UsuarioModalCrear {
       'sexo_id': 1 // Masculino
     };
 
-    swal.update({
-      icon: "question",
-      text: "¿Estás seguro de guardar este usuario?",
-      showDenyButton: true,
-      showConfirmButton: true,
-      denyButtonText: 'No',
-      confirmButtonText: 'Si'
-    });
-
+    swal.update(questionTemplate("¿Estás seguro de guardar este usuario?"));
     swal.fire().then(res => {
       if (res.isConfirmed) {
-        this.usuariosService.fetch_post_proyecto(data).subscribe({
+        this.usuariosService.fetch_post_usuario(data).subscribe({
           complete: () => {
-            swal.update({
-              icon: "success",
-              text: "¡Guardado exitosamente!",
-              showConfirmButton: true,
-              showDenyButton: false,
-              confirmButtonText: "Cerrar"
-            });
-
+            swal.update(successTemplate("¡usuario creado, al correo se le ha enviado sus credenciales!"));
             swal.fire().then((res) => {
               if (res.isConfirmed) {
                 this.usuariosService.fetch_get_usuarios.subscribe();
@@ -80,17 +66,10 @@ export class UsuarioModalCrear {
             });
           },
           error: (error) => {
-            swal.update({
-              icon: "error",
-              text: `Error: ${error.statusText ?? '500'}`,
-              showConfirmButton: false,
-              showDenyButton: true,
-              denyButtonText: "Cerrar"
-            });
-
+            swal.update(errorTemplate(error));
             swal.fire();
           }
-        })
+        });
       }
     });
   }

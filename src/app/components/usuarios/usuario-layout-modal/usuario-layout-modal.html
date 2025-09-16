@@ -86,13 +86,13 @@
 
       @if (getModo != "VIEW") {
         <p-button label="Guardar" size="small" variant="outlined" severity="primary"
-          icon="pi pi-check" [rounded]="true" [hidden]="!habilitar_guardar && getModo == 'EDIT'"
+          icon="pi pi-check" [rounded]="true" [hidden]="!habilitar_guardar() && getModo == 'EDIT'"
           (onClick)="fn_save()"/>
       }
 
       @if (getModo == "EDIT") {
         <p-button label="Editar" size="small" variant="outlined" severity="warn"
-          icon="pi pi-pencil" [rounded]="true" (onClick)="fn_edit()" />
+          icon="pi pi-pencil" [rounded]="true" (onClick)="fn_edit()" [hidden]="habilitar_guardar()" />
       }
     </div>
   </ng-template>

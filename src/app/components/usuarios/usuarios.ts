@@ -1,10 +1,12 @@
 import { UsuarioModalEditar } from "./usuario-layout-modal/usuario-modal-editar/usuario-modal-editar";
 import { UsuarioModalCrear } from "./usuario-layout-modal/usuario-modal-crear/usuario-modal-crear";
 import { UsuarioModalVer } from "./usuario-layout-modal/usuario-modal-ver/usuario-modal-ver";
+import { errorTemplate, questionTemplate, successTemplate } from "@hook/pretty-sweetalert";
+import { ToggleSwitch, ToggleSwitchChangeEvent } from "primeng/toggleswitch";
 import { Component, inject, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { UsuariosService } from "./usuarios-service";
-import { ToggleSwitch } from "primeng/toggleswitch";
+import { UsuarioDto } from "@type/usuario-dto";
 import { IconField } from "primeng/iconfield";
 import { InputIcon } from "primeng/inputicon";
 import { InputText } from "primeng/inputtext";
@@ -55,28 +57,62 @@ export class Usuarios {
 
     this.usuariosService.fetch_get_usuarios.subscribe({
       error: (error) => {
-        swal.update({
-          icon: "error",
-          text: `Error: ${error?.statusText || error?.toSTring()}`,
-          showDenyButton:false,
-          showCancelButton: true,
-          showConfirmButton: false,
-          cancelButtonText: "Cerrar"
-        });
-
+        swal.update(errorTemplate(error));
         swal.fire();
       }
-    })
+    });
   }
 
   protected fn_crear_usuario() {
     this.open_modal_crea_usuario = true;
   }
 
-  protected fn_editar_usuario(id: number) {}
+  protected fn_editar_usuario(id: number) {
+    this.usuariosService.usuarioId.set(id);
+    this.open_modal_editar_usuario = true;
+  }
 
   protected fn_ver_usuario(id: number) {
     this.usuariosService.usuarioId.set(id);
     this.open_modal_ver_usuario = true;
+  }
+
+  protected fn_habiltiar_usuario(event: ToggleSwitchChangeEvent, usuarioDto: UsuarioDto) {
+    const estado = ["deshabilita", "habilita"];
+    const checked = Number(event.checked);
+    const swal = this.swal();
+
+    swal.update(questionTemplate(`
+      ¿Estás seguro de ${estado[checked]}r este usuario?
+    `));
+
+    swal.fire().then(res => {
+      if (res.isConfirmed) {
+        const data = {
+          "habilitado": event.checked,
+          "estado_id": event.checked == true ? 1: 2
+        };
+
+        this.usuariosService.usuarioId.set(usuarioDto.id);
+        this.usuariosService.fetch_patch_usurio(data).subscribe({
+          complete: () => {
+            swal.update(successTemplate(`¡usuario ${estado[checked]}do!`));
+
+            swal.fire().then(res => {
+              if (res.isConfirmed) {
+                this.usuariosService.fetch_get_usuarios.subscribe();
+              }
+            });
+          },
+          error: (error) => {
+            swal.update(errorTemplate(error));
+            swal.fire();
+          }
+        });
+      }
+      else if (res.isDenied) {
+        usuarioDto.habilitado = !event.checked;
+      }
+    });
   }
 }

@@ -112,7 +112,7 @@
                 severity="warn" pTooltip="Editar" tooltipPosition="top" (onClick)="fn_editar_usuario(item.id)"/>
 
               <div class="btn-toggle">
-                <p-toggleswitch size="small" [(ngModel)]="item.habilitado"
+                <p-toggleswitch size="small" [(ngModel)]="item.habilitado" (onChange)="fn_habiltiar_usuario($event, item)"
                   [pTooltip]="item.habilitado ? 'Habilitado' : 'Deshabilitado'" tooltipPosition="top" />
               </div>
             </div>

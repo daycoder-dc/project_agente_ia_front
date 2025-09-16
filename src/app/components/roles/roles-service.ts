@@ -84,13 +84,11 @@ export class RolService {
     });
   }
 
-  public get fetch_get_roles_byId() {
-    const id = this.rolId();
-
+  public fetch_get_rol(filter:string) {
     return new Observable<RolDto>((subs) => {
       this.block.show();
 
-      this.http.get<RolDto>(`v1/roles/find/${id}`).subscribe({
+      this.http.get<RolDto>(`v1/roles/find`, { params: { filter }}).subscribe({
         next: (res) => {
           this.block.hide();
           subs.next(res);

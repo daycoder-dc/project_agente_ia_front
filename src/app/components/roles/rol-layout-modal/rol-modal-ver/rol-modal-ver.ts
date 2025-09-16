@@ -1,5 +1,7 @@
+import { Component, inject,model, viewChild } from "@angular/core";
+import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { RolService } from "@component/roles/roles-service";
-import { Component, inject,model } from "@angular/core";
+import { errorTemplate } from "@hook/pretty-sweetalert";
 import { RolLayoutModal } from "../rol-layout-modal";
 
 @Component({
@@ -12,17 +14,23 @@ import { RolLayoutModal } from "../rol-layout-modal";
   `,
   imports: [
     RolLayoutModal,
+    SwalComponent,
   ]
 })
 export class RolModalVer {
   public readonly open = model.required<boolean>();
 
   private readonly rolService = inject(RolService);
+  private readonly swal = viewChild.required<SwalComponent>("mySwal");
 
   protected readonly form = this.rolService.createFormRol();
 
   protected ngOnInit() {
-    this.rolService.fetch_get_roles_byId.subscribe({
+    const swal = this.swal();
+    const id = this.rolService.rolId();
+    const filter = `$.id eq ${id}`;
+
+    this.rolService.fetch_get_rol(filter).subscribe({
       next: (res) => {
         this.form.patchValue({
           id: res.id,
@@ -53,7 +61,9 @@ export class RolModalVer {
         this.form.disable();
       },
       error: (error) => {
-        console.error(error);
+        this.fn_cancel();
+        swal.update(errorTemplate(error));
+        swal.fire();
       }
     });
   }

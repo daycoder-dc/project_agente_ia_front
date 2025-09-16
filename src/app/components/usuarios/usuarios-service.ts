@@ -102,7 +102,7 @@ export class UsuariosService {
     })
   }
 
-  public fetch_post_proyecto(data:any) {
+  public fetch_post_usuario(data:any) {
     return new Observable((subs) => {
       this.block.show();
 
@@ -123,13 +123,11 @@ export class UsuariosService {
     });
   }
 
-  public get fetch_get_usuario_byId() {
-    const id = this.usuarioId();
-
+  public fetch_get_usuario(filter:string) {
     return new Observable<UsuarioDto>((subs) => {
       this.block.show();
 
-      this.http.get<UsuarioDto>(`v1/usuarios/find/${id}`).subscribe({
+      this.http.get<UsuarioDto>(`v1/usuarios/find`, { params: {filter }}).subscribe({
         next: (res) => {
           this.block.hide();
           subs.next(res);
@@ -143,6 +141,29 @@ export class UsuariosService {
           subs.error(error);
         }
       });
+    });
+  }
+
+  public fetch_patch_usurio(data:any) {
+    const id = this.usuarioId();
+
+    return new Observable((subs) => {
+      this.block.show();
+
+      this.http.patch("v1/usuarios/update", data, { params: { id }}).subscribe({
+        next: (res) => {
+          this.block.hide();
+          subs.next(res);
+        },
+        complete: () => {
+          this.block.hide();
+          subs.complete();
+        },
+        error: (error) => {
+          this.block.hide();
+          subs.error(error);
+        }
+      })
     });
   }
 }

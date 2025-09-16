@@ -1,3 +1,4 @@
+import { errorTemplate, questionTemplate, successTemplate } from "@hook/pretty-sweetalert";
 import { Component, inject, model, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { RolService } from "@component/roles/roles-service";
@@ -62,26 +63,13 @@ export class RolModalCrear {
 
     menu_recursivo(this.form.controls.menu);
 
-    swal.update({
-      icon: "question",
-      text: "¿Estás seguro de guardar este rol?",
-      showDenyButton: true,
-      confirmButtonText: 'Si',
-      denyButtonText: 'No',
-    });
+    swal.update(questionTemplate("¿Estás seguro de guardar este rol?"));
 
     swal.fire().then((res) => {
       if (res.isConfirmed) {
         this.rolService.fetch_post_rol(data).subscribe({
           complete: () => {
-            swal.update({
-              icon: "success",
-              text: "¡Guardado exitosamente!",
-              showDenyButton: false,
-              showConfirmButton: true,
-              confirmButtonText: "Cerrar"
-            });
-
+            swal.update(successTemplate("¡rol guardado!"));
             swal.fire().then((res) => {
               if (res.isConfirmed) {
                 this.rolService.fetch_get_roles.subscribe();
@@ -90,14 +78,7 @@ export class RolModalCrear {
             });
           },
           error: (error) => {
-            swal.update({
-              icon: "error",
-              text: `Error: ${error.statusText ?? '500'}`,
-              showConfirmButton: false,
-              showDenyButton: true,
-              denyButtonText: "Cerrar"
-            });
-
+            swal.update(errorTemplate(error));
             swal.fire();
           }
         });

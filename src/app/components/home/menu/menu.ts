@@ -1,6 +1,7 @@
 import { Component, inject, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { UsuarioService } from "@service/usuario-service";
+import { errorTemplate } from "@hook/pretty-sweetalert";
 import { MenuItems } from "./menu-items/menu-items";
 import { RouterLink } from "@angular/router";
 import { NgClass } from "@angular/common";
@@ -23,7 +24,7 @@ import { Button } from "primeng/button";
   ]
 })
 export class MenuCustom {
-  private readonly swal = viewChild.required<SwalComponent>("mySwal");
+  private readonly swal = viewChild.required<SwalComponent>("mySwalMenu");
 
   protected readonly usuarioService = inject(UsuarioService);
 
@@ -34,13 +35,7 @@ export class MenuCustom {
 
     this.usuarioService.fetchMenu.subscribe({
       error: (error) => {
-        swal.update({
-          icon: "error",
-          text: `Ocurrio un error interno: ${error.statusText ?? error?.toString()}`,
-          showDenyButton: true,
-          denyButtonText: "Cerrar"
-        });
-
+        swal.update(errorTemplate(error));
         swal.fire();
       }
     });

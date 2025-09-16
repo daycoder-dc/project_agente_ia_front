@@ -19,7 +19,8 @@
       "@config/*": ["./src/app/configs/*"],
       "@guard/*": ["./src/app/guards/*"],
       "@service/*": ["./src/app/services/*"],
-      "@type/*": ["./src/app/dto/*"]
+      "@type/*": ["./src/app/dto/*"],
+      "@hook/*": ["./src/app/hooks/*"]
     }
   },
   "angularCompilerOptions": {
