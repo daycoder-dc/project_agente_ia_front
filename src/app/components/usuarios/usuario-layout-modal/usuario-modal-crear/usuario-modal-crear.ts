@@ -1,8 +1,9 @@
-import { errorTemplate, questionTemplate, successTemplate } from "@hook/pretty-sweetalert";
+import { errorSimpleTemplate, errorTemplate, questionTemplate, successTemplate } from "@hook/pretty-sweetalert";
 import { UsuariosService } from "@component/usuarios/usuarios-service";
 import { Component, inject, model, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { UsuarioLayoutModal } from "../usuario-layout-modal";
+import { HttpErrorResponse } from "@angular/common/http";
 
 @Component({
   selector: "usuario-modalCrear",
@@ -60,13 +61,19 @@ export class UsuarioModalCrear {
             swal.update(successTemplate("¡usuario creado, al correo se le ha enviado sus credenciales!"));
             swal.fire().then((res) => {
               if (res.isConfirmed) {
-                this.usuariosService.fetch_get_usuarios.subscribe();
                 this.open.set(false);
+                this.usuariosService.fetch_get_usuarios.subscribe();
               }
             });
           },
-          error: (error) => {
+          error: (error:HttpErrorResponse) => {
             swal.update(errorTemplate(error));
+
+            if (error.status == 403) {
+              console.log(error);
+              swal.update(errorSimpleTemplate(error.error.error.message));
+            }
+
             swal.fire();
           }
         });

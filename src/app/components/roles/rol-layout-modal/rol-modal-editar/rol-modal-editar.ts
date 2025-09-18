@@ -116,7 +116,12 @@ export class RolModalEditar {
           complete: () => {
             this.fn_cancel();
             swal.update(successTemplate("¡rol editado!"));
-            swal.fire();
+            swal.fire().then(res => {
+              if (res.isConfirmed) {
+                this.open.set(false);
+                this.rolService.fetch_get_roles.subscribe();
+              }
+            });
           },
           error: (error) => {
             swal.update(errorTemplate(error));

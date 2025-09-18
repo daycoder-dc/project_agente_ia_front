@@ -97,12 +97,7 @@ export class Usuarios {
         this.usuariosService.fetch_patch_usurio(data).subscribe({
           complete: () => {
             swal.update(successTemplate(`¡usuario ${estado[checked]}do!`));
-
-            swal.fire().then(res => {
-              if (res.isConfirmed) {
-                this.usuariosService.fetch_get_usuarios.subscribe();
-              }
-            });
+            swal.fire();
           },
           error: (error) => {
             swal.update(errorTemplate(error));

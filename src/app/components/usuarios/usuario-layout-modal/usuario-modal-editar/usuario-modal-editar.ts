@@ -88,8 +88,8 @@ export class UsuarioModalEditar {
 
             swal.fire().then(res => {
               if (res.isConfirmed) {
-                this.usuariosService.fetch_get_usuarios.subscribe();
                 this.open.set(false);
+                this.usuariosService.fetch_get_usuarios.subscribe();
               }
             });
           },

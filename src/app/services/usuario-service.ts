@@ -13,11 +13,6 @@ export class UsuarioService {
   private readonly usuario = signal<Partial<UsuarioDto>>({});
   private readonly menus = signal<MenuDto[]>([]);
 
-  private readonly paths = [
-    "v1/menus/structure",
-    "v1/auth/get-user-info"
-  ]
-
   public get getMenus() {
     return this.menus;
   }
@@ -29,7 +24,7 @@ export class UsuarioService {
   public get fetchMenu() {
     return new Observable<MenuDto[]>((subs) => {
       this.blockUI.show();
-      this.http.get<MenuDto[]>(this.paths[0]).subscribe({
+      this.http.get<MenuDto[]>("v1/menus/access").subscribe({
         next: (res) => {
           this.menus.set(res);
           subs.next(res);
@@ -50,7 +45,7 @@ export class UsuarioService {
   public get fetchUsuario() {
     return new Observable((subs) => {
       this.blockUI.show();
-      this.http.get<UsuarioDto>(this.paths[1]).subscribe({
+      this.http.get<UsuarioDto>("v1/auth/get-user-info").subscribe({
         next: (res) => {
           this.usuario.set(res);
           subs.next(res);

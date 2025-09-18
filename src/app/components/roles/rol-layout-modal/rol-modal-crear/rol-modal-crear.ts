@@ -72,8 +72,8 @@ export class RolModalCrear {
             swal.update(successTemplate("¡rol guardado!"));
             swal.fire().then((res) => {
               if (res.isConfirmed) {
-                this.rolService.fetch_get_roles.subscribe();
                 this.open.set(false);
+                this.rolService.fetch_get_roles.subscribe();
               }
             });
           },
