@@ -28,11 +28,15 @@ export class UsuarioModalEditar {
   protected ngOnInit() {
     const id = this.usuariosService.usuarioId();
     const swal = this.swal();
-    const filter = `$.id eq ${id}`
+    const filter = `$.id eq ${id}`;
+    const select = `
+      $.id, $.username, persona.nombres, persona.apellidos, persona.identificacion,
+      persona.correo, rol.id, proyecto.id,
+    `;
 
     this.form.disable();
 
-    this.usuariosService.fetch_get_usuario(filter).subscribe({
+    this.usuariosService.fetch_get_usuario(filter, select).subscribe({
       next: (res) => {
         this.form.patchValue({
           id: res.id,

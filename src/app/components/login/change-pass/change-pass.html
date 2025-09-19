@@ -1,0 +1,112 @@
+<p-dialog [visible]="open()" [resizable]="false" [closable]="false" [draggable]="false"
+  [style]="{width: '42rem'}" [modal]="true" position="top">
+  <ng-template #header>
+    <div class="flex justify-center w-full">
+      <h2 class="font-semibold uppercase text-xl">cambiar contraseña</h2>
+    </div>
+  </ng-template>
+  <ng-template #content>
+    <form class="flex flex-col gap-4 w-full" action="#" [formGroup]="form">
+      <div class="flex grow gap-4">
+        <!-- Form de contraseña -->
+        <div class="flex grow flex-col gap-2">
+          <div class="flex">
+            <p class="font-semibold">Ingrese su nueva contraseña:</p>
+          </div>
+          <div class="flex grow flex-col gap-4 justify-center p-3">
+            <div class="flex flex-col gap-1">
+              <label for="pass1" class="text-sm">Nueva contraseña</label>
+              <p-password size="small" [feedback]="false" [toggleMask]="true" inputId="pass1" name="pass1"
+                autocomplete="off" [maxlength]="250" inputStyleClass="w-full" formControlName="new_password"
+                [invalid]="is_invalid('new_password', 'required')"/>
+              @if (is_invalid("new_password", "required")) {
+                <small class="text-red-500 ml-3">Requerido</small>
+              }
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="pass2" class="text-sm">Confirma contraseña</label>
+              <p-password size="small" [feedback]="false" [toggleMask]="true" inputId="pass2" name="pass2"
+                autocomplete="off" [maxlength]="250" inputStyleClass="w-full" formControlName="confirm_password"
+                [invalid]="is_invalid('confirm_password', 'required')" />
+              @if (is_invalid("confirm_password", "required")) {
+                <small class="text-red-500 ml-3">Required</small>
+              }
+              @if (is_invalid("confirm_password", "nomatching")) {
+                <small class="text-red-500 ml-3">Las contraseña no coincide</small>
+              }
+            </div>
+          </div>
+        </div>
+        <!-- tablero de condiciones -->
+        <div class="flex flex-col mx-3 w-5/12 text-neutral-600">
+          <div class="flex">
+            <p class="text-sm">La contraseña debe tener:</p>
+          </div>
+          <ul class="flex flex-col gap-2 text-xs p-1">
+            <li class="flex justify-between items-center">
+              <span>Mínimo 8 caracteres</span>
+              @if (password_errors("minlength")) {
+                <i class="pi pi-times text-red-500"></i>
+              } @else {
+                <i class="pi pi-check text-primary-500"></i>
+              }
+            </li>
+            <li class="flex justify-between items-center">
+              <span>Máximo 15 caracteres</span>
+              @if (password_errors("maxlength")) {
+                <i class="pi pi-times text-red-500"></i>
+              } @else {
+                <i class="pi pi-check text-primary-500"></i>
+              }
+            </li>
+            <li class="flex justify-between items-center">
+              <span>Alguna letra mayúscula</span>
+              @if (password_errors("uppers")) {
+                <i class="pi pi-times text-red-500"></i>
+              } @else {
+                <i class="pi pi-check text-primary-500"></i>
+              }
+            </li>
+            <li class="flex justify-between items-center">
+              <span>Alguna letra minúscula</span>
+              @if (password_errors("lowers")) {
+                <i class="pi pi-times text-red-500"></i>
+              } @else {
+                <i class="pi pi-check text-primary-500"></i>
+              }
+            </li>
+            <li class="flex justify-between items-center">
+              <span>un número</span>
+              @if (password_errors("numbers")) {
+                <i class="pi pi-times text-red-500"></i>
+              } @else {
+                <i class="pi pi-check text-primary-500"></i>
+              }
+            </li>
+            <li class="flex justify-between items-center">
+              <span>Un caracter especial <span class="font-semibold">$&#64;!%*?&amp;</span></span>
+              @if (password_errors("simbols")) {
+                <i class="pi pi-times text-red-500"></i>
+              } @else {
+                <i class="pi pi-check text-primary-500"></i>
+              }
+            </li>
+            <li class="flex justify-between items-center">
+              <span>No espacios en blanco</span>
+              @if (password_errors("whitespaces")) {
+                <i class="pi pi-times text-red-500"></i>
+              } @else {
+                <i class="pi pi-check text-primary-500"></i>
+              }
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="flex justify-center mt-4">
+        <p-button label="Aceptar" severity="primary" size="small" (onClick)="fn_save()" />
+      </div>
+    </form>
+  </ng-template>
+</p-dialog>
+
+<swal #mySwalChangePass/>

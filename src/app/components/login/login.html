@@ -1,80 +1,87 @@
 <!-- main -->
-<div class="flex flex-col grow bg-primary-50">
-  <!-- cuadro login -->
-  <div class="flex grow p-10">
-    <!-- aside -->
-    <div class="flex w-8/12 justify-center items-center relative">
-      <div class="flex flex-col w-full h-full gap-3 absolute top-2 left-0">
-        <h3 class="text-2xl">Resolviendo tus PQR con inteligencia y agilidad.</h3>
-        <p class="text-sm">Somos la solución inteligente para tus peticiones,<br /> quejas y reclamos.</p>
+<div class="flex flex-col grow">
+  <div class="flex flex-col grow bg-primary-50">
+    <!-- cuadro login -->
+    <div class="flex grow p-10">
+      <!-- aside -->
+      <div class="flex w-8/12 justify-center items-center relative">
+        <div class="flex flex-col w-full h-full gap-3 absolute top-2 left-0">
+          <h3 class="text-2xl">Resolviendo tus PQR con inteligencia y agilidad.</h3>
+          <p class="text-sm">Somos la solución inteligente para tus peticiones,<br /> quejas y reclamos.</p>
+        </div>
+        <div class="flex relative size-70">
+          <img ngSrc="assets/img/login-bot.gif" priority fill alt="">
+        </div>
       </div>
-      <div class="flex relative size-70">
-        <img ngSrc="assets/img/login-bot.gif" priority fill alt="">
-      </div>
-    </div>
-    <!-- form -->
-    <div class="flex grow justify-center items-center">
-      <div class="flex flex-col w-sm bg-white shadow-2xl rounded-3xl py-8">
-        <form action="#" class="flex flex-col justify-center grow gap-6" [formGroup]="loginForm">
-          <div class="flex flex-col gap-6">
-            <div class="font-bold text-primary-500 text-center">
-              <span class="text-4xl">AGENTE IA<br/>Gestor de PQR</span>
-            </div>
-
-            <h2 class="text-3xl font-bold text-neutral-500 text-center">¡Bienvenido!</h2>
-          </div>
-
-          <div class="flex flex-col items-center gap-8">
-            <div class="flex flex-col gap-4">
-              <!-- Campo de usuario -->
-              <div class="flex flex-col min-w-2xs gap-1">
-                <label for="username" class="text-sm ml-4 text-neutral-500">Usuario:</label>
-                <input type="email" id="username" name="username" pInputText autocomplete="off" pSize="small"
-                  class="w-full" formControlName="username" [maxlength]="250" [invalid]="isInvalid('username')">
-                @if (isInvalid("username")) {
-                  <small class="text-orange-500 flex items-center gap-1 ml-4">
-                    <i class="pi pi-exclamation-circle"></i>
-                    <span>Ingresa tu correo electronico</span>
-                  </small>
-                }
+      <!-- form -->
+      <div class="flex grow justify-center items-center">
+        <div class="flex flex-col w-sm bg-white shadow-2xl rounded-3xl py-8">
+          <form action="#" class="flex flex-col justify-center grow gap-6" [formGroup]="loginForm">
+            <div class="flex flex-col gap-6">
+              <div class="font-bold text-primary-500 text-center">
+                <span class="text-4xl">AGENTE IA<br/>Gestor de PQR</span>
               </div>
 
-              <!-- Campo de contraseña -->
-              <div class="flex flex-col gap-1">
+              <h2 class="text-3xl font-bold text-neutral-500 text-center">¡Bienvenido!</h2>
+            </div>
+
+            <div class="flex flex-col items-center gap-8">
+              <div class="flex flex-col gap-4">
+                <!-- Campo de usuario -->
                 <div class="flex flex-col min-w-2xs gap-1">
-                  <label for="password" class="text-sm ml-4 text-neutral-500">Contraseña:</label>
-                  <p-password [feedback]="false" [toggleMask]="true" inputId="password" name="password" size="small"
-                    autocomplete="off"  formControlName="password" [maxLength]="250" inputStyleClass="w-full"
-                    [invalid]="isInvalid('password')"/>
-                  @if (isInvalid("password")) {
+                  <label for="username" class="text-sm ml-4 text-neutral-500">Usuario:</label>
+                  <input type="email" id="username" name="username" pInputText autocomplete="off" pSize="small"
+                    class="w-full" formControlName="username" [maxlength]="250" [invalid]="isInvalid('username')">
+                  @if (isInvalid("username")) {
                     <small class="text-orange-500 flex items-center gap-1 ml-4">
                       <i class="pi pi-exclamation-circle"></i>
-                      <span>Ingresa tu contraseña</span>
+                      <span>Ingresa tu correo electronico</span>
                     </small>
                   }
                 </div>
 
-                <a href="#" class="text-primary-200 hover:underline">
-                  <span class="text-xs ml-4">¿Olvidaste tu contraseña?</span>
-                </a>
-              </div>
-            </div>
+                <!-- Campo de contraseña -->
+                <div class="flex flex-col gap-1">
+                  <div class="flex flex-col min-w-2xs gap-1">
+                    <label for="password" class="text-sm ml-4 text-neutral-500">Contraseña:</label>
+                    <p-password [feedback]="false" [toggleMask]="true" inputId="password" name="password" size="small"
+                      autocomplete="off"  formControlName="password" [maxLength]="250" inputStyleClass="w-full"
+                      [invalid]="isInvalid('password')"/>
+                    @if (isInvalid("password")) {
+                      <small class="text-orange-500 flex items-center gap-1 ml-4">
+                        <i class="pi pi-exclamation-circle"></i>
+                        <span>Ingresa tu contraseña</span>
+                      </small>
+                    }
+                  </div>
 
-            <!-- Botón iniciar sesión -->
-            <p-button label="Iniciar sesión" class="self-center" size="small" (onClick)="auth_click()" />
-          </div>
-        </form>
+                  <a href="#" class="text-primary-200 hover:underline">
+                    <span class="text-xs ml-4">¿Olvidaste tu contraseña?</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Botón iniciar sesión -->
+              <p-button label="Iniciar sesión" class="self-center" size="small" (onClick)="auth_click()" />
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   </div>
-</div>
-
-<!-- informacion de pie de pagína -->
-<div class="flex w-full py-2 justify-center text-gray-500 bg-white gap-4 text-xs">
-  <p>© 2025 ISES Todos los derechos reservados.</p>
-  <a href="#" class="hover:underline">Política de Privacidad</a>
-  <a href="#" class="hover:underline">Términos y Condiciones</a>
-  <a href="#" class="hover:underline">Contáctanos</a>
+  <!-- informacion de pie de pagína -->
+  <div class="flex w-full py-2 justify-center text-gray-500 bg-white gap-4 text-xs">
+    <p>© 2025 ISES Todos los derechos reservados.</p>
+    <a href="#" class="hover:underline">Política de Privacidad</a>
+    <a href="#" class="hover:underline">Términos y Condiciones</a>
+    <a href="#" class="hover:underline">Contáctanos</a>
+  </div>
 </div>
 
 <swal #mySwalLogin />
+
+@defer {
+  @if (open_change_pass == true) {
+    <login-changePass [(open)]="open_change_pass" [formLogin]="loginForm" />
+  }
+}

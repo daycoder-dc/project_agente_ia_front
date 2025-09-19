@@ -91,13 +91,13 @@ export class Roles {
     swal.fire().then(async(result) => {
       if (result.isConfirmed) {
         const data = { 'habilitado': event.checked };
-        const filter = `rol.id eq ${rolDto.id} and $.habilitado = true`;
+        const filter = `rol.id eq ${rolDto.id} and $.habilitado eq true`;
 
         this.rolService.rolId.set(rolDto.id);
 
         if (event.checked == false) {
           const result = await lastValueFrom(
-            this.usuariosService.fetch_get_usuario(filter)
+            this.usuariosService.fetch_get_usuario(filter, "$.id")
           );
 
           if (result != null) {

@@ -1,10 +1,11 @@
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { errorSimpleTemplate, warningTemplate } from "@hook/pretty-sweetalert";
-import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { Component, inject, viewChild } from "@angular/core";
-import { BlockUIService } from "@service/blockui-service";
+import { HttpErrorResponse } from "@angular/common/http";
+import { ChangePass } from "./change-pass/change-pass";
+import { ReactiveFormsModule } from "@angular/forms";
 import { NgOptimizedImage } from "@angular/common";
+import { LoginService } from "./login.service";
 import { InputText } from "primeng/inputtext";
 import { Password } from "primeng/password";
 import { Router } from "@angular/router";
@@ -16,39 +17,26 @@ import { Button } from "primeng/button";
   styles: `
     :host {
       display: flex;
-      flex-direction: column;
       flex-grow: 1;
-      overflow: auto;
     }
   `,
   imports: [
     ReactiveFormsModule,
     NgOptimizedImage,
     SwalComponent,
+    ChangePass,
     InputText,
     Password,
     Button,
   ]
 })
 export class Login {
-  private readonly swal = viewChild.required<SwalComponent>("mySwalLogin");
+  protected readonly swal = viewChild.required<SwalComponent>("mySwalLogin");
+  protected readonly loginService = inject(LoginService);
+  protected readonly router = inject(Router);
+  protected readonly loginForm =  this.loginService.createFormLogin();
 
-  private readonly blockUI = inject(BlockUIService);
-  private readonly http = inject(HttpClient);
-  private readonly router = inject(Router);
-
-  protected readonly loginForm = new FormGroup({
-    username: new FormControl<string>("", {
-      nonNullable: true, validators: [
-        Validators.required
-      ]
-    }),
-    password: new FormControl<string>("", {
-      nonNullable: true, validators: [
-        Validators.required
-      ]
-    })
-  });
+  protected open_change_pass = false;
 
   protected auth_click() {
     const swal = this.swal();
@@ -60,7 +48,6 @@ export class Login {
 
       if (control) {
         control.markAsTouched();
-
         if (control.hasError("required")) {
           hasError = true;
         }
@@ -68,50 +55,52 @@ export class Login {
     }
 
     if (hasError) {
-      console.error("campos requeridos");
       return;
     }
 
-    this.blockUI.show()
-    const obs = this.http.post("v1/auth/log-in", {
+    const data = {
       username: form.controls.username.value,
       password: form.controls.password.value
-    });
+    };
 
-    obs.subscribe({
-      next: () => {
-        this.blockUI.hide();
+    this.loginService.fetch_post_auth(data).subscribe({
+      complete: () => {
         this.router.navigate(['/home']);
       },
-      error: (error:HttpErrorResponse) => {
-        console.error(error);
-
-        this.blockUI.hide();
-
-        swal.update(errorSimpleTemplate(`
-          <p><strong>Usuario</strong> o <Strong>contraseña</Strong> incorrectos.</p>
-          <small>Verifica e inténtalo nuevamente.</small>
-        `));
-
-        if (error.status == 403) {
-          swal.update(warningTemplate(`
-            <p>Tu cuenta ha sido deshabilitada por el administrador.</p>
-            <small>Si crees que se trata de un error,<br/> por favor <strong>contacta al soporte</strong>.</small>
+      error: (httpException:HttpErrorResponse) => {
+        if (httpException.error.error.message === "LOGIN_INCORRECT") {
+          swal.update(errorSimpleTemplate(`
+            <p><strong>Usuario</strong> o <Strong>contraseña</Strong> incorrectos.</p>
+            <small>Verifica e inténtalo nuevamente.</small>
           `));
+          swal.fire();
         }
-
-        swal.fire();
-      },
+        else if (httpException.status == 403) {
+          if (httpException.error.error.message === "USER_INACTIVE") {
+            swal.update(warningTemplate(`
+              <p>Tu cuenta ha sido deshabilitada por el administrador.</p>
+              <small>Si crees que se trata de un error,<br/> por favor <strong>contacta al soporte</strong>.</small>
+            `));
+            swal.fire();
+          }
+          else if (httpException.error.error.message === "PASSWORD_CHANGE_REQUIRED") {
+            swal.update(warningTemplate(`
+              <p>¡Es hora de actualizar tu contraseña!</p>
+              <small>Por favor, cambia tu contraseña para mantener tu cuenta segura.</small>
+            `));
+            swal.fire().then(res => {
+              if (res.isDismissed) {
+                this.open_change_pass = true;
+              }
+            });
+          }
+        }
+      }
     });
   }
 
   protected isInvalid(controlName: string) {
     const control = this.loginForm.get(controlName);
-
-    if (control) {
-      return control.hasError("required") && control.touched;
-    }
-
-    return true;
+    return control && control.invalid && control.touched && control.hasError("required");
   }
 }
