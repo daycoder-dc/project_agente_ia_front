@@ -1,5 +1,5 @@
 import { Component, inject, input, signal, viewChild } from "@angular/core";
-import { UsuarioService } from "@service/usuario-service";
+import { GlobalService } from "@service/global-service";
 import { UI_MENU_BAR } from "./ui/ui-menubar";
 import { Menubar } from "primeng/menubar";
 import { Router } from "@angular/router";
@@ -28,7 +28,7 @@ export class TopBar {
 
   private readonly menu = viewChild.required<Menu>("menu");
 
-  private readonly usuarioService = inject(UsuarioService);
+  private readonly globalService = inject(GlobalService);
   private readonly router = inject(Router);
 
   protected readonly avatars = {
@@ -41,7 +41,7 @@ export class TopBar {
   }
 
   protected get image_avatar() {
-    const usuario = this.usuarioService.getUsuario()
+    const usuario = this.globalService.getUsuario()
 
     return usuario &&
       usuario.persona?.sexo_id == 2 ?
@@ -54,7 +54,7 @@ export class TopBar {
       label: 'Cerrar sesión',
       icon: 'pi pi-times',
       command: () => {
-        this.usuarioService.fetchLogout.subscribe({
+        this.globalService.fetchLogout.subscribe({
           complete: () => {
             this.router.navigate(["/"]);
           },

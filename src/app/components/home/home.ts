@@ -1,6 +1,6 @@
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { Component, inject, viewChild } from "@angular/core";
-import { UsuarioService } from "@service/usuario-service";
+import { GlobalService } from "@service/global-service";
 import { errorTemplate } from "@hook/pretty-sweetalert";
 import { RouterOutlet } from "@angular/router";
 import { TopBar } from "./topbar/topbar";
@@ -25,13 +25,14 @@ import { MenuCustom } from "./menu/menu";
   ]
 })
 export class Home {
-  protected readonly usuarioService = inject(UsuarioService);
+  protected readonly globalService = inject(GlobalService);
 
   private readonly swal = viewChild.required<SwalComponent>("mySwalHome");
 
   ngOnInit() {
     const swal = this.swal();
-    this.usuarioService.fetchUsuario.subscribe({
+
+    this.globalService.fetch_get_suario.subscribe({
       error: (error) => {
         swal.update(errorTemplate(error));
         swal.fire();
@@ -40,7 +41,7 @@ export class Home {
   }
 
   protected get welcome_name() {
-    const usuario = this.usuarioService.getUsuario();
+    const usuario = this.globalService.getUsuario();
     const nombre = usuario.persona?.nombres.split(" ").at(0);
     return nombre ? `Hola, ${nombre}` : "";
   }

@@ -3,9 +3,12 @@ import { UsuarioModalCrear } from "./usuario-layout-modal/usuario-modal-crear/us
 import { UsuarioModalVer } from "./usuario-layout-modal/usuario-modal-ver/usuario-modal-ver";
 import { errorTemplate, questionTemplate, successTemplate } from "@hook/pretty-sweetalert";
 import { ToggleSwitch, ToggleSwitchChangeEvent } from "primeng/toggleswitch";
-import { Component, inject, viewChild } from "@angular/core";
+import { Component, inject, signal, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
+import { GlobalService } from "@service/global-service";
 import { UsuariosService } from "./usuarios-service";
+import { MenuPermisosDto } from "@type/menus.dto";
+import { ActivatedRoute } from "@angular/router";
 import { UsuarioDto } from "@type/usuario-dto";
 import { IconField } from "primeng/iconfield";
 import { InputIcon } from "primeng/inputicon";
@@ -47,13 +50,45 @@ export class Usuarios {
   private readonly swal = viewChild.required<SwalComponent>("mySwal");
 
   protected readonly usuariosService = inject(UsuariosService);
+  private readonly activatedRouter = inject(ActivatedRoute);
+  private readonly globalService = inject(GlobalService);
 
   protected open_modal_crea_usuario = false;
   protected open_modal_editar_usuario = false;
   protected open_modal_ver_usuario = false;
 
+  protected readonly permisos = signal({
+    p_ver: false,
+    p_crear: false,
+    p_editar: false,
+    p_eliminar: false,
+  });
+
   protected ngOnInit() {
     const swal = this.swal();
+
+    this.globalService.fetch_get_permisos.subscribe({
+      next: (permisos) => {
+        this.activatedRouter.data.subscribe({
+          next: (data) => {
+            const permiso = permisos.find(item => item.menu_id == data["id"]);
+
+            if (permiso) {
+              this.permisos.set({
+                p_ver: permiso.p_ver,
+                p_crear: permiso.p_crear,
+                p_editar: permiso.p_editar,
+                p_eliminar: permiso.p_eliminar
+              });
+            }
+          }
+        });
+      },
+      error: (error) => {
+        swal.update(errorTemplate(error))
+        swal.fire();
+      }
+    });
 
     this.usuariosService.fetch_get_usuarios.subscribe({
       error: (error) => {
@@ -90,7 +125,7 @@ export class Usuarios {
       if (res.isConfirmed) {
         const data = {
           "habilitado": event.checked,
-          "estado_id": event.checked == true ? 1: 2
+          "estado_id": event.checked == true ? 1 : 2
         };
 
         this.usuariosService.usuarioId.set(usuarioDto.id);

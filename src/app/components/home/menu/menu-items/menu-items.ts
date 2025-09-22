@@ -1,6 +1,6 @@
 import { Component, model } from "@angular/core";
+import { MenuAccesoDto } from "@type/menus.dto";
 import { RouterLink } from "@angular/router";
-import { MenuDto } from "@type/menu-dto";
 
 @Component({
   selector: "menu-items",
@@ -10,9 +10,9 @@ import { MenuDto } from "@type/menu-dto";
   ]
 })
 export class MenuItems {
-  public readonly items = model.required<MenuDto[]>();
+  public readonly items = model.required<MenuAccesoDto[]>();
 
-  protected toggle(item: MenuDto) {
-    item.show = !item.show;
+  protected toggle(item: MenuAccesoDto) {
+    item.toggle = !item.toggle;
   }
 }

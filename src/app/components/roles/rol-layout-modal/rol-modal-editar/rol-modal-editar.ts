@@ -2,6 +2,7 @@ import { errorTemplate, questionTemplate, successTemplate } from "@hook/pretty-s
 import { Component, inject, model, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { RolService } from "@component/roles/roles-service";
+import { GlobalService } from "@service/global-service";
 import { RolLayoutModal } from "../rol-layout-modal";
 
 @Component({
@@ -22,13 +23,16 @@ export class RolModalEditar {
 
   private readonly swal = viewChild.required<SwalComponent>("mySwal");
   private readonly rolService = inject(RolService);
+  private readonly globalService = inject(GlobalService);
 
   protected readonly form = this.rolService.createFormRol();
 
-  protected ngOnInit() {
+  protected async ngOnInit() {
     const swal = this.swal();
     const id = this.rolService.rolId();
     const filter = `$.id eq ${id}`;
+
+    await this.rolService.loadMenu(this.form);
 
     this.rolService.fetch_get_rol(filter).subscribe({
       next: (res) => {
@@ -45,6 +49,7 @@ export class RolModalEditar {
               menu.patchValue({
                 permisos: {
                   id: permisos.id,
+                  visible: permisos.visible,
                   p_ver: permisos.p_ver,
                   p_crear: permisos.p_crear,
                   p_editar: permisos.p_editar,
@@ -96,6 +101,7 @@ export class RolModalEditar {
         data["permisos"].push({
           id: item.controls.permisos.controls.id.value,
           menu_id: item.controls.id.value,
+          visible: item.controls.permisos.controls.visible.value,
           p_ver: item.controls.permisos.controls.p_ver.value,
           p_crear: item.controls.permisos.controls.p_crear.value,
           p_editar: item.controls.permisos.controls.p_editar.value,
@@ -115,11 +121,14 @@ export class RolModalEditar {
         this.rolService.fetch_patch_rol(data).subscribe({
           complete: () => {
             this.fn_cancel();
+
             swal.update(successTemplate("¡rol editado!"));
             swal.fire().then(res => {
               if (res.isConfirmed) {
                 this.open.set(false);
                 this.rolService.fetch_get_roles.subscribe();
+                this.rolService.fetch_get_permisos.subscribe();
+                this.globalService.fetch_get_access.subscribe();
               }
             });
           },

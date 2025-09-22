@@ -44,8 +44,8 @@ export class UsuarioModalEditar {
           nombres: res.persona.nombres,
           apellidos: res.persona.apellidos,
           identificacion: res.persona.identificacion,
-          rol_id: res.persona.rol.id,
-          proyecto_id: res.persona.proyecto.id,
+          rol_id: res.persona.rol?.id,
+          proyecto_id: res.persona.proyecto?.id,
           correo: res.persona.correo
         });
       },

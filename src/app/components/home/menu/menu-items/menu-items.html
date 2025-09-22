@@ -9,21 +9,21 @@
           <!-- Nombere -->
           <div class="flex items-center grow">
             @if (item.path) {
-              <a [routerLink]="item.path" [replaceUrl]="true" class="grow text-sm mr-2">{{ item.label }}</a>
+              <a [routerLink]="item.path" [replaceUrl]="true" class="grow text-sm mr-2">{{ item.nombre }}</a>
             } @else {
-              <span class="grow text-sm">{{ item.label }}</span>
+              <span class="grow text-sm">{{ item.nombre }}</span>
             }
           </div>
           <!-- Flecha -->
           <div class="flex items-center">
-            @if (item.items && item.items.length > 0) {
-              <i class="inline-flex pi mr-3" [class]="!item.show ? 'pi-angle-right' : 'pi-angle-down'"></i>
+            @if (item.submenu && item.submenu.length > 0) {
+              <i class="inline-flex pi mr-3" [class]="!item.toggle ? 'pi-angle-right' : 'pi-angle-down'"></i>
             }
           </div>
       </li>
-      @if (item.items) {
-        <li class="select-none ml-2" [class]="!item.show ? 'hidden' : 'animate-fadein'">
-          <menu-items [items]="item.items"  />
+      @if (item.submenu) {
+        <li class="select-none ml-2" [class]="!item.toggle ? 'hidden' : 'animate-fadein'">
+          <menu-items [items]="item.submenu"  />
         </li>
       }
     }

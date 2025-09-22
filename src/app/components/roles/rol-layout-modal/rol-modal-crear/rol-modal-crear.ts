@@ -25,6 +25,10 @@ export class RolModalCrear {
 
   protected form = this.rolService.createFormRol();
 
+  protected async ngOnInit() {
+    await this.rolService.loadMenu(this.form);
+  }
+
   protected fn_save() {
     const swal = this.swal();
     let hasError = false;
@@ -49,13 +53,22 @@ export class RolModalCrear {
 
     const menu_recursivo = (menu: typeof this.form.controls.menu) => {
       for (const item of menu.controls) {
-        data["permisos"].push({
+        const permiso = {
           menu_id: item.controls.id.value,
+          visible: item.controls.permisos.controls.visible.value,
           p_ver: item.controls.permisos.controls.p_ver.value,
           p_crear: item.controls.permisos.controls.p_crear.value,
           p_editar: item.controls.permisos.controls.p_editar.value,
           p_eliminar: false
-        });
+        }
+
+        if (item.controls.expanded.value == false) {
+          if (permiso.p_ver == false && permiso.p_crear == false && permiso.p_editar == false) {
+            permiso.visible = false;
+          }
+        }
+
+        data["permisos"].push(permiso);
 
         menu_recursivo(item.controls.submenu);
       }
@@ -64,7 +77,6 @@ export class RolModalCrear {
     menu_recursivo(this.form.controls.menu);
 
     swal.update(questionTemplate("¿Estás seguro de guardar este rol?"));
-
     swal.fire().then((res) => {
       if (res.isConfirmed) {
         this.rolService.fetch_post_rol(data).subscribe({

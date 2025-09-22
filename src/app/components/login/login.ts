@@ -5,7 +5,7 @@ import { HttpErrorResponse } from "@angular/common/http";
 import { ChangePass } from "./change-pass/change-pass";
 import { ReactiveFormsModule } from "@angular/forms";
 import { NgOptimizedImage } from "@angular/common";
-import { LoginService } from "./login.service";
+import { LoginService } from "./login-service";
 import { InputText } from "primeng/inputtext";
 import { Password } from "primeng/password";
 import { Router } from "@angular/router";

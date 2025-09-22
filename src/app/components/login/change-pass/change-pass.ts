@@ -1,7 +1,7 @@
 import { Component, inject, input, model, viewChild } from "@angular/core";
 import { FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
-import { FormLogin, LoginService } from "../login.service";
+import { FormLogin, LoginService } from "../login-service";
 import { HttpErrorResponse } from "@angular/common/http";
 import { errorTemplate } from "@hook/pretty-sweetalert";
 import { Password } from "primeng/password";

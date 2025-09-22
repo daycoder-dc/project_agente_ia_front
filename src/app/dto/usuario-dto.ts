@@ -15,11 +15,11 @@ export interface UsuarioDto {
     sexo_id: number;
     editado_por: number;
     fecha_editado: string;
-    rol: {
+    rol?: {
       id: number;
       nombre: string;
     },
-    proyecto: {
+    proyecto?: {
       id: number;
       nombre: string;
     }

@@ -18,9 +18,9 @@
         </div>
         @if (!has_submenu) {
           <div class="flex gap-4 self-end pe-2">
-            <p-checkbox [binary]="true" formControlName="p_ver" />
-            <p-checkbox [binary]="true" formControlName="p_crear" (onChange)="checkbox_change(form)"/>
-            <p-checkbox [binary]="true" formControlName="p_editar" (onChange)="checkbox_change(form)"/>
+            <p-checkbox [binary]="true" formControlName="p_ver" (onChange)="checkbox_change(form, 'V')" />
+            <p-checkbox [binary]="true" formControlName="p_crear" (onChange)="checkbox_change(form, 'C')"/>
+            <p-checkbox [binary]="true" formControlName="p_editar" (onChange)="checkbox_change(form, 'E')"/>
           </div>
         }
       </div>

@@ -1,5 +1,5 @@
+import { AccessGuard, HomeGuard } from '@guard/router-guard/home-guard';
 import { LoginGuard } from '@guard/router-guard/login-guard';
-import { HomeGuard } from '@guard/router-guard/home-guard';
 import { CookieService } from "ngx-cookie-service";
 import { Login } from '@component/login/login';
 import { Home } from '@component/home/home';
@@ -17,7 +17,7 @@ export const routes: Routes = [
   {
     path: "home",
     title: "HLA - Home",
-    canActivate: [ HomeGuard ],
+    canActivate: [ HomeGuard, AccessGuard ],
     component: Home,
     children: HomeRoutes
   }

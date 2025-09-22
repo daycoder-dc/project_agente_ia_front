@@ -13,6 +13,7 @@ export interface RolDto {
     id: number;
     rol_id: number;
     menu_id: number;
+    visible: boolean | null;
     p_ver: boolean;
     p_crear: boolean;
     p_editar: boolean;

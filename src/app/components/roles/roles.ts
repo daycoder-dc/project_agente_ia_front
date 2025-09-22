@@ -4,8 +4,9 @@ import { RolModalCrear } from "./rol-layout-modal/rol-modal-crear/rol-modal-crea
 import { RolModalVer } from "./rol-layout-modal/rol-modal-ver/rol-modal-ver";
 import { ToggleSwitch, ToggleSwitchChangeEvent } from "primeng/toggleswitch";
 import { UsuariosService } from "@component/usuarios/usuarios-service";
-import { Component, inject, viewChild } from "@angular/core";
+import { Component, inject, signal, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
+import { ActivatedRoute } from "@angular/router";
 import { TooltipModule } from "primeng/tooltip";
 import { RolService, } from "./roles-service";
 import { IconField } from "primeng/iconfield";
@@ -49,7 +50,7 @@ export class Roles {
   private readonly swal = viewChild.required<SwalComponent>("mySwal");
 
   private readonly usuariosService = inject(UsuariosService);
-
+  private readonly activatedRouter = inject(ActivatedRoute);
   protected readonly rolService = inject(RolService);
 
   protected open_modal_crear_rol = false;
@@ -58,6 +59,17 @@ export class Roles {
 
   protected ngOnInit() {
     const swal = this.swal();
+    this.activatedRouter.data.subscribe({
+      next: (data) => {
+        this.rolService.menuId.set(data["id"]);
+        this.rolService.fetch_get_permisos.subscribe({
+          error: (error) => {
+            swal.update(errorTemplate(error))
+            swal.fire();
+          }
+        });
+      }
+    });
 
     this.rolService.fetch_get_roles.subscribe({
       error: (error) => {
@@ -88,7 +100,7 @@ export class Roles {
 
     swal.update(questionTemplate(`¿Estás seguro de ${estado[checked]}r este rol?`));
 
-    swal.fire().then(async(result) => {
+    swal.fire().then(async (result) => {
       if (result.isConfirmed) {
         const data = { 'habilitado': event.checked };
         const filter = `rol.id eq ${rolDto.id} and $.habilitado eq true`;

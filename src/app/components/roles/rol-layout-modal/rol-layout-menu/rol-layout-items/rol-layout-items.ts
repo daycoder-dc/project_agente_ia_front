@@ -64,13 +64,30 @@ export class RolLayoutItems {
     form.patchValue({ expanded: !expanded });
   }
 
-  public checkbox_change(form: FormGroup<FormRolMenu>) {
+  public checkbox_change(form: FormGroup<FormRolMenu>, context: "V"|"C"|"E"|"D") {
     const editar = form.controls.permisos.controls.p_editar.value;
     const crear = form.controls.permisos.controls.p_crear.value;
+    const ver = form.controls.permisos.controls.p_ver.value;
 
-    if (editar && crear) {
+    if (context == "C" || context == "E") {
+      if (editar && crear) {
+        form.controls.permisos.patchValue({
+          visible: true,
+          p_ver: true
+        });
+      }
+    }
+
+    if (context == "V") {
+      if (ver == false) {
+        form.controls.permisos.patchValue({
+          p_editar: false,
+          p_crear: false
+        });
+      }
+
       form.controls.permisos.patchValue({
-        p_ver: true
+        visible: ver
       });
     }
   }

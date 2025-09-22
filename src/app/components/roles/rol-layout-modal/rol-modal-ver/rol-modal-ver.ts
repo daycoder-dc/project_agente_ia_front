@@ -25,10 +25,12 @@ export class RolModalVer {
 
   protected readonly form = this.rolService.createFormRol();
 
-  protected ngOnInit() {
+  protected async ngOnInit() {
     const swal = this.swal();
     const id = this.rolService.rolId();
     const filter = `$.id eq ${id}`;
+
+    await this.rolService.loadMenu(this.form);
 
     this.rolService.fetch_get_rol(filter).subscribe({
       next: (res) => {
@@ -45,6 +47,7 @@ export class RolModalVer {
               menu.patchValue({
                 permisos: {
                   id: permisos.id,
+                  visible: permisos.visible,
                   p_ver: permisos.p_ver,
                   p_crear: permisos.p_crear,
                   p_editar: permisos.p_editar,
