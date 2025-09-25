@@ -9,14 +9,22 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: "",
-    title: "HLA - Login",
+    title: "Login",
     canActivate: [ LoginGuard ],
     providers: [ CookieService ],
     component: Login
   },
   {
+    path: "recovery",
+    title: "Recovery ",
+    canActivate: [ LoginGuard ],
+    providers: [ CookieService],
+    loadComponent: () => import("@component/recovery/recovery")
+      .then(m => m.Recovery)
+  },
+  {
     path: "home",
-    title: "HLA - Home",
+    title: "Home",
     canActivate: [ HomeGuard, AccessGuard ],
     component: Home,
     children: HomeRoutes

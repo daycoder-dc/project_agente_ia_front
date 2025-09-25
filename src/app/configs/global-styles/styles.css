@@ -80,3 +80,7 @@
 .swal2-container .swal2-popup .swal2-actions .swal2-cancel {
   @apply py-1;
 }
+
+.p-inputotp .p-inputotp-input {
+  @apply rounded-lg;
+}

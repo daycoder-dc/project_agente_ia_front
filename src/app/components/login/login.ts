@@ -3,12 +3,12 @@ import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { Component, inject, viewChild } from "@angular/core";
 import { HttpErrorResponse } from "@angular/common/http";
 import { ChangePass } from "./change-pass/change-pass";
+import { Router, RouterLink } from "@angular/router";
 import { ReactiveFormsModule } from "@angular/forms";
 import { NgOptimizedImage } from "@angular/common";
 import { LoginService } from "./login-service";
 import { InputText } from "primeng/inputtext";
 import { Password } from "primeng/password";
-import { Router } from "@angular/router";
 import { Button } from "primeng/button";
 
 @Component({
@@ -24,6 +24,7 @@ import { Button } from "primeng/button";
     ReactiveFormsModule,
     NgOptimizedImage,
     SwalComponent,
+    RouterLink,
     ChangePass,
     InputText,
     Password,
@@ -70,30 +71,49 @@ export class Login {
       error: (httpException:HttpErrorResponse) => {
         if (httpException.error.error.message === "LOGIN_INCORRECT") {
           swal.update(errorSimpleTemplate(`
-            <p><strong>Usuario</strong> o <Strong>contraseña</Strong> incorrectos.</p>
-            <small>Verifica e inténtalo nuevamente.</small>
+            <div class="flex flex-col gap-2 justify-center">
+              <p><strong>Usuario</strong> o <Strong>contraseña</Strong> incorrectos.</p>
+              <small>Verifique e inténtalo nuevamente.</small>
+            </div>
           `));
           swal.fire();
+          return;
         }
-        else if (httpException.status == 403) {
-          if (httpException.error.error.message === "USER_INACTIVE") {
-            swal.update(warningTemplate(`
-              <p>Tu cuenta ha sido deshabilitada por el administrador.</p>
+
+        if (httpException.error.error.message === "USER_INACTIVE") {
+          swal.update(warningTemplate(`
+            <div class="flex flex-col gap-2 justify-center">
+              <p>Su cuenta ha sido deshabilitada por el administrador.</p>
               <small>Si crees que se trata de un error,<br/> por favor <strong>contacta al soporte</strong>.</small>
-            `));
-            swal.fire();
-          }
-          else if (httpException.error.error.message === "PASSWORD_CHANGE_REQUIRED") {
-            swal.update(warningTemplate(`
-              <p>¡Es hora de actualizar tu contraseña!</p>
+            </div>
+          `));
+          swal.fire();
+          return;
+        }
+
+        if (httpException.error.error.message == "BLOCKED_ACCOUNT") {
+          swal.update(warningTemplate(`
+            <div class="flex flex-col gap-2 justify-center">
+              <p>Su cuenta está bloquea por superar el número de intentos permitidos.</p>
+              <small>Si crees que se trata de un error,<br/> por favor <strong>contacta al soporte</strong>.</small>
+            </div>
+          `));
+          swal.fire();
+          return;
+        }
+
+        if (httpException.error.error.message === "PASSWORD_CHANGE_REQUIRED") {
+          swal.update(warningTemplate(`
+            <div class="flex flex-col gap-2 justify-center">
+              <p>¡Es hora de actualizar su contraseña!</p>
               <small>Por favor, cambia tu contraseña para mantener tu cuenta segura.</small>
-            `));
-            swal.fire().then(res => {
-              if (res.isDismissed) {
-                this.open_change_pass = true;
-              }
-            });
-          }
+            </div>
+          `));
+          swal.fire().then(res => {
+            if (res.isDismissed) {
+              this.open_change_pass = true;
+            }
+          });
         }
       }
     });

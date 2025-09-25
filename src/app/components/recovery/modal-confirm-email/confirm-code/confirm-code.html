@@ -1,0 +1,41 @@
+<div class="flex flex-col grow gap-2">
+  <p class="text-sm font-bold">Código de verificación:</p>
+  <div class="flex justify-center">
+    <div class="flex flex-col items-center gap-1" [formGroup]="form">
+      <p-inputotp formControlName="codigo" [integerOnly]="true" size="small"
+        [invalid]="is_invalid('required', 'minlength', 'badCode')"/>
+      @if (is_invalid('required', 'minlength')) {
+        <small class="text-red-500">Requerido</small>
+      }
+      @if (is_invalid('badCode') || detener_reloj()) {
+        <small class="text-red-500">Código incorrecto.</small>
+        <small class="text-red-500 text-center">
+          @if (intentos() == 0) {
+            <span>Recuperación de contraseña bloqueada.<br/> Intentalo mas tarde después de las {{ fecha_bloqueo() | date: "hh:mm a dd-MM-yyy"}}</span>
+          } @else {
+            <span>Te quedan {{ intentos() }} intentos.</span>
+          }
+        </small>
+      }
+    </div>
+  </div>
+  <div class="flex justify-center">
+    @if (open_reenviar_code()) {
+      <a class="flex items-center text-primary-200 font-semibold italic gap-2 hover:underline hover:cursor-pointer"
+        (click)="fn_reenviar_codigo()">
+        <i class="inline-flex m-0 pi pi-refresh text-[8pt]!"></i>
+        <span>Reenviar codigo</span>
+      </a>
+    }
+    @else {
+      @if (detener_reloj() == false) {
+        <div class="flex flex-col gap-3 items-center">
+          <h3 class="text-lg font-mono font-semibold text-center text-primary-500 tracking-widest">
+            {{ time_string() }}
+          </h3>
+          <p-button label="Confirmar" size="small" (onClick)="fn_confirmar_codigo()"/>
+        </div>
+      }
+    }
+  </div>
+</div>
