@@ -26,8 +26,7 @@ import { lastValueFrom } from "rxjs";
     :host {
       display: flex;
       flex-direction: column;
-      flex-grow: 1;
-      overflow: auto;
+      width: 100%;
     }
   `,
   imports: [

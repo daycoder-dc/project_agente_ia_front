@@ -1,4 +1,4 @@
-import { Component, inject, input, signal, viewChild } from "@angular/core";
+import { Component, inject, input, viewChild } from "@angular/core";
 import { GlobalService } from "@service/global-service";
 import { UI_MENU_BAR } from "./ui/ui-menubar";
 import { Menubar } from "primeng/menubar";
@@ -14,6 +14,8 @@ import { Menu } from "primeng/menu";
     :host {
       display: flex;
       flex-direction: column;
+      width: 100%;
+      height: auto;
     }
   `,
   imports: [

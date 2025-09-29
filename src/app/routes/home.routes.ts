@@ -18,5 +18,17 @@ export const HomeRoutes: Routes = [
     data: { id: 4 },
     loadComponent: () => import("@component/roles/roles")
       .then(c => c.Roles)
+  },
+  {
+    path: "bandeja-ver/:id",
+    data: {},
+    loadComponent: () => import("@component/bandeja/bandeja-pqr-layout/bandeja-pqr-ver/bandeja-pqr-ver")
+      .then(c => c.BandejaPprVer)
+  },
+  {
+    path: "bandeja-editar/:id",
+    data: {},
+    loadComponent: () => import("@component/bandeja/bandeja-pqr-layout/bandeja-pqr-editar/bandeja-pqr-editar")
+      .then(c => c.BandejaPqrEditar)
   }
 ];

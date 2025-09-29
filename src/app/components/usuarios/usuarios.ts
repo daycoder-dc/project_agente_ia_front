@@ -7,7 +7,6 @@ import { Component, inject, signal, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { GlobalService } from "@service/global-service";
 import { UsuariosService } from "./usuarios-service";
-import { MenuPermisosDto } from "@type/menus.dto";
 import { ActivatedRoute } from "@angular/router";
 import { UsuarioDto } from "@type/usuario-dto";
 import { IconField } from "primeng/iconfield";
@@ -26,8 +25,7 @@ import { Button } from "primeng/button";
     :host {
       display: flex;
       flex-direction: column;
-      flex-grow: 1;
-      overflow: auto;
+      width: 100%;
     }
   `,
   imports: [

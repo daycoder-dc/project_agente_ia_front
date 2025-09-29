@@ -9,11 +9,6 @@ import { Dialog } from "primeng/dialog";
 @Component({
   selector: "rol-layoutModal",
   templateUrl: "./rol-layout-modal.html",
-  styles: `
-    :host {
-      display: flex;
-    }
-  `,
   imports: [
     ReactiveFormsModule,
     RolLayoutMenu,

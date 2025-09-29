@@ -7,11 +7,6 @@ import { errorTemplate } from "@hook/pretty-sweetalert";
 @Component({
   selector: "usuario-modalVer",
   templateUrl: "./usuario-modal-ver.html",
-  styles: `
-    :host {
-      display: flex;
-    }
-  `,
   imports: [
     UsuarioLayoutModal,
     SwalComponent

@@ -7,11 +7,6 @@ import { RolLayoutModal } from "../rol-layout-modal";
 @Component({
   selector: "rol-modalCrear",
   templateUrl: "./rol-modal-crear.html",
-  styles: `
-    :host {
-      display: flex;
-    }
-  `,
   imports: [
     RolLayoutModal,
     SwalComponent,

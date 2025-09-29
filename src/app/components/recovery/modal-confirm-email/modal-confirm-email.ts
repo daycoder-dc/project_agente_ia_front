@@ -1,27 +1,20 @@
 import { Component, inject, model, signal, viewChild } from "@angular/core";
-import { errorSimpleTemplate } from "@hook/pretty-sweetalert";
+import { HttpErrorResponse, HttpStatusCode } from "@angular/common/http";
+import { errorSimpleTemplate, errorTemplate } from "@hook/pretty-sweetalert";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { ConfirmCode } from "./confirm-code/confirm-code";
-import { HttpErrorResponse, HttpStatusCode } from "@angular/common/http";
 import { RecoveryService } from "../recovery-service";
 import {  ReactiveFormsModule } from "@angular/forms";
 import { IconField } from "primeng/iconfield";
 import { InputIcon } from "primeng/inputicon";
 import { InputText } from "primeng/inputtext";
+import { DatePipe } from "@angular/common";
 import { Button } from "primeng/button";
 import { Dialog } from "primeng/dialog";
-import { DatePipe } from "@angular/common";
 
 @Component({
   selector: "recovery-modalConfirmEmail",
   templateUrl: "./modal-confirm-email.html",
-  styles: `
-    :host {
-      display: flex;
-      flex-direction: column;
-      overflow: auto;
-    }
-  `,
   imports: [
     ReactiveFormsModule,
     SwalComponent,
@@ -99,7 +92,20 @@ export class ModalConfirmEmail {
           return;
         }
 
-        swal.update(errorSimpleTemplate(httpError.error.error));
+        if (httpError.error.error == "EMAIL_NOT_VALID") {
+          swal.update(errorSimpleTemplate(`
+            <div class="flex flex-col items-center text-gray-700">
+              <h2 class="text-lg font-semibold mb-2">Correo no válido</h2>
+              <p class="text-sm text-gray-500 mb-4">
+                Verifica que el correo ingresado sea correcto y cumpla con el formato <strong>usuario@dominio.com.co</strong>.
+              </p>
+            </div>
+          `));
+          swal.fire();
+          return;
+        }
+
+        swal.update(errorTemplate(httpError.error));
         swal.fire();
       }
     })

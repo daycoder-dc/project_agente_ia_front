@@ -1,0 +1,15 @@
+<div class="flex flex-1 p-1 border border-primary-200 rounded-full" [ngClass]="{'bg-primary-50': checked() }">
+  <div class="flex flex-1 items-center px-2 py-1 gap-4">
+    @if (checked()) {
+      <span class="flex justify-center items-center bg-primary-200 rounded-full size-6">
+        <i class="pi pi-check text-primary-500"></i>
+      </span>
+    } @else {
+      <span class="border border-primary-200 rounded-full size-6"></span>
+    }
+    <span>{{ description() }}</span>
+  </div>
+  <div class="flex pe-4 items-center">
+    <span>{{ date() }}</span>
+  </div>
+</div>

@@ -7,11 +7,6 @@ import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 @Component({
   selector: "usuario-modalEditar",
   templateUrl: "./usuario-modal-editar.html",
-  styles: `
-    :host {
-      display: flex;
-    }
-  `,
   imports: [
     UsuarioLayoutModal,
     SwalComponent

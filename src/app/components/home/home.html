@@ -1,13 +1,8 @@
-<!-- Barra de menus -->
 <home-topBar [welcome_user]="welcome_name" />
 
-<!-- Contenido del home -->
-<div class="flex grow">
-  <!-- menú -->
+<div class="flex flex-1 min-h-0">
   <home-menu />
-
-  <!-- content view -->
-  <div class="flex grow overflow-auto">
+  <div class="flex-1 overflow-auto p-2">
     <router-outlet />
   </div>
 </div>

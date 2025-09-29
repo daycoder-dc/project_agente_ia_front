@@ -1,0 +1,100 @@
+<p-stepper [(value)]="activateStep">
+  <div class="flex justify-center">
+    <p-step-list class="w-60">
+      <p-step [value]="1">
+        <ng-template #content let-value="value" let-activateCallback="activateCallback">
+          <bandeja-buttonTap [status]="value <= activateStep" (onClick)="activateCallback()" icon="pi-info" />
+        </ng-template>
+      </p-step>
+      <p-step [value]="2">
+        <ng-template #content let-value="value" let-activateCallback="activateCallback">
+          <bandeja-buttonTap [status]="value <= activateStep" (onClick)="activateCallback()" icon="pi-send" />
+        </ng-template>
+      </p-step>
+    </p-step-list>
+  </div>
+  <p-step-panels>
+    <p-step-panel [value]="1">
+      <ng-template #content>
+        <div class="flex items-start justify-between w-full gap-6">
+          <!-- panel izquierdo -->
+          <div class="flex flex-col flex-1 border border-primary-200 rounded-md p-4 gap-4 ">
+            <p-panel header="Lectura y análisis PQR">
+              <P class="w-full m-0 min-h-30"></P>
+            </p-panel>
+            <p-panel header="Clasificación Asunto y Tipología">
+              <p class="w-full m-0 min-h-20"></p>
+            </p-panel>
+            <p-panel header="Desición">
+              <p class="w-full m-0 min-h-20"></p>
+            </p-panel>
+          </div>
+          <!-- panel derecho -->
+          <div class="flex flex-col min-w-md min-2xl:w-xl border border-primary-200 rounded-md p-4 gap-4">
+            <p-panel header="Historial PQR">
+              <div class="flex flex-col items-center w-full gap-4">
+                <bandeja-itemCheck description="Proyectado" [checked]="false" class="w-full 2xl:w-10/12" />
+                <bandeja-itemCheck description="Clasificado" date="30/08/2025" [checked]="true"
+                  class="w-full 2xl:w-10/12" />
+                <bandeja-itemCheck description="Procesado" date="20/08/2025" [checked]="true"
+                  class="w-full 2xl:w-10/12" />
+              </div>
+            </p-panel>
+            <div class="flex flex-col flex-1 border border-primary-200 rounded-sm min-h-20">
+              <div class="flex border-b border-primary-200 rounded-b-sm py-2 px-5">
+                <span class="font-semibold">Datos del cliente</span>
+              </div>
+              <div class="flex flex-col w-full gap-3 p-4">
+                <!-- item -->
+                <div class="flex items-center gap-3">
+                  <div class="flex justify-center items-center h-10 w-10">
+                    <i class="pi pi-user text-3xl! text-orange-300"></i>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="text-sm">Nombre del reclamante</span>
+                    <strong class="text-sm capitalize">janeth rivera martinez</strong>
+                  </div>
+                </div>
+                <!-- item -->
+                <div class="flex items-center gap-3">
+                  <div class="flex justify-center items-center h-10 w-10">
+                    <i class="pi pi-id-card text-3xl! text-orange-300"></i>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="text-sm">Nic</span>
+                    <strong class="text-sm capitalize">7799767</strong>
+                  </div>
+                </div>
+                <!-- item -->
+                <div class="flex items-center gap-3">
+                  <div class="flex justify-center items-center h-10 w-10">
+                    <i class="pi pi-map-marker text-3xl! text-orange-300"></i>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="text-sm">Dirección fisica</span>
+                    <strong class="text-sm capitalize">Cra 20 #15-47</strong>
+                  </div>
+                </div>
+                <!-- item -->
+                <div class="flex items-center gap-3">
+                  <div class="flex justify-center items-center h-10 w-10">
+                    <i class="pi pi-envelope text-3xl! text-orange-300"></i>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="text-sm">Correo electrónico</span>
+                    <strong class="text-sm capitalize">32404rivera@gmail.com</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </p-step-panel>
+    <p-step-panel [value]="2">
+      <ng-template #content>
+        <div>Panel 2</div>
+      </ng-template>
+    </p-step-panel>
+  </p-step-panels>
+</p-stepper>

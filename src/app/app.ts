@@ -11,8 +11,8 @@ import { BlockUI } from "primeng/blockui";
     :host {
       display: flex;
       flex-direction: column;
-      flex-grow: 1;
-      overflow: auto;
+      width: 100vw;
+      height: 100vh;
     }
   `,
   imports: [

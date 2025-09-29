@@ -1,0 +1,21 @@
+import { NgClass } from "@angular/common";
+import { Component, input } from "@angular/core";
+
+@Component({
+  selector: "bandeja-itemCheck",
+  templateUrl: "./item-check.html",
+  styles: `
+    :host: {
+      display: flex;
+      flex-direction: column;
+    }
+  `,
+  imports: [
+    NgClass
+  ]
+})
+export class BandejaItemCheck {
+  public readonly description = input.required<string>();
+  public readonly date = input<string>();
+  public readonly checked = input.required<boolean>();
+}

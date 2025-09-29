@@ -139,6 +139,25 @@ export const customPreset = definePreset(Material, {
           }
         }
       }
+    },
+    stepper: {
+      colorScheme: {
+        light: {
+          separator: {
+            background: "var(--color-neutral-200)",
+            activeBackground: "var(--color-sky-400)"
+          }
+        }
+      }
+    },
+    panel: {
+      colorScheme: {
+        light: {
+          root: {
+            borderColor: "var(--color-primary-200)"
+          }
+        }
+      }
     }
   },
   semantic: {

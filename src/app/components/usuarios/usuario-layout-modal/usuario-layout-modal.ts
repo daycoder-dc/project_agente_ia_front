@@ -12,11 +12,6 @@ import { RolDto } from "@type/rol-dto";
 @Component({
   selector: "usuario-layoutModal",
   templateUrl: "./usuario-layout-modal.html",
-  styles: `
-    :host {
-      display: flex;
-    }
-  `,
   imports: [
     ReactiveFormsModule,
     InputText,

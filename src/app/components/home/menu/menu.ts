@@ -13,6 +13,8 @@ import { Button } from "primeng/button";
   styles: `
     :host {
       display: flex;
+      width: auto;
+      height: 100%;
     }
   `,
   imports: [

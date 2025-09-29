@@ -13,15 +13,16 @@ import { MenuCustom } from "./menu/menu";
     :host {
       display: flex;
       flex-direction: column;
-      flex-grow: 1;
-      overflow: auto;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
     }
   `,
   imports: [
+    SwalComponent,
     RouterOutlet,
     MenuCustom,
     TopBar,
-    SwalComponent,
   ]
 })
 export class Home {

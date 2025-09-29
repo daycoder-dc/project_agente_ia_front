@@ -8,11 +8,6 @@ import { HttpErrorResponse } from "@angular/common/http";
 @Component({
   selector: "usuario-modalCrear",
   templateUrl: "./usuario-modal-crear.html",
-  styles: `
-    :host {
-      display: flex;
-    }
-  `,
   imports: [
     UsuarioLayoutModal,
     SwalComponent
@@ -66,14 +61,20 @@ export class UsuarioModalCrear {
               }
             });
           },
-          error: (error:HttpErrorResponse) => {
-            swal.update(errorTemplate(error));
-
-            if (error.status == 403) {
-              console.log(error);
-              swal.update(errorSimpleTemplate(error.error.error.message));
+          error: (httpError:HttpErrorResponse) => {
+            if (httpError.error.error == "IDENTIFICATION_ALLREADY_EXISTS") {
+              swal.update(errorSimpleTemplate(`Ya existe un usuario asociado a este número de documento (<strong>${data['identificacion']}</strong>)`));
+              swal.fire();
+              return;
             }
 
+            if (httpError.error.error == "EMAIL_ALLREADY_EXISTS") {
+              swal.update(errorSimpleTemplate(`Ya existe un usuario asociado a este correo (<strong>${data['correo']}</strong>)`));
+              swal.fire();
+              return;
+            }
+
+            swal.update(errorTemplate(httpError));
             swal.fire();
           }
         });

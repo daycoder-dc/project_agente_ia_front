@@ -64,6 +64,10 @@
   @apply text-neutral-500;
 }
 
+.p-datatable.p-datatable-gridlines .p-datatable-header {
+  @apply border-t-0 border-l-0 border-r-0;
+}
+
 /* Personalización de sweetalert */
 .swal2-container {
   z-index: 1200;
@@ -83,4 +87,20 @@
 
 .p-inputotp .p-inputotp-input {
   @apply rounded-lg;
+}
+
+.btn-circle {
+  @apply bg-transparent border-0 inline-flex flex-col gap-2;
+}
+
+.btn-circle .btn-circle-content {
+  @apply rounded-full border-2 border-neutral-200 w-12 h-12 inline-flex items-center justify-center;
+}
+
+.btn-circle .btn-circle-active {
+  @apply border-sky-400 text-sky-400;
+}
+
+.btn-circle .btn-circle-active > i {
+  @apply text-sky-400;
 }
