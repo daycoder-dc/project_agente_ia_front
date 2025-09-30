@@ -54,6 +54,12 @@ export class BandejaPprVer {
         direccion: data.direccion_fisica,
         nic: data.nic,
         correo: data.correo
+      },
+      pqr: {
+        cargado: true,
+        resaltar: [
+          "requeridos", "petición", "documentos",  "memorial", "empresa", "servicio"
+        ]
       }
     });
   }

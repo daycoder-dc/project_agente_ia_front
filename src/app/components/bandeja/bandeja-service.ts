@@ -21,6 +21,11 @@ export class BandejaService {
         nic: new FormControl("", { nonNullable: true }),
         direccion: new FormControl("", { nonNullable: true }),
         correo: new FormControl("", { nonNullable: true })
+      }),
+      pqr: new FormGroup({
+        cargado: new FormControl(false, { nonNullable: true }),
+        path: new FormControl("", { nonNullable: true }),
+        resaltar: new FormControl([""], { nonNullable: true })
       })
     })
   }
@@ -76,9 +81,14 @@ export interface IPqrForm {
   clasificacion: FormControl<string>;
   desicion: FormControl<string>;
   datos_cliente: FormGroup<{
-    nombre: FormControl,
-    nic: FormControl,
-    direccion: FormControl,
-    correo: FormControl
+    nombre: FormControl;
+    nic: FormControl;
+    direccion: FormControl;
+    correo: FormControl;
+  }>;
+  pqr: FormGroup<{
+    cargado: FormControl<boolean>;
+    path: FormControl<string>;
+    resaltar: FormControl<string[]>;
   }>
 }

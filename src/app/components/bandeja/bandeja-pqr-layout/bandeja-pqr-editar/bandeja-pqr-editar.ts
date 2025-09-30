@@ -34,6 +34,9 @@ export class BandejaPqrEditar {
         direccion: data.direccion_fisica,
         nic: data.nic,
         correo: data.correo
+      },
+      pqr: {
+        cargado: false
       }
     });
   }
