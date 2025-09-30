@@ -26,11 +26,10 @@ import { MenuCustom } from "./menu/menu";
   ]
 })
 export class Home {
+  private readonly swal = viewChild.required<SwalComponent>("mySwalHome");
   protected readonly globalService = inject(GlobalService);
 
-  private readonly swal = viewChild.required<SwalComponent>("mySwalHome");
-
-  ngOnInit() {
+  protected ngOnInit() {
     const swal = this.swal();
 
     this.globalService.fetch_get_suario.subscribe({
@@ -42,8 +41,13 @@ export class Home {
   }
 
   protected get welcome_name() {
-    const usuario = this.globalService.getUsuario();
-    const nombre = usuario.persona?.nombres.split(" ").at(0);
-    return nombre ? `Hola, ${nombre}` : "";
+    const usuario = this.globalService.usuario();
+
+    if (usuario) {
+      const nombre = usuario.persona?.nombres.split(" ").at(0);
+      return nombre ? `Hola, ${nombre}` : "";
+    }
+
+    return "Hola";
   }
 }

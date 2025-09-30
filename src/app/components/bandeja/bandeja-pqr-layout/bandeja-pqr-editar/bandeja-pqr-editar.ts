@@ -1,5 +1,5 @@
 import { BandejaService } from "@component/bandeja/bandeja-service";
-import { Component, inject, input } from "@angular/core";
+import { Component, inject, input, signal } from "@angular/core";
 import { BandejaPqrLayout } from "../bandeja-pqr-layout";
 
 @Component({
@@ -17,6 +17,24 @@ import { BandejaPqrLayout } from "../bandeja-pqr-layout";
   ]
 })
 export class BandejaPqrEditar {
-  public readonly id = input.required<number>();
   protected readonly bandejaService = inject(BandejaService);
+  protected readonly form = this.bandejaService.createQprForm();
+
+  public readonly client = input.required<string>();
+
+  protected ngOnInit() {
+    const client = this.client();
+    const decode = decodeURIComponent(escape(atob(client)));
+    const data = JSON.parse(decode);
+
+    this.form.patchValue({
+      modo: "edit",
+      datos_cliente: {
+        nombre: data.nombre_reclamante,
+        direccion: data.direccion_fisica,
+        nic: data.nic,
+        correo: data.correo
+      }
+    });
+  }
 }

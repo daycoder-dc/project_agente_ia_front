@@ -44,7 +44,7 @@ export class MenuCustom {
   }
 
   protected get items() {
-    return this.globalService.getMenus();
+    return this.globalService.menus();
   }
 
   protected fn_toggle_menu() {

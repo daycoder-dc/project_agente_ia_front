@@ -104,3 +104,8 @@
 .btn-circle .btn-circle-active > i {
   @apply text-sky-400;
 }
+
+.list-styles > ol {
+  list-style: decimal;
+  padding-left: 3%;
+}

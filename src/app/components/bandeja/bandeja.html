@@ -4,25 +4,41 @@
 </div>
 <!-- Tabla -->
 <div class="flex flex-col">
-  <p-table #dtBandeja [value]="dataset" [rows]="5" [paginator]="true"
+  <p-table #dtBandeja [value]="bandejaService.bandeja()" [rows]="5" [paginator]="true"
     [rowsPerPageOptions]="[5,10,20]" [showCurrentPageReport]="true"
     currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros" size="small"
-    [globalFilterFields]="[]" [showGridlines]="true">
+    [globalFilterFields]="[
+      'rad_open', 'rad_mercurio', 'asunto', 'tipo_pqr', 'nic', 'dias_habiles',
+      'fecha_vencimiento', 'fecha_radicacion', 'resumen_caso', 'estado_agente'
+    ]" [showGridlines]="true">
 
     <ng-template #caption>
       <div class="flex py-2">
-        <div class="flex gap-3">
+        <div class="flex gap-3 items-center" [formGroup]="formDateFilter">
           <!-- filtro - buscador -->
           <p-iconfield iconPosition="left">
             <p-inputicon>
               <i class="pi pi-search"></i>
             </p-inputicon>
-            <input type="text" pInputText pSize="small" placeholder="Buscar palabra clave">
+            <input type="text" pInputText pSize="small" placeholder="Buscar palabra clave"
+              (input)="fn_filtro_buscar(dtBandeja, $event)">
           </p-iconfield>
 
           <!-- filtro - fechas -->
-          <p-datepicker iconDisplay="input" [showIcon]="true" size="small" placeholder="dd/mm/aaaa" class="w-40"/>
-          <p-datepicker iconDisplay="input" [showIcon]="true" size="small" placeholder="dd/mm/aaaa" class="w-40"/>
+          <p-datepicker iconDisplay="input" [showIcon]="true" size="small" placeholder="dd/mm/aaaa" class="w-45"
+            (onSelect)="fn_filtro_fecha_inicial(dtBandeja)" formControlName="fecha_inicial"
+            (onClear)="fn_filtro_fecha_inicial(dtBandeja)" [showClear]="true" />
+
+          <p-datepicker iconDisplay="input" [showIcon]="true" size="small" placeholder="dd/mm/aaaa" class="w-45"
+            (onSelect)="fn_filtro_fecha_final(dtBandeja)" formControlName="fecha_final"
+            [minDate]="get_fecha_inicial"/>
+        </div>
+        <div class="flex flex-1 items-center justify-end gap-3">
+          <p-button [text]="false" variant="outlined" size="small" icon="pi pi-file-export"
+           severity="secondary" pTooltip="Descargar zip" tooltipPosition="top"/>
+
+          <p-button [text]="false" variant="outlined" size="small" icon="pi pi-cloud-download"
+            severity="secondary" pTooltip="Descargar info tabla" tooltipPosition="top" />
         </div>
       </div>
     </ng-template>
@@ -95,26 +111,32 @@
     </ng-template>
     <ng-template #body let-item>
       <tr>
-        <td>{{ item.radicado_open }}</td>
-        <td>{{ item.radicado_mercurio }}</td>
+        <td>{{ item.rad_open }}</td>
+        <td>{{ item.rad_mercurio }}</td>
         <td>{{ item.asunto }}</td>
-        <td>{{ item. tipologia }}</td>
+        <td>{{ item.tipo_pqr }}</td>
         <td>{{ item.nic }}</td>
-        <td>{{ item.dia_habil }}</td>
-        <td>{{ item.fecha_vencimiento }}</td>
-        <td>{{ item.fecha_radicacion }}</td>
+        <td>{{ item.dias_habiles }}</td>
+        <td>{{ item.fecha_vencimiento | date:"dd-MM-yyyy" }}</td>
+        <td>{{ item.fecha_radicacion | date:"dd-MM-yyyy" }}</td>
         <td>{{ item.resumen_caso }}</td>
         <td>{{ item.estado_agente }}</td>
         <td>
           <div class="flex justify-center gap-3">
+            <p-button [text]="false" variant="outlined" size="small" icon="pi pi-cloud-download"
+              severity="secondary" pTooltip="Descargar carta proyectada" tooltipPosition="top"
+              (onClick)="fn_descargar(item)" />
+
             <p-button [text]="false" variant="outlined" size="small" icon="pi pi-eye"
-              severity="info" pTooltip="Ver" tooltipPosition="top" (onClick)="fn_ver(item.id)" />
+              severity="info" pTooltip="Ver" tooltipPosition="top" (onClick)="fn_ver(item)" />
 
             <p-button [text]="false" variant="outlined" size="small" icon="pi pi-pencil"
-              severity="warn" pTooltip="Editar" tooltipPosition="top" (onClick)="fn_editar(item.id)" />
+              severity="warn" pTooltip="Editar" tooltipPosition="top" (onClick)="fn_editar(item)" />
           </div>
         </td>
       </tr>
     </ng-template>
   </p-table>
 </div>
+
+<swal #mySwalBandeja/>

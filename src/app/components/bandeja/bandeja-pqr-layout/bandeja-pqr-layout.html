@@ -1,3 +1,5 @@
+@let form = pqrForm();
+
 <p-stepper [(value)]="activateStep">
   <div class="flex justify-center">
     <p-step-list class="w-60">
@@ -19,14 +21,26 @@
         <div class="flex items-start justify-between w-full gap-6">
           <!-- panel izquierdo -->
           <div class="flex flex-col flex-1 border border-primary-200 rounded-md p-4 gap-4 ">
-            <p-panel header="Lectura y análisis PQR">
-              <P class="w-full m-0 min-h-30"></P>
+            <p-panel>
+              <ng-template #header>
+                <div class="flex items-center w-100 gap-3">
+                  <h1 class="font-semibold">Lectura y análisis PQR</h1>
+                  <div class="flex items-center gap-2">
+                    <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-download"
+                      size="small" pTooltip="Descargar" tooltipPosition="top" />
+
+                    <p-button [text]="false" variant="outlined" severity="info" icon="pi pi-eye"
+                      size="small" pTooltip="Resaltar" tooltipPosition="top" />
+                  </div>
+                </div>
+              </ng-template>
+              <div class="w-full m-0 min-h-30" [innerHTML]="form.controls.lectura.value"></div>
             </p-panel>
             <p-panel header="Clasificación Asunto y Tipología">
-              <p class="w-full m-0 min-h-20"></p>
+              <div class="w-full m-0 min-h-20 list-styles" [innerHTML]="form.controls.clasificacion.value"></div>
             </p-panel>
             <p-panel header="Desición">
-              <p class="w-full m-0 min-h-20"></p>
+              <div class="w-full m-0 min-h-20 list-styles" [innerHTML]="form.controls.desicion.value"></div>
             </p-panel>
           </div>
           <!-- panel derecho -->
@@ -52,7 +66,7 @@
                   </div>
                   <div class="flex flex-col">
                     <span class="text-sm">Nombre del reclamante</span>
-                    <strong class="text-sm capitalize">janeth rivera martinez</strong>
+                    <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.nombre.value }}</strong>
                   </div>
                 </div>
                 <!-- item -->
@@ -62,7 +76,7 @@
                   </div>
                   <div class="flex flex-col">
                     <span class="text-sm">Nic</span>
-                    <strong class="text-sm capitalize">7799767</strong>
+                    <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.nic.value }}</strong>
                   </div>
                 </div>
                 <!-- item -->
@@ -72,7 +86,7 @@
                   </div>
                   <div class="flex flex-col">
                     <span class="text-sm">Dirección fisica</span>
-                    <strong class="text-sm capitalize">Cra 20 #15-47</strong>
+                    <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.direccion.value }}</strong>
                   </div>
                 </div>
                 <!-- item -->
@@ -82,7 +96,7 @@
                   </div>
                   <div class="flex flex-col">
                     <span class="text-sm">Correo electrónico</span>
-                    <strong class="text-sm capitalize">32404rivera@gmail.com</strong>
+                    <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.correo.value }}</strong>
                   </div>
                 </div>
               </div>

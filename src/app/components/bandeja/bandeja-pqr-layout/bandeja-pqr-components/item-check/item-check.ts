@@ -5,7 +5,7 @@ import { Component, input } from "@angular/core";
   selector: "bandeja-itemCheck",
   templateUrl: "./item-check.html",
   styles: `
-    :host: {
+    :host {
       display: flex;
       flex-direction: column;
     }

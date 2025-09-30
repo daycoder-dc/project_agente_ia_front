@@ -1,4 +1,84 @@
-import { Injectable } from "@angular/core";
+import { inject, Injectable, signal } from "@angular/core";
+import { BlockUIService } from "@service/blockui-service";
+import { FormControl, FormGroup } from "@angular/forms";
+import { HttpClient } from "@angular/common/http";
+import { Observable } from "rxjs";
 
 @Injectable({ providedIn: "root" })
-export class BandejaService {}
+export class BandejaService {
+  private readonly block = inject(BlockUIService);
+  private readonly http = inject(HttpClient);
+  public readonly bandeja = signal<IBandejaDto[]>([]);
+
+  public createQprForm() {
+    return new FormGroup<IPqrForm>({
+      modo: new FormControl("view", { nonNullable: true }),
+      lectura: new FormControl("", { nonNullable: true }),
+      clasificacion: new FormControl("", { nonNullable: true }),
+      desicion: new FormControl("", { nonNullable: true }),
+      datos_cliente: new FormGroup({
+        nombre: new FormControl("", { nonNullable: true }),
+        nic: new FormControl("", { nonNullable: true }),
+        direccion: new FormControl("", { nonNullable: true }),
+        correo: new FormControl("", { nonNullable: true })
+      })
+    })
+  }
+
+  public get fetch_get_bandeja() {
+    return new Observable<IBandejaDto[]>((subs) => {
+      const bandeja = this.bandeja();
+      this.block.show();
+
+      if (bandeja.length == 0) {
+        this.http.get<IBandejaDto[]>("v1/bandeja/all").subscribe({
+          next: (res) => {
+            this.bandeja.set(res);
+          },
+          complete: () => {
+            subs.complete();
+            this.block.hide();
+          },
+          error: (httpError) => {
+            this.block.hide();
+            subs.error(httpError);
+          }
+        });
+      }
+      else {
+        this.block.hide();
+      }
+    });
+  }
+}
+
+export interface IBandejaDto {
+  id: number;
+  rad_open: string;
+  rad_mercurio: string;
+  asunto: string;
+  tipo_pqr: string;
+  nic: string;
+  dias_habiles: number;
+  fecha_vencimiento: string;
+  fecha_radicacion: string;
+  resumen_caso: string;
+  estado_agente: string;
+  tabla: string;
+  nombre_reclamante: string;
+  direccion_fisica: string;
+  correo: string;
+}
+
+export interface IPqrForm {
+  modo: FormControl<"edit"|"view">;
+  lectura: FormControl<string>;
+  clasificacion: FormControl<string>;
+  desicion: FormControl<string>;
+  datos_cliente: FormGroup<{
+    nombre: FormControl,
+    nic: FormControl,
+    direccion: FormControl,
+    correo: FormControl
+  }>
+}

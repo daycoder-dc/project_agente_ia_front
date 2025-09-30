@@ -10,16 +10,8 @@ export class GlobalService {
   private readonly blockUI = inject(BlockUIService);
   private readonly http = inject(HttpClient);
 
-  private readonly usuario = signal<Partial<UsuarioDto>>({});
-  private readonly menus = signal<MenuAccesoDto[]>([]);
-
-  public get getMenus() {
-    return this.menus;
-  }
-
-  public get getUsuario() {
-    return this.usuario;
-  }
+  public readonly usuario = signal<UsuarioDto | null>(null);
+  public readonly menus = signal<MenuAccesoDto[]>([]);
 
   public get fetch_get_access() {
     return new Observable<MenuAccesoDto[]>((subs) => {
@@ -28,15 +20,14 @@ export class GlobalService {
         next: (res) => {
           this.menus.set(res);
           subs.next(res);
-          this.blockUI.hide();
         },
         complete: () => {
           subs.complete();
           this.blockUI.hide();
         },
         error: (error) => {
-          subs.error(error);
           this.blockUI.hide();
+          subs.error(error);
         }
       });
     });
@@ -49,15 +40,14 @@ export class GlobalService {
         next: (res) => {
           this.usuario.set(res);
           subs.next(res);
-          this.blockUI.hide();
         },
         complete: () => {
           subs.complete();
           this.blockUI.hide();
         },
         error: (error) => {
-          subs.error(error);
           this.blockUI.hide();
+          subs.error(error);
         }
       })
     });
@@ -68,10 +58,11 @@ export class GlobalService {
       this.blockUI.show();
       this.http.get("v1/auth/log-out").subscribe({
         complete: () => {
-          this.blockUI.hide();
           subs.complete();
+          this.blockUI.hide();
         },
         error: (error) => {
+          this.blockUI.hide();
           subs.error(error);
         }
       });
@@ -83,12 +74,11 @@ export class GlobalService {
       this.blockUI.show();
       this.http.get<MenuPermisosDto[]>("v1/menus/get-menu-permisos").subscribe({
         next: (res) => {
-          this.blockUI.hide();
           subs.next(res);
         },
         complete: () => {
-          this.blockUI.hide();
           subs.complete();
+          this.blockUI.hide();
         },
         error: (httpError) => {
           this.blockUI.hide();

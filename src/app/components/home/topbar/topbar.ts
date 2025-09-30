@@ -43,7 +43,7 @@ export class TopBar {
   }
 
   protected get image_avatar() {
-    const usuario = this.globalService.getUsuario()
+    const usuario = this.globalService.usuario()
 
     return usuario &&
       usuario.persona?.sexo_id == 2 ?
