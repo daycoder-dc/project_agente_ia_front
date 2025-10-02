@@ -1,5 +1,5 @@
 import { BandejaService } from "@component/bandeja/bandeja-service";
-import { Component, inject, input, signal } from "@angular/core";
+import { Component, inject, input } from "@angular/core";
 import { BandejaPqrLayout } from "../bandeja-pqr-layout";
 
 @Component({
@@ -9,7 +9,7 @@ import { BandejaPqrLayout } from "../bandeja-pqr-layout";
     :host {
       display: flex;
       flex-direction: column;
-      width: 100%
+      width: 100%;
     }
   `,
   imports: [

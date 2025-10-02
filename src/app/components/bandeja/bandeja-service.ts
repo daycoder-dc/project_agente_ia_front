@@ -1,6 +1,6 @@
+import { FormArray, FormControl, FormGroup } from "@angular/forms";
 import { inject, Injectable, signal } from "@angular/core";
 import { BlockUIService } from "@service/blockui-service";
-import { FormControl, FormGroup } from "@angular/forms";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 
@@ -26,7 +26,8 @@ export class BandejaService {
         cargado: new FormControl(false, { nonNullable: true }),
         path: new FormControl("", { nonNullable: true }),
         resaltar: new FormControl([""], { nonNullable: true })
-      })
+      }),
+      chat: new FormArray<FormGroup>([])
     })
   }
 
@@ -55,6 +56,22 @@ export class BandejaService {
       }
     });
   }
+
+  public fetch_post_ai_bandeja(data: any) {
+    return new Observable((subs) => {
+      this.http.post("v1/bandeja/agente", data).subscribe({
+        next: (res) => {
+          subs.next(res);
+        },
+        complete: () => {
+          subs.complete();
+        },
+        error: (httpError) => {
+          subs.error(httpError);
+        }
+      })
+    });
+  }
 }
 
 export interface IBandejaDto {
@@ -75,8 +92,18 @@ export interface IBandejaDto {
   correo: string;
 }
 
+export interface IChatForm {
+  role: FormControl<string>;
+  message: FormControl<string>;
+  original_message: FormControl<string>;
+  username: FormControl<string>;
+  timestamp: FormControl<string>;
+  bot: FormControl<boolean>;
+  loading: FormControl<boolean>;
+}
+
 export interface IPqrForm {
-  modo: FormControl<"edit"|"view">;
+  modo: FormControl<"edit" | "view">;
   lectura: FormControl<string>;
   clasificacion: FormControl<string>;
   desicion: FormControl<string>;
@@ -90,5 +117,11 @@ export interface IPqrForm {
     cargado: FormControl<boolean>;
     path: FormControl<string>;
     resaltar: FormControl<string[]>;
-  }>
+  }>,
+  chat: FormArray<FormGroup<IChatForm>>
+}
+
+export interface IBandejaIA {
+  role: string,
+  parts: { text: string }[]
 }

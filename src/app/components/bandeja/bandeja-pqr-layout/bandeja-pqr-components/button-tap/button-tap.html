@@ -1,4 +1,4 @@
-<button class="btn-circle" (click)="fn_onClick()">
+<button class="btn-circle" (click)="fn_onClick()" [pTooltip]="tooltip()" tooltipPosition="top">
   <span class="btn-circle-content" [ngClass]="{'btn-circle-active': status() }">
     <i class="pi text-neutral-200" [ngClass]="icon()"></i>
   </span>

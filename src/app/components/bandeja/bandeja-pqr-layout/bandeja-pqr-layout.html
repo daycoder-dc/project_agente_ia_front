@@ -1,125 +1,275 @@
-@let form = pqrForm();
+<div class="flex flex-1">
+  @let form = pqrForm();
 
-<p-stepper [(value)]="activateStep">
-  <div class="flex justify-center">
-    <p-step-list class="w-60">
-      <p-step [value]="1">
-        <ng-template #content let-value="value" let-activateCallback="activateCallback">
-          <bandeja-buttonTap [status]="value <= activateStep" (onClick)="activateCallback()" icon="pi-info" />
-        </ng-template>
-      </p-step>
-      <p-step [value]="2">
-        <ng-template #content let-value="value" let-activateCallback="activateCallback">
-          <bandeja-buttonTap [status]="value <= activateStep" (onClick)="activateCallback()" icon="pi-send" />
-        </ng-template>
-      </p-step>
-    </p-step-list>
-  </div>
-  <p-step-panels>
-    <p-step-panel [value]="1">
-      <ng-template #content>
-        <div class="flex items-start justify-between w-full gap-6">
-          <!-- panel izquierdo -->
-          <div class="flex flex-col flex-1 border border-primary-200 rounded-md p-4 gap-4 ">
-            <p-panel>
-              <ng-template #header>
-                <div class="flex items-center w-100 gap-3">
-                  <h1 class="font-semibold">Lectura y análisis PQR</h1>
-                  <div class="flex items-center gap-2">
-                    @if (form.controls.modo.value == "edit") {
-                      @if (form.controls.pqr.controls.cargado.value == false) {
+  <p-stepper [(value)]="activateStep" class="flex flex-col flex-1">
+    <div class="flex justify-center">
+      <p-step-list class="w-60">
+        <p-step [value]="1">
+          <ng-template #content let-value="value" let-activateCallback="activateCallback">
+            <bandeja-buttonTap [status]="value <= activateStep" (onClick)="activateCallback()"
+              icon="pi-info" tooltip="Detalles" />
+          </ng-template>
+        </p-step>
+        <p-step [value]="2">
+          <ng-template #content let-value="value" let-activateCallback="activateCallback">
+            <bandeja-buttonTap [status]="value <= activateStep" (onClick)="activateCallback()"
+              icon="pi-send" tooltip="Chat IA" />
+          </ng-template>
+        </p-step>
+      </p-step-list>
+    </div>
+    <p-step-panels class="flex flex-1 min-h-0">
+      @if (activateStep == 1) {
+        <div class="flex-1 overflow-y-auto">
+          <div class="flex justify-between w-full gap-6 p-3">
+            <!-- panel izquierdo -->
+            <div class="flex flex-col flex-1 border border-primary-200 rounded-md p-4 gap-4 ">
+              <p-panel>
+                <ng-template #header>
+                  <div class="flex items-center w-100 gap-3">
+                    <h1 class="font-semibold">Lectura y análisis PQR</h1>
+                    <div class="flex items-center gap-2">
+                      @if (form.controls.modo.value == "edit") {
+                        @if (form.controls.pqr.controls.cargado.value == false) {
                         <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-upload"
                           size="small" pTooltip="Cargar" tooltipPosition="top" (onClick)="fn_cargar()" />
+                        }
                       }
-                    }
 
-                    @if (form.controls.pqr.controls.cargado.value == true) {
-                      <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-download"
-                        size="small" pTooltip="Descargar" tooltipPosition="top" (click)="fn_descargar()" />
+                      @if (form.controls.pqr.controls.cargado.value == true) {
+                        <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-download"
+                          size="small" pTooltip="Descargar" tooltipPosition="top" (click)="fn_descargar()" />
 
-                      <p-button [text]="false" variant="outlined" severity="info" icon="pi pi-eye"
-                        size="small" pTooltip="Resaltar" tooltipPosition="top" (click)="fn_resaltar()" />
-                    }
+                        <p-button [text]="false" variant="outlined" severity="info" icon="pi pi-eye" size="small"
+                          pTooltip="Resaltar" tooltipPosition="top" (click)="fn_resaltar()" />
+                      }
+                    </div>
                   </div>
+                </ng-template>
+                <div class="w-full m-0 min-h-30" [innerHTML]="form.controls.lectura.value"></div>
+              </p-panel>
+              <p-panel header="Clasificación Asunto y Tipología">
+                <div class="w-full m-0 min-h-20 list-styles" [innerHTML]="form.controls.clasificacion.value"></div>
+              </p-panel>
+              <p-panel header="Desición">
+                <div class="w-full m-0 min-h-20 list-styles" [innerHTML]="form.controls.desicion.value"></div>
+              </p-panel>
+            </div>
+            <!-- panel derecho -->
+            <div class="flex flex-col w-5/12 2xl:w-4/12 border border-primary-200 rounded-md p-4 gap-4">
+              <p-panel header="Historial PQR">
+                <div class="flex flex-col items-center w-full gap-4">
+                  <bandeja-itemCheck description="Proyectado" [checked]="false" class="w-full 2xl:w-10/12" />
+                  <bandeja-itemCheck description="Clasificado" date="30/08/2025" [checked]="true"
+                    class="w-full 2xl:w-10/12" />
+                  <bandeja-itemCheck description="Procesado" date="20/08/2025" [checked]="true"
+                    class="w-full 2xl:w-10/12" />
                 </div>
-              </ng-template>
-              <div class="w-full m-0 min-h-30" [innerHTML]="form.controls.lectura.value"></div>
-            </p-panel>
-            <p-panel header="Clasificación Asunto y Tipología">
-              <div class="w-full m-0 min-h-20 list-styles" [innerHTML]="form.controls.clasificacion.value"></div>
-            </p-panel>
-            <p-panel header="Desición">
-              <div class="w-full m-0 min-h-20 list-styles" [innerHTML]="form.controls.desicion.value"></div>
-            </p-panel>
-          </div>
-          <!-- panel derecho -->
-          <div class="flex flex-col min-w-md min-2xl:w-xl border border-primary-200 rounded-md p-4 gap-4">
-            <p-panel header="Historial PQR">
-              <div class="flex flex-col items-center w-full gap-4">
-                <bandeja-itemCheck description="Proyectado" [checked]="false" class="w-full 2xl:w-10/12" />
-                <bandeja-itemCheck description="Clasificado" date="30/08/2025" [checked]="true"
-                  class="w-full 2xl:w-10/12" />
-                <bandeja-itemCheck description="Procesado" date="20/08/2025" [checked]="true"
-                  class="w-full 2xl:w-10/12" />
-              </div>
-            </p-panel>
-            <div class="flex flex-col flex-1 border border-primary-200 rounded-sm min-h-20">
-              <div class="flex border-b border-primary-200 rounded-b-sm py-2 px-5">
-                <span class="font-semibold">Datos del cliente</span>
-              </div>
-              <div class="flex flex-col w-full gap-3 p-4">
-                <!-- item -->
-                <div class="flex items-center gap-3">
-                  <div class="flex justify-center items-center h-10 w-10">
-                    <i class="pi pi-user text-3xl! text-orange-300"></i>
+              </p-panel>
+              <bandeja-panelLayout header="Datos del cliente">
+                <ng-template #content>
+                  <div class="flex flex-1 flex-col gap-4 p-5">
+                    <!-- item -->
+                    <div class="flex items-center gap-3">
+                      <div class="flex justify-center items-center h-10 w-10">
+                        <i class="pi pi-user text-3xl! text-orange-300"></i>
+                      </div>
+                      <div class="flex flex-col">
+                        <span class="text-sm">Nombre del reclamante</span>
+                        <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.nombre.value
+                          }}</strong>
+                      </div>
+                    </div>
+                    <!-- item -->
+                    <div class="flex items-center gap-3">
+                      <div class="flex justify-center items-center h-10 w-10">
+                        <i class="pi pi-id-card text-3xl! text-orange-300"></i>
+                      </div>
+                      <div class="flex flex-col">
+                        <span class="text-sm">Nic</span>
+                        <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.nic.value }}</strong>
+                      </div>
+                    </div>
+                    <!-- item -->
+                    <div class="flex items-center gap-3">
+                      <div class="flex justify-center items-center h-10 w-10">
+                        <i class="pi pi-map-marker text-3xl! text-orange-300"></i>
+                      </div>
+                      <div class="flex flex-col">
+                        <span class="text-sm">Dirección fisica</span>
+                        <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.direccion.value
+                          }}</strong>
+                      </div>
+                    </div>
+                    <!-- item -->
+                    <div class="flex items-center gap-3">
+                      <div class="flex justify-center items-center h-10 w-10">
+                        <i class="pi pi-envelope text-3xl! text-orange-300"></i>
+                      </div>
+                      <div class="flex flex-col">
+                        <span class="text-sm">Correo electrónico</span>
+                        <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.correo.value
+                          }}</strong>
+                      </div>
+                    </div>
                   </div>
-                  <div class="flex flex-col">
-                    <span class="text-sm">Nombre del reclamante</span>
-                    <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.nombre.value }}</strong>
-                  </div>
-                </div>
-                <!-- item -->
-                <div class="flex items-center gap-3">
-                  <div class="flex justify-center items-center h-10 w-10">
-                    <i class="pi pi-id-card text-3xl! text-orange-300"></i>
-                  </div>
-                  <div class="flex flex-col">
-                    <span class="text-sm">Nic</span>
-                    <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.nic.value }}</strong>
-                  </div>
-                </div>
-                <!-- item -->
-                <div class="flex items-center gap-3">
-                  <div class="flex justify-center items-center h-10 w-10">
-                    <i class="pi pi-map-marker text-3xl! text-orange-300"></i>
-                  </div>
-                  <div class="flex flex-col">
-                    <span class="text-sm">Dirección fisica</span>
-                    <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.direccion.value }}</strong>
-                  </div>
-                </div>
-                <!-- item -->
-                <div class="flex items-center gap-3">
-                  <div class="flex justify-center items-center h-10 w-10">
-                    <i class="pi pi-envelope text-3xl! text-orange-300"></i>
-                  </div>
-                  <div class="flex flex-col">
-                    <span class="text-sm">Correo electrónico</span>
-                    <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.correo.value }}</strong>
-                  </div>
-                </div>
-              </div>
+                </ng-template>
+              </bandeja-panelLayout>
             </div>
           </div>
         </div>
-      </ng-template>
-    </p-step-panel>
-    <p-step-panel [value]="2">
-      <ng-template #content>
-        <div>Panel 2</div>
-      </ng-template>
-    </p-step-panel>
-  </p-step-panels>
-</p-stepper>
+      }
+      @if (activateStep == 2) {
+        <div class="flex-1 overflow-y-auto">
+          <div class="flex justify-between gap-6 size-full p-3">
+            <!-- panel izquierdo (chatbot) -->
+            <div class="flex flex-col flex-1">
+              <bandeja-panelLayout header="CHAT AGENTE IA" class="flex-1 min-h-0">
+                <ng-template #content>
+                  <div class="flex flex-1 flex-col min-h-0">
+                    <!-- chat -->
+                    <div class="flex flex-1 min-h-0">
+                      <div class="flex-1 overflow-y-auto py-2 px-6 scroll-smooth" #chatContainer>
+                        @for (chat of form.controls.chat.controls; track $index) {
+                          @if (chat.controls.bot.value == true) {
+                            <div class="flex my-3 justify-start">
+                              <div class="flex flex-col max-w-[60%] items-start text-left">
+                                <!-- Bubble + Avatar -->
+                                <div class="flex items-end gap-2">
+                                  <!-- Avatar -->
+                                  <img src="assets/img/robot.png" alt="bot"class="w-8 h-8 rounded-full border border-gray-200 shadow-sm"/>
+                                  <!-- Bubble -->
+                                  <div class="bg-gray-200 text-gray-900 px-3 py-2 rounded-2xl rounded-bl-sm shadow-md text-sm">
+                                    @if (chat.controls.loading.value == false) {
+                                      <span [innerHTML]="chat.controls.message.value"></span>
+                                    }
+                                    @else {
+                                      <div class="flex flex-1 items-center gap-1 p-2">
+                                        <span class="w-2 h-2 bg-gray-500 rounded-full animate-bounce"></span>
+                                        <span class="w-2 h-2 bg-gray-500 rounded-full animate-bounce [animation-delay:0.2s]"></span>
+                                        <span class="w-2 h-2 bg-gray-500 rounded-full animate-bounce [animation-delay:0.4s]"></span>
+                                      </div>
+                                    }
+                                  </div>
+                                </div>
+                                <!-- Nombre del bot -->
+                                <span class="text-[10px] text-gray-500 mt-1">
+                                  {{ chat.controls.username.value }}
+                                </span>
+                                <!-- Timestamp -->
+                                <span class="text-[9px] text-gray-400">
+                                  @if (chat.controls.loading.value == false) {
+                                    {{ parseRelativeDate(chat.controls.timestamp.value) }}
+                                  }
+                                </span>
+                              </div>
+                            </div>
+                          }
+                          @else {
+                          <div class="flex my-3 justify-end">
+                            <div class="flex flex-col max-w-[60%] items-end text-right">
+                              <!-- Bubble + Avatar -->
+                              <div class="flex items-end gap-2">
+                                <!-- Bubble -->
+                                <div class="bg-primary-50 text-neutral-800 px-3 py-2 rounded-2xl rounded-br-sm shadow-md text-sm">
+                                  <span [innerHTML]="chat.controls.message.value"></span>
+                                </div>
+                                <!-- Avatar -->
+                                <img src="assets/img/man-avatar.svg" alt="user" class="w-8 h-8 rounded-full border border-gray-200 shadow-sm"/>
+                              </div>
+                              <!-- Username -->
+                              <span class="text-[10px] text-gray-500 mt-1">
+                                {{ chat.controls.username.value }}
+                              </span>
+                              <!-- Timestamp -->
+                              <span class="text-[9px] text-gray-400">
+                                {{ parseRelativeDate(chat.controls.timestamp.value) }}
+                              </span>
+                            </div>
+                          </div>
+                          }
+                        }
+                      </div>
+                    </div>
+                    <!-- acciones -->
+                    <div class="flex border-t border-t-primary-200 rounded-t-sm p-2 gap-3">
+                      <div class="flex flex-col flex-1">
+                        <textarea placeholder="Escribe tu consulta" [formControl]="inputMsg" pTextarea
+                          [autoResize]="true" rows="1"></textarea>
+                      </div>
+                      <div class="flex justify-center gap-4">
+                        <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-upload"
+                          pTooltip="Cargar" tooltipPosition="top" (onClick)="fn_chat_cargar()" [disabled]="buttonBlocked()"/>
 
-<swal #mySwalPqrLayout/>
+                        <p-button [text]="false" variant="outlined" severity="info" icon="pi pi-send" pTooltip="Enviar"
+                          tooltipPosition="top" (onClick)="fn_chat_send()" [disabled]="buttonBlocked()" />
+                      </div>
+                    </div>
+                  </div>
+                </ng-template>
+              </bandeja-panelLayout>
+            </div>
+            <!-- panel derecho -->
+            <div class="flex flex-col w-4/12 2xl:w-3/12 gap-3">
+              <!-- Proyeción -->
+              <bandeja-panelLayout>
+                <ng-template #header>
+                  <div class="flex justify-between gap-2 w-full items-center">
+                    <h1 class="font-semibold">Proyeción de la carta</h1>
+                    <div class="flex gap-3">
+                      <p-button [text]="false" icon="pi pi-eye" size="small" severity="info" variant="outlined"
+                        pTooltip="Previsualizar" tooltipPosition="top" (onClick)="fn_open_documentsPreview()"/>
+                      <p-button [text]="false" icon="pi pi-cloud-download" size="small" severity="secondary" variant="outlined"
+                        pTooltip="Descargar" tooltipPosition="top" />
+                    </div>
+                  </div>
+                </ng-template>
+                <ng-template #content>
+                  <div class="flex flex-col justify-center items-center h-30">
+                    <img src="assets/img/doc.png" alt="doc" width="80" class="grayscale">
+                  </div>
+                </ng-template>
+              </bandeja-panelLayout>
+              <!-- Checklist -->
+              <bandeja-panelLayout header="Check list de la carta" class="flex-1 min-h-0">
+                <ng-template #content>
+                  <div class="flex gap-2 p-3 min-h-0">
+                    <div class="flex-1 overflow-y-auto p-2 scroll-smooth">
+                      <bandeja-itemCheck class="mb-3" [checked]="false" description="" />
+                      <bandeja-itemCheck class="mb-3" [checked]="true" description="" />
+                      <bandeja-itemCheck class="mb-3" [checked]="false" description="" />
+                      <bandeja-itemCheck class="mb-3" [checked]="true" description="" />
+                      <bandeja-itemCheck class="mb-3" [checked]="false" description="" />
+                    </div>
+                  </div>
+                </ng-template>
+              </bandeja-panelLayout>
+            </div>
+          </div>
+        </div>
+      }
+    </p-step-panels>
+  </p-stepper>
+</div>
+
+<swal #mySwalPqrLayout />
+
+<p-dialog [visible]="openDocumentModal()" [resizable]="false" [closable]="false" [draggable]="false"
+  [style]="{width: '80vw',border:'none'}" contentStyleClass="p-0!" [showHeader]="false">
+  <ng-template #content>
+    <bandeja-panelLayout>
+      <ng-template #header>
+        <div class="flex items-center justify-between w-full">
+          <h1 class="font-semibold">Proyección de la carta</h1>
+          <button class="flex size-5 rounded-full bg-green-500 justify-center items-center"
+            pTooltip="Cerrar" tooltipPosition="top" (click)="fn_close_documentsPreview()">
+            <i class="pi pi-times text-white text-[11px]!"></i>
+          </button>
+        </div>
+      </ng-template>
+      <ng-template #content>
+        <div class="flex h-80"></div>
+      </ng-template>
+    </bandeja-panelLayout>
+  </ng-template>
+</p-dialog>

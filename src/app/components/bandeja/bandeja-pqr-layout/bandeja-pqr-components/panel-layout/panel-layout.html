@@ -1,0 +1,13 @@
+<div class="flex flex-col grow border border-primary-200 rounded-sm">
+  <!-- header -->
+  <div class="flex border-b border-primary-200 rounded-b-sm py-2 px-5">
+    @if (header()) {
+      <h1 class="font-semibold">{{ header() }}</h1>
+    }
+    @else {
+      <ng-container *ngTemplateOutlet="headerTemplate"/>
+    }
+  </div>
+  <!-- body -->
+  <ng-container *ngTemplateOutlet="contentTemplate" />
+</div>
