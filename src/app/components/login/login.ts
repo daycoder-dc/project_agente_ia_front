@@ -69,7 +69,7 @@ export class Login {
 
     this.loginService.fetch_post_auth(data).subscribe({
       complete: () => {
-        this.router.navigate(['/home']);
+        document.location.reload();
       },
       error: (httpException:HttpErrorResponse) => {
         if (httpException.error.error.message === "LOGIN_INCORRECT") {

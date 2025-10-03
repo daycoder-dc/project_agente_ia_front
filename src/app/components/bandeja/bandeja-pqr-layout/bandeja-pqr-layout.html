@@ -1,7 +1,7 @@
-<div class="flex flex-1">
+<div class="flex flex-1 min-h-0">
   @let form = pqrForm();
 
-  <p-stepper [(value)]="activateStep" class="flex flex-col flex-1">
+  <p-stepper [(value)]="activateStep" class="flex flex-col flex-1 min-h-0">
     <div class="flex justify-center">
       <p-step-list class="w-60">
         <p-step [value]="1">
@@ -20,15 +20,15 @@
     </div>
     <p-step-panels class="flex flex-1 min-h-0">
       @if (activateStep == 1) {
-        <div class="flex-1 overflow-y-auto">
-          <div class="flex justify-between w-full gap-6 p-3">
+        <div class="flex-1 overflow-y-auto min-h-0">
+          <div class="flex justify-between w-full gap-6 p-3 min-h-0">
             <!-- panel izquierdo -->
-            <div class="flex flex-col flex-1 border border-primary-200 rounded-md p-4 gap-4 ">
-              <p-panel>
+            <div class="flex flex-col flex-1 border border-primary-200 rounded-md p-4 gap-4 min-h-0">
+              <p-panel class="min-h-0">
                 <ng-template #header>
-                  <div class="flex items-center w-100 gap-3">
+                  <div class="flex items-center w-100 gap-3 min-h-0">
                     <h1 class="font-semibold">Lectura y análisis PQR</h1>
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 min-h-0">
                       @if (form.controls.modo.value == "edit") {
                         @if (form.controls.pqr.controls.cargado.value == false) {
                         <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-upload"
@@ -48,17 +48,17 @@
                 </ng-template>
                 <div class="w-full m-0 min-h-30" [innerHTML]="form.controls.lectura.value"></div>
               </p-panel>
-              <p-panel header="Clasificación Asunto y Tipología">
+              <p-panel header="Clasificación Asunto y Tipología" class="min-h-0">
                 <div class="w-full m-0 min-h-20 list-styles" [innerHTML]="form.controls.clasificacion.value"></div>
               </p-panel>
-              <p-panel header="Desición">
+              <p-panel header="Desición" class="min-h-0">
                 <div class="w-full m-0 min-h-20 list-styles" [innerHTML]="form.controls.desicion.value"></div>
               </p-panel>
             </div>
             <!-- panel derecho -->
-            <div class="flex flex-col w-5/12 2xl:w-4/12 border border-primary-200 rounded-md p-4 gap-4">
-              <p-panel header="Historial PQR">
-                <div class="flex flex-col items-center w-full gap-4">
+            <div class="flex flex-col w-5/12 2xl:w-4/12 border border-primary-200 rounded-md p-4 gap-4 min-h-0">
+              <p-panel header="Historial PQR" class="min-h-0">
+                <div class="flex flex-col items-center w-full gap-4 min-h-0">
                   <bandeja-itemCheck description="Proyectado" [checked]="false" class="w-full 2xl:w-10/12" />
                   <bandeja-itemCheck description="Clasificado" date="30/08/2025" [checked]="true"
                     class="w-full 2xl:w-10/12" />
@@ -66,9 +66,9 @@
                     class="w-full 2xl:w-10/12" />
                 </div>
               </p-panel>
-              <bandeja-panelLayout header="Datos del cliente">
+              <bandeja-panelLayout header="Datos del cliente" class="min-h-0">
                 <ng-template #content>
-                  <div class="flex flex-1 flex-col gap-4 p-5">
+                  <div class="flex flex-1 flex-col gap-4 p-5 min-h-0">
                     <!-- item -->
                     <div class="flex items-center gap-3">
                       <div class="flex justify-center items-center h-10 w-10">
@@ -76,8 +76,7 @@
                       </div>
                       <div class="flex flex-col">
                         <span class="text-sm">Nombre del reclamante</span>
-                        <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.nombre.value
-                          }}</strong>
+                        <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.nombre.value }}</strong>
                       </div>
                     </div>
                     <!-- item -->
@@ -97,8 +96,7 @@
                       </div>
                       <div class="flex flex-col">
                         <span class="text-sm">Dirección fisica</span>
-                        <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.direccion.value
-                          }}</strong>
+                        <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.direccion.value }}</strong>
                       </div>
                     </div>
                     <!-- item -->
@@ -108,8 +106,7 @@
                       </div>
                       <div class="flex flex-col">
                         <span class="text-sm">Correo electrónico</span>
-                        <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.correo.value
-                          }}</strong>
+                        <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.correo.value }}</strong>
                       </div>
                     </div>
                   </div>
@@ -120,16 +117,16 @@
         </div>
       }
       @if (activateStep == 2) {
-        <div class="flex-1 overflow-y-auto">
-          <div class="flex justify-between gap-6 size-full p-3">
+        <div class="flex-1 overflow-y-auto min-h-0">
+          <div class="flex justify-between gap-6 size-full p-3 min-h-0">
             <!-- panel izquierdo (chatbot) -->
-            <div class="flex flex-col flex-1">
+            <div class="flex flex-col flex-1 min-h-0">
               <bandeja-panelLayout header="CHAT AGENTE IA" class="flex-1 min-h-0">
                 <ng-template #content>
                   <div class="flex flex-1 flex-col min-h-0">
                     <!-- chat -->
                     <div class="flex flex-1 min-h-0">
-                      <div class="flex-1 overflow-y-auto py-2 px-6 scroll-smooth" #chatContainer>
+                      <div class="flex-1 overflow-y-auto py-2 px-6 min-h-0" #chatContainer>
                         @for (chat of form.controls.chat.controls; track $index) {
                           @if (chat.controls.bot.value == true) {
                             <div class="flex my-3 justify-start">
@@ -192,7 +189,7 @@
                       </div>
                     </div>
                     <!-- acciones -->
-                    <div class="flex border-t border-t-primary-200 rounded-t-sm p-2 gap-3">
+                    <div class="flex border-t border-t-primary-200 rounded-t-sm p-2 gap-3 min-h-0">
                       <div class="flex flex-col flex-1">
                         <textarea placeholder="Escribe tu consulta" [formControl]="inputMsg" pTextarea
                           [autoResize]="true" rows="1"></textarea>
@@ -210,11 +207,11 @@
               </bandeja-panelLayout>
             </div>
             <!-- panel derecho -->
-            <div class="flex flex-col w-4/12 2xl:w-3/12 gap-3">
+            <div class="flex flex-col w-4/12 2xl:w-3/12 gap-3 min-h-0">
               <!-- Proyeción -->
-              <bandeja-panelLayout>
+              <bandeja-panelLayout class="min-h-0">
                 <ng-template #header>
-                  <div class="flex justify-between gap-2 w-full items-center">
+                  <div class="flex justify-between gap-2 w-full items-center min-h-0">
                     <h1 class="font-semibold">Proyeción de la carta</h1>
                     <div class="flex gap-3">
                       <p-button [text]="false" icon="pi pi-eye" size="small" severity="info" variant="outlined"
@@ -234,7 +231,7 @@
               <bandeja-panelLayout header="Check list de la carta" class="flex-1 min-h-0">
                 <ng-template #content>
                   <div class="flex gap-2 p-3 min-h-0">
-                    <div class="flex-1 overflow-y-auto p-2 scroll-smooth">
+                    <div class="flex-1 overflow-y-auto p-2 min-h-0">
                       <bandeja-itemCheck class="mb-3" [checked]="false" description="" />
                       <bandeja-itemCheck class="mb-3" [checked]="true" description="" />
                       <bandeja-itemCheck class="mb-3" [checked]="false" description="" />
@@ -255,7 +252,7 @@
 <swal #mySwalPqrLayout />
 
 <p-dialog [visible]="openDocumentModal()" [resizable]="false" [closable]="false" [draggable]="false"
-  [style]="{width: '80vw',border:'none'}" contentStyleClass="p-0!" [showHeader]="false">
+  [style]="{width: '60vw',border:'none'}" contentStyleClass="p-0!" [showHeader]="false">
   <ng-template #content>
     <bandeja-panelLayout>
       <ng-template #header>
@@ -268,7 +265,10 @@
         </div>
       </ng-template>
       <ng-template #content>
-        <div class="flex h-80"></div>
+        <ngx-doc-viewer
+          url="https://1drv.ms/w/c/b93a386c644fe2bf/IQTsZ3_1pbYrQajFQCtAMnEaAaY8WB3dc80Fw1ESaCvQiMs"
+          viewer="url"
+          style="width:100%;height:80vh;" />
       </ng-template>
     </bandeja-panelLayout>
   </ng-template>

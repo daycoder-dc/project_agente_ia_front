@@ -6,6 +6,7 @@ import { BandejaButtonTap } from "./bandeja-pqr-components/button-tap/button-tap
 import { BandejaItemCheck } from "./bandeja-pqr-components/item-check/item-check";
 import { errorSimpleTemplate, errorTemplate } from "@hook/pretty-sweetalert";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
+import { NgxDocViewerModule } from "ngx-doc-viewer";
 import { StepperModule } from "primeng/stepper";
 import { formatDistanceToNow } from "date-fns";
 import { Textarea } from "primeng/textarea";
@@ -27,6 +28,7 @@ import { marked } from "marked";
   `,
   imports: [
     ReactiveFormsModule,
+    NgxDocViewerModule,
     BandejaPanelLayout,
     BandejaButtonTap,
     BandejaItemCheck,
@@ -53,6 +55,16 @@ export class BandejaPqrLayout {
     nonNullable: true,
     validators: [Validators.required]
   });
+
+  protected ngOnInit() {
+    const form = this.pqrForm();
+
+    if (form.controls.modo.value == "view") {
+      this.buttonBlocked.set(true);
+      this.buttonBlocked.set(true);
+      this.inputMsg.disable();
+    }
+  }
 
   protected fn_resaltar() {
     const escapeRegexp = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

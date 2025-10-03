@@ -8,8 +8,8 @@ import { BandejaPqrLayout } from "../bandeja-pqr-layout";
   styles: `
     :host {
       display: flex;
-      flex-direction: column;
       width: 100%;
+      height: 100%;
     }
   `,
   imports: [

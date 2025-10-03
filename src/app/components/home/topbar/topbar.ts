@@ -58,7 +58,7 @@ export class TopBar {
       command: () => {
         this.globalService.fetchLogout.subscribe({
           complete: () => {
-            this.router.navigate(["/"]);
+            document.location.reload();
           },
           error: (error) => {
             console.error(error);

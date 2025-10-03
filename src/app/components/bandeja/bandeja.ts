@@ -113,10 +113,10 @@ export class Bandeja {
     const client = {
       id: dto.id,
       table: dto.tabla,
-      nombre_reclamante: dto.nombre_reclamante || "N/A",
-      nic: dto.nic || "N/A",
-      direccion_fisica: dto.direccion_fisica ||"N/A",
-      correo: dto.correo || "N/A"
+      nombre_reclamante: dto.nombre_reclamante || "No aporta",
+      nic: dto.nic || "No aporta",
+      direccion_fisica: dto.direccion_fisica ||"No aporta",
+      correo: dto.correo || "No aporta"
     }
 
     const json = JSON.stringify(client);
@@ -131,10 +131,10 @@ export class Bandeja {
     const client = {
       id: dto.id,
       table: dto.tabla,
-      nombre_reclamante: dto.nombre_reclamante || "N/A",
-      nic: dto.nic || "N/A",
-      direccion_fisica: dto.direccion_fisica || "N/A",
-      correo: dto.correo || "N/A"
+      nombre_reclamante: dto.nombre_reclamante || "No aporta",
+      nic: dto.nic || "No aporta",
+      direccion_fisica: dto.direccion_fisica || "No aporta",
+      correo: dto.correo || "No aporta"
     };
 
     const json = JSON.stringify(client);
