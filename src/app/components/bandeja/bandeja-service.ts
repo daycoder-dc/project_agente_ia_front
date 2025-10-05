@@ -92,7 +92,7 @@ export interface IBandejaDto {
   correo: string;
 }
 
-export interface IChatForm {
+export interface IBandejaChatForm {
   role: FormControl<string>;
   message: FormControl<string>;
   original_message: FormControl<string>;
@@ -102,26 +102,30 @@ export interface IChatForm {
   loading: FormControl<boolean>;
 }
 
+export interface IBandejaPqrForm {
+  cargado: FormControl<boolean>;
+  path: FormControl<string>;
+  resaltar: FormControl<string[]>;
+}
+
+export interface IBandejaIAForm {
+  role: string,
+  parts: { text: string, files?: File }[]
+}
+
+export interface IBandejaClienteForm {
+  nombre: FormControl;
+  nic: FormControl;
+  direccion: FormControl;
+  correo: FormControl;
+}
+
 export interface IPqrForm {
   modo: FormControl<"edit" | "view">;
   lectura: FormControl<string>;
   clasificacion: FormControl<string>;
   desicion: FormControl<string>;
-  datos_cliente: FormGroup<{
-    nombre: FormControl;
-    nic: FormControl;
-    direccion: FormControl;
-    correo: FormControl;
-  }>;
-  pqr: FormGroup<{
-    cargado: FormControl<boolean>;
-    path: FormControl<string>;
-    resaltar: FormControl<string[]>;
-  }>,
-  chat: FormArray<FormGroup<IChatForm>>
-}
-
-export interface IBandejaIA {
-  role: string,
-  parts: { text: string }[]
+  datos_cliente: FormGroup<IBandejaClienteForm>;
+  pqr: FormGroup<IBandejaPqrForm>,
+  chat: FormArray<FormGroup<IBandejaChatForm>>
 }

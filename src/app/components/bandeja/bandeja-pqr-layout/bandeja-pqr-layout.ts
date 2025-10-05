@@ -1,7 +1,7 @@
+import { BandejaService, IBandejaIAForm, IBandejaChatForm, IPqrForm } from "../bandeja-service";
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from "@angular/forms";
 import { BandejaPanelLayout } from "./bandeja-pqr-components/panel-layout/panel-layout";
 import { Component, ElementRef, inject, input, signal, viewChild } from "@angular/core";
-import { BandejaService, IBandejaIA, IChatForm, IPqrForm } from "../bandeja-service";
 import { BandejaButtonTap } from "./bandeja-pqr-components/button-tap/button-tap";
 import { BandejaItemCheck } from "./bandeja-pqr-components/item-check/item-check";
 import { errorSimpleTemplate, errorTemplate } from "@hook/pretty-sweetalert";
@@ -126,22 +126,26 @@ export class BandejaPqrLayout {
 
     input.type = "file";
     input.accept = allowed_ext;
-    input.multiple = false;
+    input.multiple = true;
 
     input.onchange = () => {
       const files = input.files;
+      let hasError = false;
 
       if (files) {
-        const file = files.item(0);
-
-        if (file) {
-          if (!exts.some(it => regexp(it).test(file.name))) {
-            swal.update(errorSimpleTemplate(`El tipo de archivo no es válido.`));
-            swal.fire();
-            return;
+        for (const file of files) {
+          if (file) {
+            if (!exts.some(it => regexp(it).test(file.name))) {
+              swal.update(errorSimpleTemplate(`El tipo de archivo no permitido para ${file.name}`));
+              swal.fire();
+              hasError = true;
+              break;
+            }
           }
+        }
 
-          console.log(file);
+        if (hasError) {
+          return;
         }
       }
     }
@@ -159,11 +163,11 @@ export class BandejaPqrLayout {
     }
 
     const date = new Date();
-    const content: IBandejaIA[] = [];
+    const content: IBandejaIAForm[] = [];
     const message = `<p>${this.inputMsg.value}</p>`;
     const cliente = form.controls.datos_cliente.value;
 
-    const formUser = new FormGroup<IChatForm>({
+    const formUser = new FormGroup<IBandejaChatForm>({
       role: new FormControl("user", { nonNullable: true }),
       message: new FormControl(message, { nonNullable: true }),
       original_message: new FormControl(this.inputMsg.value, { nonNullable: true }),
@@ -173,7 +177,7 @@ export class BandejaPqrLayout {
       loading: new FormControl(false, { nonNullable: true })
     });
 
-    const formModel = new FormGroup<IChatForm>({
+    const formModel = new FormGroup<IBandejaChatForm>({
       role: new FormControl("model", { nonNullable: true }),
       message: new FormControl("", { nonNullable: true }),
       original_message: new FormControl("", { nonNullable: true }),
