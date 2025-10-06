@@ -1,11 +1,12 @@
-import { BandejaService, IBandejaIAForm, IBandejaChatForm, IPqrForm } from "../bandeja-service";
+import { ChangeDetectorRef, Component, ElementRef, inject, input, output, signal, viewChild } from "@angular/core";
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from "@angular/forms";
 import { BandejaPanelLayout } from "./bandeja-pqr-components/panel-layout/panel-layout";
-import { Component, ElementRef, inject, input, signal, viewChild } from "@angular/core";
 import { BandejaButtonTap } from "./bandeja-pqr-components/button-tap/button-tap";
 import { BandejaItemCheck } from "./bandeja-pqr-components/item-check/item-check";
+import { BandejaService, IBandejaIAForm, IPqrForm } from "../bandeja-service";
 import { errorSimpleTemplate, errorTemplate } from "@hook/pretty-sweetalert";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
+import { GlobalService } from "@service/global-service";
 import { NgxDocViewerModule } from "ngx-doc-viewer";
 import { StepperModule } from "primeng/stepper";
 import { formatDistanceToNow } from "date-fns";
@@ -43,12 +44,15 @@ import { marked } from "marked";
 })
 export class BandejaPqrLayout {
   public readonly pqrForm = input.required<FormGroup<IPqrForm>>();
+  public readonly loadPqr = output<File>();
 
   protected readonly chatContainer = viewChild.required<ElementRef<HTMLElement>>("chatContainer");
   protected readonly swal = viewChild.required<SwalComponent>("mySwalPqrLayout");
   protected readonly bandejaService = inject(BandejaService);
   protected readonly buttonBlocked = signal(false);
   protected readonly openDocumentModal = signal(false);
+  protected readonly global = inject(GlobalService);
+  protected readonly cdr = inject(ChangeDetectorRef);
   protected activateStep = 1;
 
   protected readonly inputMsg = new FormControl("", {
@@ -85,9 +89,9 @@ export class BandejaPqrLayout {
 
   }
 
-  protected fn_cargar() {
+  protected fn_cargar_pqr() {
     const swal = this.swal();
-    const allowed_ext = ".doc,.docx,.dpf,.txt,.jpg,.jpeg";
+    const allowed_ext = ".doc,.docx,.pdf,.txt,.jpg,.jpeg";
     const exts = allowed_ext.split(",");
     const input = document.createElement("input");
     const regexp = (str: string) => new RegExp(`.*\\${str}$`);
@@ -109,7 +113,7 @@ export class BandejaPqrLayout {
             return;
           }
 
-          console.log(file);
+          this.loadPqr.emit(file);
         }
       }
     }
@@ -118,35 +122,42 @@ export class BandejaPqrLayout {
   }
 
   protected fn_chat_cargar() {
+    const date = new Date();
+    const form = this.pqrForm();
     const swal = this.swal();
-    const allowed_ext = ".doc,.docx,.pdf,.txt,.jpg.jpeg";
+    const allowed_ext = ".doc,.docx,.pdf,.txt,.jpg,.jpeg";
     const exts = allowed_ext.split(",");
     const input = document.createElement("input");
-    const regexp = (str:string) => new RegExp(`.*\\${str}`);
+    const user = this.global.usuario();
+    const username = `${user?.persona.nombres} ${user?.persona.apellidos}`;
+    const formUser = this.bandejaService.createChatForm();
+    const regexp = (str: string) => new RegExp(`.*\\${str}`);
 
     input.type = "file";
     input.accept = allowed_ext;
-    input.multiple = true;
+    input.multiple = false;
 
     input.onchange = () => {
-      const files = input.files;
-      let hasError = false;
+      const file = input.files?.item(0);
 
-      if (files) {
-        for (const file of files) {
-          if (file) {
-            if (!exts.some(it => regexp(it).test(file.name))) {
-              swal.update(errorSimpleTemplate(`El tipo de archivo no permitido para ${file.name}`));
-              swal.fire();
-              hasError = true;
-              break;
-            }
-          }
-        }
-
-        if (hasError) {
+      if (file) {
+        if (!exts.some(it => regexp(it).test(file.name))) {
+          swal.update(errorSimpleTemplate(`El tipo de archivo no permitido para ${file.name}`));
+          swal.fire();
           return;
         }
+
+        formUser.patchValue({
+          role: "user",
+          username: username,
+          timestamp: date.toISOString(),
+          file: file,
+          file_url: URL.createObjectURL(file),
+          loading: true
+        });
+
+        form.controls.chat.push(formUser);
+        this.cdr.detectChanges();
       }
     }
 
@@ -157,6 +168,8 @@ export class BandejaPqrLayout {
     const container = this.chatContainer();
     const swal = this.swal();
     const form = this.pqrForm();
+    const user = this.global.usuario();
+    const username = `${user?.persona.nombres} ${user?.persona.apellidos}`;
 
     if (this.inputMsg.invalid) {
       return;
@@ -167,31 +180,30 @@ export class BandejaPqrLayout {
     const message = `<p>${this.inputMsg.value}</p>`;
     const cliente = form.controls.datos_cliente.value;
 
-    const formUser = new FormGroup<IBandejaChatForm>({
-      role: new FormControl("user", { nonNullable: true }),
-      message: new FormControl(message, { nonNullable: true }),
-      original_message: new FormControl(this.inputMsg.value, { nonNullable: true }),
-      username: new FormControl(cliente.nombre, { nonNullable: true }),
-      timestamp: new FormControl(date.toISOString(), { nonNullable: true }),
-      bot: new FormControl(false, { nonNullable: true }),
-      loading: new FormControl(false, { nonNullable: true })
+    const formUser = this.bandejaService.createChatForm();
+
+    formUser.patchValue({
+      role: "user",
+      message: message,
+      original_message: this.inputMsg.value,
+      username: username,
+      timestamp: date.toISOString()
     });
 
-    const formModel = new FormGroup<IBandejaChatForm>({
-      role: new FormControl("model", { nonNullable: true }),
-      message: new FormControl("", { nonNullable: true }),
-      original_message: new FormControl("", { nonNullable: true }),
-      username: new FormControl("Agente", { nonNullable: true }),
-      timestamp: new FormControl("", { nonNullable: true }),
-      bot: new FormControl(true, { nonNullable: true }),
-      loading: new FormControl(true, { nonNullable: true })
+    const formModel = this.bandejaService.createChatForm();
+
+    formModel.patchValue({
+      role: "model",
+      username: "Agente",
+      bot: true,
+      loading: true
     });
 
     form.controls.chat.push(formUser);
 
     for (const chat of form.controls.chat.controls) {
       content.push({
-        role: chat.controls.role.value,
+        role: chat.controls.role.value!,
         parts: [{ text: this.inputMsg.value }]
       });
     }
@@ -204,7 +216,7 @@ export class BandejaPqrLayout {
 
     setTimeout(() => {
       container.nativeElement.scrollTop = container.nativeElement.scrollHeight;
-    },100);
+    }, 100);
 
     this.bandejaService.fetch_post_ai_bandeja(content).subscribe({
       next: async (res: any) => {
@@ -213,18 +225,24 @@ export class BandejaPqrLayout {
         const date = new Date();
 
         formModel.patchValue({
-          message: await marked(res.respuesta_agente),
-          original_message: res.respuesta_agente,
+          message: await marked(res.message),
+          original_message: res.message,
           timestamp: date.toISOString(),
           loading: false
         });
 
         setTimeout(() => {
           container.nativeElement.scrollTop = container.nativeElement.scrollHeight;
-        },100);
+        }, 100);
       },
       error: (httpError) => {
-        console.error(httpError);
+        this.inputMsg.enable();
+        this.buttonBlocked.set(false);
+
+        form.controls.chat.removeAt(
+          form.controls.chat.length - 1
+        );
+
         swal.update(errorTemplate(httpError));
         swal.fire();
       }

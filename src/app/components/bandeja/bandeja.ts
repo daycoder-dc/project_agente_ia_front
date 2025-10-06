@@ -4,6 +4,7 @@ import { BandejaService, IBandejaDto } from "./bandeja-service";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { HttpErrorResponse } from "@angular/common/http";
 import { errorTemplate } from "@hook/pretty-sweetalert";
+import apiConfig from "@config/env/api.config.json";
 import { Table, TableModule } from "primeng/table";
 import { DatePicker } from "primeng/datepicker";
 import { InputText } from "primeng/inputtext";
@@ -120,7 +121,7 @@ export class Bandeja {
     }
 
     const json = JSON.stringify(client);
-    const encode =  btoa(unescape(encodeURIComponent(json)))
+    const encode =  encodeURIComponent(btoa(unescape(json)))
 
     this.router.navigate(["/home/bandeja-ver/"], {
       queryParams: {  client: encode }
@@ -138,7 +139,7 @@ export class Bandeja {
     };
 
     const json = JSON.stringify(client);
-    const encode = btoa(unescape(encodeURIComponent(json)));
+    const encode = encodeURIComponent(btoa(unescape(json)));
 
     this.router.navigate(["/home/bandeja-editar/"], {
       queryParams: { client: encode }
@@ -157,5 +158,11 @@ export class Bandeja {
     }
 
     return null;
+  }
+
+  protected fn_descargar_reporte() {
+    const link = document.createElement("a");
+    link.href = `${apiConfig.backend}/v1/bandeja/download-report`;
+    link.click();
   }
 }
