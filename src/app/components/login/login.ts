@@ -72,7 +72,7 @@ export class Login {
         document.location.reload();
       },
       error: (httpException:HttpErrorResponse) => {
-        if (httpException.error.error.message === "LOGIN_INCORRECT") {
+        if (httpException.error.error === "LOGIN_INCORRECT") {
           swal.update(errorSimpleTemplate(`
             <div class="flex flex-col gap-2 justify-center">
               <p><strong>Usuario</strong> o <Strong>contraseña</Strong> incorrectos.</p>
@@ -83,7 +83,7 @@ export class Login {
           return;
         }
 
-        if (httpException.error.error.message === "USER_INACTIVE") {
+        if (httpException.error.error === "USER_INACTIVE") {
           swal.update(warningTemplate(`
             <div class="flex flex-col gap-2 justify-center">
               <p>Su cuenta ha sido deshabilitada por el administrador.</p>
@@ -94,7 +94,7 @@ export class Login {
           return;
         }
 
-        if (httpException.error.error.message == "BLOCKED_ACCOUNT") {
+        if (httpException.error.error == "BLOCKED_ACCOUNT") {
           swal.update(warningTemplate(`
             <div class="flex flex-col gap-2 justify-center">
               <p>Su cuenta está bloquea por superar el número de intentos permitidos.</p>
@@ -105,7 +105,7 @@ export class Login {
           return;
         }
 
-        if (httpException.error.error.message === "PASSWORD_CHANGE_REQUIRED") {
+        if (httpException.error.error === "PASSWORD_CHANGE_REQUIRED") {
           swal.update(warningTemplate(`
             <div class="flex flex-col gap-2 justify-center">
               <p>¡Es hora de actualizar su contraseña!</p>

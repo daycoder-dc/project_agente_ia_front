@@ -109,3 +109,8 @@
   list-style: decimal;
   padding-left: 3%;
 }
+
+.list-styles > ul {
+  list-style: disc;
+  padding-left: 3%;
+}

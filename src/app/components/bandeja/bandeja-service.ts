@@ -31,6 +31,21 @@ export class BandejaService {
     })
   }
 
+  public createChatForm() {
+    return new FormGroup<IBandejaChatForm>({
+      role: new FormControl(null),
+      message: new FormControl(null),
+      original_message: new FormControl(null),
+      file: new FormControl(null),
+      file_url: new FormControl("#"),
+      file_type: new FormControl(null),
+      username: new FormControl(null),
+      timestamp: new FormControl(null),
+      bot: new FormControl(false, { nonNullable: true }),
+      loading: new FormControl(false, { nonNullable: true })
+    });
+  }
+
   public get fetch_get_bandeja() {
     return new Observable<IBandejaDto[]>((subs) => {
       const bandeja = this.bandeja();
@@ -72,6 +87,43 @@ export class BandejaService {
       })
     });
   }
+
+  public fetch_post_load_pqr(data:any) {
+    return new Observable(subs => {
+      this.block.show();
+      this.http.post("v1/bandeja/load-pqr", data).subscribe({
+        next: (res) => {
+          subs.next(res);
+        },
+        complete: () => {
+          this.block.hide();
+        },
+        error: (httpError) => {
+          subs.error(httpError);
+          this.block.hide();
+        }
+      });
+    });
+  }
+
+  public fetch_pqr_info(data:any) {
+    return new Observable(subs => {
+      this.block.show();
+      this.http.get<any>("v1/bandeja/pqr-info", { params: data }).subscribe({
+        next: (res) => {
+          subs.next(res);
+        },
+        complete: () => {
+          this.block.hide();
+          subs.complete();
+        },
+        error: (errorHttp) => {
+          this.block.hide();
+          subs.error(errorHttp);
+        }
+      })
+    });
+  }
 }
 
 export interface IBandejaDto {
@@ -93,11 +145,14 @@ export interface IBandejaDto {
 }
 
 export interface IBandejaChatForm {
-  role: FormControl<string>;
-  message: FormControl<string>;
-  original_message: FormControl<string>;
-  username: FormControl<string>;
-  timestamp: FormControl<string>;
+  role: FormControl<"user" | "model" | null>;
+  message: FormControl<string | null>;
+  original_message: FormControl<string | null>;
+  file: FormControl<File | null>;
+  file_url: FormControl<string | null>;
+  file_type: FormControl<string | null>;
+  username: FormControl<string | null>;
+  timestamp: FormControl<string | null>;
   bot: FormControl<boolean>;
   loading: FormControl<boolean>;
 }

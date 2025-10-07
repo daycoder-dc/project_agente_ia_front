@@ -1,9 +1,10 @@
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { Component, inject, signal, viewChild } from "@angular/core";
 import { BandejaService, IBandejaDto } from "./bandeja-service";
+import { Component, inject, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { HttpErrorResponse } from "@angular/common/http";
 import { errorTemplate } from "@hook/pretty-sweetalert";
+import apiConfig from "@config/env/api.config.json";
 import { Table, TableModule } from "primeng/table";
 import { DatePicker } from "primeng/datepicker";
 import { InputText } from "primeng/inputtext";
@@ -112,15 +113,11 @@ export class Bandeja {
   protected fn_ver(dto:IBandejaDto) {
     const client = {
       id: dto.id,
-      table: dto.tabla,
-      nombre_reclamante: dto.nombre_reclamante || "No aporta",
-      nic: dto.nic || "No aporta",
-      direccion_fisica: dto.direccion_fisica ||"No aporta",
-      correo: dto.correo || "No aporta"
+      table: dto.tabla
     }
 
     const json = JSON.stringify(client);
-    const encode =  btoa(unescape(encodeURIComponent(json)))
+    const encode =  btoa(encodeURIComponent(json))
 
     this.router.navigate(["/home/bandeja-ver/"], {
       queryParams: {  client: encode }
@@ -130,15 +127,11 @@ export class Bandeja {
   protected fn_editar(dto:IBandejaDto) {
     const client = {
       id: dto.id,
-      table: dto.tabla,
-      nombre_reclamante: dto.nombre_reclamante || "No aporta",
-      nic: dto.nic || "No aporta",
-      direccion_fisica: dto.direccion_fisica || "No aporta",
-      correo: dto.correo || "No aporta"
+      table: dto.tabla
     };
 
     const json = JSON.stringify(client);
-    const encode = btoa(unescape(encodeURIComponent(json)));
+    const encode = btoa(encodeURIComponent(json));
 
     this.router.navigate(["/home/bandeja-editar/"], {
       queryParams: { client: encode }
@@ -157,5 +150,11 @@ export class Bandeja {
     }
 
     return null;
+  }
+
+  protected fn_descargar_reporte() {
+    const link = document.createElement("a");
+    link.href = `${apiConfig.backend}/v1/bandeja/download-report`;
+    link.click();
   }
 }

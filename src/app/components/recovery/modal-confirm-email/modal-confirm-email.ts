@@ -1,6 +1,6 @@
+import { errorSimpleTemplate, errorTemplate } from "@hook/pretty-sweetalert";
 import { Component, inject, model, signal, viewChild } from "@angular/core";
 import { HttpErrorResponse, HttpStatusCode } from "@angular/common/http";
-import { errorSimpleTemplate, errorTemplate } from "@hook/pretty-sweetalert";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { ConfirmCode } from "./confirm-code/confirm-code";
 import { RecoveryService } from "../recovery-service";

@@ -24,6 +24,7 @@
           <div class="flex justify-between w-full gap-6 p-3 min-h-0">
             <!-- panel izquierdo -->
             <div class="flex flex-col flex-1 border border-primary-200 rounded-md p-4 gap-4 min-h-0">
+              <!-- Lectura y análisis PQR -->
               <p-panel class="min-h-0">
                 <ng-template #header>
                   <div class="flex items-center w-100 gap-3 min-h-0">
@@ -32,7 +33,7 @@
                       @if (form.controls.modo.value == "edit") {
                         @if (form.controls.pqr.controls.cargado.value == false) {
                         <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-upload"
-                          size="small" pTooltip="Cargar" tooltipPosition="top" (onClick)="fn_cargar()" />
+                          size="small" pTooltip="Cargar" tooltipPosition="top" (onClick)="fn_cargar_pqr()" />
                         }
                       }
 
@@ -48,9 +49,11 @@
                 </ng-template>
                 <div class="w-full m-0 min-h-30" [innerHTML]="form.controls.lectura.value"></div>
               </p-panel>
+              <!-- Clasificación Asunto y Tipología -->
               <p-panel header="Clasificación Asunto y Tipología" class="min-h-0">
                 <div class="w-full m-0 min-h-20 list-styles" [innerHTML]="form.controls.clasificacion.value"></div>
               </p-panel>
+              <!-- Desición -->
               <p-panel header="Desición" class="min-h-0">
                 <div class="w-full m-0 min-h-20 list-styles" [innerHTML]="form.controls.desicion.value"></div>
               </p-panel>
@@ -126,11 +129,11 @@
                   <div class="flex flex-1 flex-col min-h-0">
                     <!-- chat -->
                     <div class="flex flex-1 min-h-0">
-                      <div class="flex-1 overflow-y-auto py-2 px-6 min-h-0" #chatContainer>
+                      <div class="flex-1 overflow-y-auto overflow-x-hidden py-2 px-6 min-h-0" #chatContainer>
                         @for (chat of form.controls.chat.controls; track $index) {
                           @if (chat.controls.bot.value == true) {
                             <div class="flex my-3 justify-start">
-                              <div class="flex flex-col max-w-[60%] items-start text-left">
+                              <div class="flex flex-wrap flex-col max-w-[60%] items-start text-left">
                                 <!-- Bubble + Avatar -->
                                 <div class="flex items-end gap-2">
                                   <!-- Avatar -->
@@ -156,7 +159,7 @@
                                 <!-- Timestamp -->
                                 <span class="text-[9px] text-gray-400">
                                   @if (chat.controls.loading.value == false) {
-                                    {{ parseRelativeDate(chat.controls.timestamp.value) }}
+                                    {{ parseRelativeDate(chat.controls.timestamp.value!) }}
                                   }
                                 </span>
                               </div>
@@ -164,23 +167,40 @@
                           }
                           @else {
                           <div class="flex my-3 justify-end">
-                            <div class="flex flex-col max-w-[60%] items-end text-right">
+                            <div class="flex flex-wrap flex-col max-w-[60%] items-end text-right">
                               <!-- Bubble + Avatar -->
                               <div class="flex items-end gap-2">
                                 <!-- Bubble -->
                                 <div class="bg-primary-50 text-neutral-800 px-3 py-2 rounded-2xl rounded-br-sm shadow-md text-sm">
-                                  <span [innerHTML]="chat.controls.message.value"></span>
+                                  @if (chat.controls.message.value != null) {
+                                    <span [innerHTML]="chat.controls.message.value"></span>
+                                  }
+                                  @else {
+                                    @if (chat.controls.file.value?.type?.includes("image")) {
+                                      <img [src]="chat.controls.file_url.value"
+                                        alt="Imagen enviada"
+                                        class="rounded-xl max-h-48 object-cover">
+                                    }
+                                    @else {
+                                      <div class="flex items-center gap-2 p-2 bg-white rounded-lg border border-gray-200 shadow-sm">
+                                        <i class="pi pi-file text-primary-600 text-xl"></i>
+                                        <div class="flex flex-col text-left">
+                                          <span class="text-xs font-semibold truncate max-w-[180px]">{{ chat.controls.file.value?.name }}</span>
+                                        </div>
+                                      </div>
+                                    }
+                                  }
                                 </div>
                                 <!-- Avatar -->
                                 <img src="assets/img/man-avatar.svg" alt="user" class="w-8 h-8 rounded-full border border-gray-200 shadow-sm"/>
                               </div>
                               <!-- Username -->
-                              <span class="text-[10px] text-gray-500 mt-1">
+                              <span class="text-[10px] text-gray-500 mt-1 capitalize">
                                 {{ chat.controls.username.value }}
                               </span>
                               <!-- Timestamp -->
                               <span class="text-[9px] text-gray-400">
-                                {{ parseRelativeDate(chat.controls.timestamp.value) }}
+                                {{ parseRelativeDate(chat.controls.timestamp.value!) }}
                               </span>
                             </div>
                           </div>
@@ -265,10 +285,18 @@
         </div>
       </ng-template>
       <ng-template #content>
-        <ngx-doc-viewer
-          url="https://1drv.ms/w/c/b93a386c644fe2bf/IQTsZ3_1pbYrQajFQCtAMnEaAaY8WB3dc80Fw1ESaCvQiMs"
-          viewer="url"
-          style="width:100%;height:80vh;" />
+        <div class="size-full relative">
+          @if (document_loaded() == false) {
+            <div class="flex justify-center items-center size-full absolute">
+              <p-progress-spinner/>
+            </div>
+          }
+          <ngx-doc-viewer
+            url="https://1drv.ms/w/c/b93a386c644fe2bf/IQQ6neF5AElwR4QFIGFZOyMMAdOq8Ch9NV3njky78laTlfk"
+            viewer="url"
+            style="width:100%;height:80vh;"
+            (loaded)="fn_document_loaded()" />
+        </div>
       </ng-template>
     </bandeja-panelLayout>
   </ng-template>

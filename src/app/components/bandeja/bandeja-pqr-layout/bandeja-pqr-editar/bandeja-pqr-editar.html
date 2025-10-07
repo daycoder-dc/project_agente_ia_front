@@ -1,1 +1,5 @@
-<bandeja-pqrLayout [pqrForm]="form" />
+<bandeja-pqrLayout
+  [pqrForm]="form"
+  (loadPqr)="fn_cargar_pqr($event)" />
+
+<swal #mySwalEditarPqr/>
