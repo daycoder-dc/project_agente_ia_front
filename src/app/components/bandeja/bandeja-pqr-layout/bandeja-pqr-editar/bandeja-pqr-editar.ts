@@ -27,27 +27,35 @@ export class BandejaPqrEditar {
   public readonly client = input.required<string>();
 
   protected ngOnInit() {
+    const swal = this.swal();
     const client = this.client();
-    const decode = decodeURIComponent(escape(atob(client)));
-    const data = JSON.parse(decode);
+    const data = decodeURIComponent(atob(client));
 
-    console.log(data);
+    this.bandejaService.fetch_pqr_info(data).subscribe({
+      next: (res) => {
+        console.log(res);
 
-    this.form.patchValue({
-      modo: "edit",
-      pqr: {
-        cargado: false
+        this.form.patchValue({
+          modo: "edit",
+          pqr: {
+            cargado: false
+          }
+        });
+      },
+      error: (errorHttp) => {
+        swal.update(errorTemplate(errorHttp));
+        swal.fire();
       }
     });
   }
 
-  protected fn_cargar_pqr(file:File) {
+  protected fn_cargar_pqr(file: File) {
     const swal = this.swal();
     const form = new FormData();
     form.append("file", file);
 
     this.bandejaService.fetch_post_load_pqr(form).subscribe({
-      next: (res:any) => {
+      next: (res: any) => {
         console.log(res);
 
         this.form.patchValue({

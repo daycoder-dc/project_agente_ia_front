@@ -105,6 +105,25 @@ export class BandejaService {
       });
     });
   }
+
+  public fetch_pqr_info(data:any) {
+    return new Observable(subs => {
+      this.block.show();
+      this.http.get<any>("v1/bandeja/pqr-info", { params: data }).subscribe({
+        next: (res) => {
+          subs.next(res);
+        },
+        complete: () => {
+          this.block.hide();
+          subs.complete();
+        },
+        error: (errorHttp) => {
+          this.block.hide();
+          subs.error(errorHttp);
+        }
+      })
+    });
+  }
 }
 
 export interface IBandejaDto {

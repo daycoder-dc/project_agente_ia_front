@@ -24,8 +24,9 @@ export class BandejaPprVer {
 
   protected ngOnInit() {
     const client = this.client();
-    const decode = decodeURIComponent(escape(atob(client)));
-    const data = JSON.parse(decode);
+    const data = decodeURIComponent(atob(client));
+
+    console.log(data);
 
     this.form.patchValue({
       modo: "view",
@@ -50,10 +51,10 @@ export class BandejaPprVer {
         </ol>
       `,
       datos_cliente: {
-        nombre: data.nombre_reclamante,
-        direccion: data.direccion_fisica,
-        nic: data.nic,
-        correo: data.correo
+        nombre: "Maria becerro",
+        direccion: "Cra. 34 #90-23",
+        nic: "12365893",
+        correo: "amibe@gmail.com"
       },
       pqr: {
         cargado: true,
