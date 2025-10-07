@@ -78,7 +78,7 @@ export class BandejaPqrLayout {
     const form = this.pqrForm();
 
     const words = form.controls.pqr.controls.resaltar.value;
-    let lectura = form.controls.lectura.value;
+    let lectura = form.controls.lectura.value || "";
 
     words.forEach(word => {
       const regexp = new RegExp(escapeRegexp(word), "gi");

@@ -12,15 +12,16 @@ export class BandejaService {
 
   public createQprForm() {
     return new FormGroup<IPqrForm>({
+      id: new FormControl(null),
       modo: new FormControl("view", { nonNullable: true }),
-      lectura: new FormControl("", { nonNullable: true }),
-      clasificacion: new FormControl("", { nonNullable: true }),
-      desicion: new FormControl("", { nonNullable: true }),
+      lectura: new FormControl(""),
+      clasificacion: new FormControl(""),
+      decision: new FormControl(""),
       datos_cliente: new FormGroup({
-        nombre: new FormControl("", { nonNullable: true }),
-        nic: new FormControl("", { nonNullable: true }),
-        direccion: new FormControl("", { nonNullable: true }),
-        correo: new FormControl("", { nonNullable: true })
+        nombre: new FormControl(""),
+        nic: new FormControl(""),
+        direccion: new FormControl(""),
+        correo: new FormControl("")
       }),
       pqr: new FormGroup({
         cargado: new FormControl(false, { nonNullable: true }),
@@ -89,9 +90,9 @@ export class BandejaService {
   }
 
   public fetch_post_load_pqr(data:any) {
-    return new Observable(subs => {
+    return new Observable<PqrAgenteResponseDto>(subs => {
       this.block.show();
-      this.http.post("v1/bandeja/load-pqr", data).subscribe({
+      this.http.post<PqrAgenteResponseDto>("v1/bandeja/pqr-upload", data).subscribe({
         next: (res) => {
           subs.next(res);
         },
@@ -107,9 +108,9 @@ export class BandejaService {
   }
 
   public fetch_pqr_info(data:any) {
-    return new Observable(subs => {
+    return new Observable<PqrInfoDto>(subs => {
       this.block.show();
-      this.http.get<any>("v1/bandeja/pqr-info", { params: data }).subscribe({
+      this.http.get<PqrInfoDto>("v1/bandeja/pqr-info", { params: data }).subscribe({
         next: (res) => {
           subs.next(res);
         },
@@ -125,6 +126,43 @@ export class BandejaService {
     });
   }
 }
+
+export interface PqrAgenteResponseDto {
+  lectura: string;
+  clasificacion: string;
+  decision: string,
+  cliente: {
+    nombre: string;
+    nic: string;
+    direccion: string;
+    correo: string;
+  },
+  pqr: {
+    cargada: boolean;
+    resaltar: string[]
+  }
+}
+
+export interface PqrInfoDto {
+  id: number;
+  agente_lectura: string | null;
+  agente_pclaves: string | null;
+  agente_clasificacion: string | null;
+  agente_decision: string | null;
+  cliente_nombre: string | null;
+  cliente_nic: string | null;
+  cliente_direccion: string | null;
+  cliente_correo: string | null;
+  pqr_cargada: boolean;
+  pqr_url: string | null;
+  carta_proyectada: boolean;
+  carta_url: string | null;
+  estado: {
+    id: number;
+    descripcion: string;
+  };
+}
+
 
 export interface IBandejaDto {
   id: number;
@@ -144,28 +182,28 @@ export interface IBandejaDto {
   correo: string;
 }
 
+export interface IBandejaIAForm {
+  role: string,
+  parts: { text: string, files?: File }[]
+}
+
 export interface IBandejaChatForm {
   role: FormControl<"user" | "model" | null>;
-  message: FormControl<string | null>;
-  original_message: FormControl<string | null>;
+  message: FormControl;
+  original_message: FormControl;
   file: FormControl<File | null>;
-  file_url: FormControl<string | null>;
-  file_type: FormControl<string | null>;
-  username: FormControl<string | null>;
-  timestamp: FormControl<string | null>;
+  file_url: FormControl;
+  file_type: FormControl;
+  username: FormControl;
+  timestamp: FormControl;
   bot: FormControl<boolean>;
   loading: FormControl<boolean>;
 }
 
 export interface IBandejaPqrForm {
   cargado: FormControl<boolean>;
-  path: FormControl<string>;
+  path: FormControl;
   resaltar: FormControl<string[]>;
-}
-
-export interface IBandejaIAForm {
-  role: string,
-  parts: { text: string, files?: File }[]
 }
 
 export interface IBandejaClienteForm {
@@ -176,10 +214,11 @@ export interface IBandejaClienteForm {
 }
 
 export interface IPqrForm {
+  id: FormControl;
   modo: FormControl<"edit" | "view">;
-  lectura: FormControl<string>;
-  clasificacion: FormControl<string>;
-  desicion: FormControl<string>;
+  lectura: FormControl;
+  clasificacion: FormControl;
+  decision: FormControl;
   datos_cliente: FormGroup<IBandejaClienteForm>;
   pqr: FormGroup<IBandejaPqrForm>,
   chat: FormArray<FormGroup<IBandejaChatForm>>
