@@ -1,8 +1,9 @@
+import { ChangeDetectorRef, Component, inject, input, viewChild } from "@angular/core";
 import { BandejaService } from "@component/bandeja/bandeja-service";
-import { Component, inject, input, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { BandejaPqrLayout } from "../bandeja-pqr-layout";
 import { errorTemplate } from "@hook/pretty-sweetalert";
+import { marked } from "marked";
 
 @Component({
   selector: "bandeja-pqrVer",
@@ -20,56 +21,73 @@ import { errorTemplate } from "@hook/pretty-sweetalert";
   ]
 })
 export class BandejaPprVer {
-  protected readonly swal = viewChild.required<SwalComponent>("mySwalPqrVer");
-  protected readonly bandejaService = inject(BandejaService);
-  protected readonly form = this.bandejaService.createQprForm();
-
   public readonly client = input.required<string>();
 
-  protected ngOnInit() {
+  protected readonly swal = viewChild.required<SwalComponent>("mySwalPqrVer");
+
+  protected readonly bandejaService = inject(BandejaService);
+  protected readonly cdt = inject(ChangeDetectorRef);
+
+  protected readonly form = this.bandejaService.createQprForm();
+
+
+  protected ngAfterViewInit() {
     const swal = this.swal();
     const client = this.client();
     const data = JSON.parse(decodeURIComponent(atob(client)));
 
     this.bandejaService.fetch_pqr_info(data).subscribe({
-      next: (res) => {
+      next: async (res) => {
         console.log(res);
 
-      // this.form.patchValue({
-      //   modo: "view",
-      //   lectura: `
-      //     <p>En mi condición de Apoderado de PACTIA S.A.S. empresa usuaria
-      //     del servicio identificado con el NIC 7663394, presento Memorial
-      //     por el que aporto los documentos requeridos por medio de
-      //     Consecutivo No. 202570513758 del 29 de julio de 2025,
-      //     Petición No. 59003351, aportando los documentos que se me requieren</p>
-      //   `,
-      //   clasificacion: `
-      //     <ol>
-      //       <li>Petición</li>
-      //       <li>Cambio de titularidad (ME)</li>
-      //     </ol>
-      //   `,
-      //   desicion: `
-      //     <ol>
-      //       <li>resolver por mercados especiales</li>
-      //       <li>Evacuar por IPO</li>
-      //       <li>falta información del NIC</li>
-      //     </ol>
-      //   `,
-      //   datos_cliente: {
-      //     nombre: "Maria becerro",
-      //     direccion: "Cra. 34 #90-23",
-      //     nic: "12365893",
-      //     correo: "amibe@gmail.com"
-      //   },
-      //   pqr: {
-      //     cargado: true,
-      //     resaltar: [
-      //       "requeridos", "petición", "documentos",  "memorial", "empresa", "servicio"
-      //     ]
-      //   }
-      // });
+        this.form.patchValue({
+          id: res.id,
+          lectura: await marked(res.agente_lectura || ""),
+          clasificacion: await marked(res.agente_clasificacion || ""),
+          decision: await marked(res.agente_decision || ""),
+          datos_cliente: {
+            nombre: res.cliente_nombre || "",
+            direccion: res.cliente_direccion || "",
+            nic: res.cliente_nic || "",
+            correo: res.cliente_correo || ""
+          },
+          pqr: {
+            cargado: res.pqr_cargada,
+            resaltar: String(res.agente_pclaves).split(",")
+          }
+        });
+
+        res.historial.forEach(item => {
+          const estadoForm = this.bandejaService.createHistorialPqrForm();
+
+          estadoForm.patchValue({
+            id: item.id,
+            estado: item.estado,
+            fecha: item.fecha_marcado,
+            marcado: item.marcado
+          });
+
+          this.form.controls.historial.push(estadoForm);
+        });
+
+        res.chat.sort((a, b) => a.id - b.id);
+        for (const item of res.chat) {
+          const chatForm = this.bandejaService.createChatForm();
+
+          chatForm.patchValue({
+            role: item.rol == "user" ? "user" : "model",
+            message: item.rol == "user" ? item.text : await marked(item.text),
+            file_nombre: item.archivo_nombre,
+            file_url: item.archivo_url,
+            file_type: item.archivo_type,
+            username: item.nombre,
+            timestamp: item.fecha
+          });
+
+          this.form.controls.chat.push(chatForm);
+        }
+
+        this.cdt.detectChanges();
       },
       error: (errorHttp) => {
         swal.update(errorTemplate(errorHttp));

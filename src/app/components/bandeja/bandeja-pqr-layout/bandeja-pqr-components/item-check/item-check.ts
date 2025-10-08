@@ -16,6 +16,6 @@ import { Component, input } from "@angular/core";
 })
 export class BandejaItemCheck {
   public readonly description = input.required<string>();
-  public readonly date = input<string>();
+  public readonly date = input<string | null>();
   public readonly checked = input.required<boolean>();
 }

@@ -1,8 +1,9 @@
-import { Component, inject, input, viewChild } from "@angular/core";
+import { ChangeDetectorRef, Component, inject, input, viewChild } from "@angular/core";
 import { BandejaService } from "@component/bandeja/bandeja-service";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { BandejaPqrLayout } from "../bandeja-pqr-layout";
 import { errorTemplate } from "@hook/pretty-sweetalert";
+import { marked } from "marked";
 
 @Component({
   selector: "bandeja-pqrEditar",
@@ -20,26 +21,33 @@ import { errorTemplate } from "@hook/pretty-sweetalert";
   ]
 })
 export class BandejaPqrEditar {
-  protected readonly swal = viewChild.required<SwalComponent>("mySwalEditarPqr");
-  protected readonly bandejaService = inject(BandejaService);
-  protected readonly form = this.bandejaService.createQprForm();
-
   public readonly client = input.required<string>();
 
+  protected readonly swal = viewChild.required<SwalComponent>("mySwalEditarPqr");
+
+  protected readonly bandejaService = inject(BandejaService);
+  protected readonly cdt = inject(ChangeDetectorRef);
+
+  protected readonly form = this.bandejaService.createQprForm();
+
   protected ngOnInit() {
+    this.form.patchValue({ modo: "edit" });
+  }
+
+  protected ngAfterViewInit() {
     const swal = this.swal();
     const client = this.client();
     const data = JSON.parse(decodeURIComponent(atob(client)));
 
-    this.form.patchValue({ modo: "edit" });
-
     this.bandejaService.fetch_pqr_info(data).subscribe({
-      next: (res) => {
+      next: async (res) => {
+        console.log(res);
+
         this.form.patchValue({
           id: res.id,
-          lectura: res.agente_lectura || "",
-          clasificacion: res.agente_clasificacion || "",
-          decision: res.agente_decision || "",
+          lectura: await marked(res.agente_lectura || ""),
+          clasificacion: await marked(res.agente_clasificacion || ""),
+          decision: await marked(res.agente_decision || ""),
           datos_cliente: {
             nombre: res.cliente_nombre || "",
             direccion: res.cliente_direccion || "",
@@ -50,7 +58,39 @@ export class BandejaPqrEditar {
             cargado: res.pqr_cargada,
             resaltar: String(res.agente_pclaves).split(",")
           }
-        })
+        });
+
+        res.historial.forEach(item => {
+          const estadoForm = this.bandejaService.createHistorialPqrForm();
+
+          estadoForm.patchValue({
+            id: item.id,
+            estado: item.estado,
+            fecha: item.fecha_marcado || "",
+            marcado: item.marcado
+          });
+
+          this.form.controls.historial.push(estadoForm);
+        });
+
+        res.chat.sort((a, b) => a.id - b.id);
+        for (const item of res.chat) {
+          const chatForm = this.bandejaService.createChatForm();
+
+          chatForm.patchValue({
+            role: item.rol == "user" ? "user" : "model",
+            message: item.rol == "user" ? item.text : await marked(item.text),
+            file_nombre: item.archivo_nombre,
+            file_url: item.archivo_url,
+            file_type: item.archivo_type,
+            username: item.nombre,
+            timestamp: item.fecha
+          });
+
+          this.form.controls.chat.push(chatForm);
+        }
+
+        this.cdt.detectChanges();
       },
       error: (errorHttp) => {
         swal.update(errorTemplate(errorHttp));
@@ -72,8 +112,6 @@ export class BandejaPqrEditar {
 
     this.bandejaService.fetch_post_load_pqr(form).subscribe({
       next: (res) => {
-        console.log(res);
-
         this.form.patchValue({
           lectura: res.lectura,
           clasificacion: res.clasificacion,

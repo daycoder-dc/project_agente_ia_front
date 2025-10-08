@@ -17,6 +17,7 @@ export class BandejaService {
       lectura: new FormControl(""),
       clasificacion: new FormControl(""),
       decision: new FormControl(""),
+      historial: new FormArray<FormGroup>([]),
       datos_cliente: new FormGroup({
         nombre: new FormControl(""),
         nic: new FormControl(""),
@@ -34,16 +35,24 @@ export class BandejaService {
 
   public createChatForm() {
     return new FormGroup<IBandejaChatForm>({
-      role: new FormControl(null),
+      role: new FormControl("model"),
       message: new FormControl(null),
-      original_message: new FormControl(null),
       file: new FormControl(null),
+      file_nombre: new FormControl(),
       file_url: new FormControl("#"),
-      file_type: new FormControl(null),
+      file_type: new FormControl(""),
       username: new FormControl(null),
       timestamp: new FormControl(null),
-      bot: new FormControl(false, { nonNullable: true }),
       loading: new FormControl(false, { nonNullable: true })
+    });
+  }
+
+  public createHistorialPqrForm() {
+    return new FormGroup({
+      id: new FormControl(),
+      estado: new FormControl(),
+      fecha: new FormControl(),
+      marcado: new FormControl(false, { nonNullable: true })
     });
   }
 
@@ -73,9 +82,9 @@ export class BandejaService {
     });
   }
 
-  public fetch_post_ai_bandeja(data: any) {
+  public fetch_post_chat(data: FormData) {
     return new Observable((subs) => {
-      this.http.post("v1/bandeja/agente", data).subscribe({
+      this.http.post("v1/bandeja/chat", data).subscribe({
         next: (res) => {
           subs.next(res);
         },
@@ -85,11 +94,11 @@ export class BandejaService {
         error: (httpError) => {
           subs.error(httpError);
         }
-      })
+      });
     });
   }
 
-  public fetch_post_load_pqr(data:any) {
+  public fetch_post_load_pqr(data: FormData) {
     return new Observable<PqrAgenteResponseDto>(subs => {
       this.block.show();
       this.http.post<PqrAgenteResponseDto>("v1/bandeja/pqr-upload", data).subscribe({
@@ -100,14 +109,14 @@ export class BandejaService {
           this.block.hide();
         },
         error: (httpError) => {
-          subs.error(httpError);
           this.block.hide();
+          subs.error(httpError);
         }
       });
     });
   }
 
-  public fetch_pqr_info(data:any) {
+  public fetch_pqr_info(data: any) {
     return new Observable<PqrInfoDto>(subs => {
       this.block.show();
       this.http.get<PqrInfoDto>("v1/bandeja/pqr-info", { params: data }).subscribe({
@@ -154,15 +163,28 @@ export interface PqrInfoDto {
   cliente_direccion: string | null;
   cliente_correo: string | null;
   pqr_cargada: boolean;
-  pqr_url: string | null;
-  carta_proyectada: boolean;
   carta_url: string | null;
   estado: {
     id: number;
     descripcion: string;
   };
+  historial: {
+    id: number;
+    estado: string;
+    marcado: boolean;
+    fecha_marcado: string | null
+  }[],
+  chat: {
+    id: number;
+    rol: string;
+    nombre: string;
+    text: string;
+    archivo_nombre: string | null;
+    archivo_url: string | null;
+    archivo_type: string | null;
+    fecha: string;
+  } []
 }
-
 
 export interface IBandejaDto {
   id: number;
@@ -182,22 +204,23 @@ export interface IBandejaDto {
   correo: string;
 }
 
-export interface IBandejaIAForm {
-  role: string,
-  parts: { text: string, files?: File }[]
-}
-
 export interface IBandejaChatForm {
   role: FormControl<"user" | "model" | null>;
   message: FormControl;
-  original_message: FormControl;
   file: FormControl<File | null>;
+  file_nombre: FormControl;
   file_url: FormControl;
   file_type: FormControl;
   username: FormControl;
   timestamp: FormControl;
-  bot: FormControl<boolean>;
   loading: FormControl<boolean>;
+}
+
+export interface IBandejaHistorialPqrForm {
+  id: FormControl;
+  estado: FormControl;
+  marcado: FormControl<boolean>;
+  fecha: FormControl;
 }
 
 export interface IBandejaPqrForm {
@@ -219,6 +242,7 @@ export interface IPqrForm {
   lectura: FormControl;
   clasificacion: FormControl;
   decision: FormControl;
+  historial: FormArray<FormGroup<IBandejaHistorialPqrForm>>;
   datos_cliente: FormGroup<IBandejaClienteForm>;
   pqr: FormGroup<IBandejaPqrForm>,
   chat: FormArray<FormGroup<IBandejaChatForm>>

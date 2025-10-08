@@ -60,19 +60,23 @@
             </div>
             <!-- panel derecho -->
             <div class="flex flex-col w-5/12 2xl:w-4/12 border border-primary-200 rounded-md p-4 gap-4 min-h-0">
+              <!-- Historial PQR -->
               <p-panel header="Historial PQR" class="min-h-0">
                 <div class="flex flex-col items-center w-full gap-4 min-h-0">
-                  <bandeja-itemCheck description="Proyectado" [checked]="false" class="w-full 2xl:w-10/12" />
-                  <bandeja-itemCheck description="Clasificado" date="30/08/2025" [checked]="true"
-                    class="w-full 2xl:w-10/12" />
-                  <bandeja-itemCheck description="Procesado" date="20/08/2025" [checked]="true"
-                    class="w-full 2xl:w-10/12" />
+                  @for (item of form.controls.historial.controls; track $index) {
+                    <bandeja-itemCheck
+                      [description]="item.controls.estado.value"
+                      [checked]="item.controls.marcado.value"
+                      [date]="item.controls.fecha.value"
+                      class="w-full 2xl:w-10/12" />
+                  }
                 </div>
               </p-panel>
+              <!-- Datos del cliente -->
               <bandeja-panelLayout header="Datos del cliente" class="min-h-0">
                 <ng-template #content>
                   <div class="flex flex-1 flex-col gap-4 p-5 min-h-0">
-                    <!-- item -->
+                    <!-- Nombre del reclamante -->
                     <div class="flex items-center gap-3">
                       <div class="flex justify-center items-center h-10 w-10">
                         <i class="pi pi-user text-3xl! text-orange-300"></i>
@@ -82,17 +86,17 @@
                         <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.nombre.value }}</strong>
                       </div>
                     </div>
-                    <!-- item -->
+                    <!-- NIC -->
                     <div class="flex items-center gap-3">
                       <div class="flex justify-center items-center h-10 w-10">
                         <i class="pi pi-id-card text-3xl! text-orange-300"></i>
                       </div>
                       <div class="flex flex-col">
-                        <span class="text-sm">Nic</span>
+                        <span class="text-sm">NIC</span>
                         <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.nic.value }}</strong>
                       </div>
                     </div>
-                    <!-- item -->
+                    <!-- Dirección fisica -->
                     <div class="flex items-center gap-3">
                       <div class="flex justify-center items-center h-10 w-10">
                         <i class="pi pi-map-marker text-3xl! text-orange-300"></i>
@@ -102,7 +106,7 @@
                         <strong class="text-sm capitalize">{{ form.controls.datos_cliente.controls.direccion.value }}</strong>
                       </div>
                     </div>
-                    <!-- item -->
+                    <!-- Correo electrónico -->
                     <div class="flex items-center gap-3">
                       <div class="flex justify-center items-center h-10 w-10">
                         <i class="pi pi-envelope text-3xl! text-orange-300"></i>
@@ -128,13 +132,12 @@
                 <ng-template #content>
                   <div class="flex flex-1 flex-col min-h-0">
                     <!-- chat -->
-                    <div class="flex flex-1 min-h-0">
+                    <div class="flex flex-col flex-1 min-h-0 relative">
                       <div class="flex-1 overflow-y-auto overflow-x-hidden py-2 px-6 min-h-0" #chatContainer>
                         @for (chat of form.controls.chat.controls; track $index) {
-                          @if (chat.controls.bot.value == true) {
+                          @if (chat.controls.role.value == "model") {
                             <div class="flex my-3 justify-start">
                               <div class="flex flex-wrap flex-col max-w-[60%] items-start text-left">
-                                <!-- Bubble + Avatar -->
                                 <div class="flex items-end gap-2">
                                   <!-- Avatar -->
                                   <img src="assets/img/robot.png" alt="bot"class="w-8 h-8 rounded-full border border-gray-200 shadow-sm"/>
@@ -168,28 +171,23 @@
                           @else {
                           <div class="flex my-3 justify-end">
                             <div class="flex flex-wrap flex-col max-w-[60%] items-end text-right">
-                              <!-- Bubble + Avatar -->
                               <div class="flex items-end gap-2">
                                 <!-- Bubble -->
                                 <div class="bg-primary-50 text-neutral-800 px-3 py-2 rounded-2xl rounded-br-sm shadow-md text-sm">
-                                  @if (chat.controls.message.value != null) {
-                                    <span [innerHTML]="chat.controls.message.value"></span>
-                                  }
-                                  @else {
-                                    @if (chat.controls.file.value?.type?.includes("image")) {
-                                      <img [src]="chat.controls.file_url.value"
-                                        alt="Imagen enviada"
-                                        class="rounded-xl max-h-48 object-cover">
+                                  @if (chat.controls.file_nombre.value != null) {
+                                    @if (chat.controls.file_type.value.includes("image")) {
+                                      <img [src]="chat.controls.file_url.value" alt="imagen cargada" class="rounded-xl max-h-48 object-cover mb-2">
                                     }
                                     @else {
-                                      <div class="flex items-center gap-2 p-2 bg-white rounded-lg border border-gray-200 shadow-sm">
+                                      <div class="flex items-center gap-2 p-2 bg-white rounded-lg border border-gray-200 shadow-sm mb-2">
                                         <i class="pi pi-file text-primary-600 text-xl"></i>
                                         <div class="flex flex-col text-left">
-                                          <span class="text-xs font-semibold truncate max-w-[180px]">{{ chat.controls.file.value?.name }}</span>
+                                          <span class="text-xs font-semibold truncate max-w-[180px]">{{ chat.controls.file_nombre.value }}</span>
                                         </div>
                                       </div>
                                     }
                                   }
+                                  <span [innerHTML]="chat.controls.message.value"></span>
                                 </div>
                                 <!-- Avatar -->
                                 <img src="assets/img/man-avatar.svg" alt="user" class="w-8 h-8 rounded-full border border-gray-200 shadow-sm"/>
@@ -207,16 +205,46 @@
                           }
                         }
                       </div>
+                      <!-- Archivo cargado temporalmente -->
+                      @if (file_uploaded() != null) {
+                        <div class="absolute bottom-0 left-0 w-full bg-white/95 border-t border-gray-200 shadow-lg animate-fadeIn">
+                          <div class="flex items-center justify-between px-4 py-3">
+                            <div class="flex items-center gap-3">
+                              <!-- Icono -->
+                              <div class="flex items-center justify-center w-12 h-12 bg-primary-50 text-primary-600 rounded-lg border border-primary-200">
+                                <i class="pi pi-file text-2xl"></i>
+                              </div>
+                              <!-- Detalles -->
+                              <div class="flex flex-col text-left">
+                                <span class="text-sm font-medium text-gray-800 truncate max-w-[200px]">
+                                  {{ file_uploaded()?.name }}
+                                </span>
+                                <span class="text-xs text-gray-500">Archivo listo para enviar</span>
+                              </div>
+                            </div>
+                            <!-- Botón eliminar -->
+                            <p-button
+                              size="small"
+                              variant="outlined"
+                              type="button"
+                              icon="pi pi-times"
+                              class="p-button-rounded p-button-text p-button-danger"
+                              pTooltip="Eliminar archivo"
+                              (onClick)="fn_chat_eliminar_archivo()"/>
+                          </div>
+                        </div>
+                      }
                     </div>
                     <!-- acciones -->
                     <div class="flex border-t border-t-primary-200 rounded-t-sm p-2 gap-3 min-h-0">
                       <div class="flex flex-col flex-1">
                         <textarea placeholder="Escribe tu consulta" [formControl]="inputMsg" pTextarea
-                          [autoResize]="true" rows="1"></textarea>
+                          [autoResize]="true" rows="1" [invalid]="inputMsg.invalid && inputMsg.touched"></textarea>
                       </div>
                       <div class="flex justify-center gap-4">
                         <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-upload"
-                          pTooltip="Cargar" tooltipPosition="top" (onClick)="fn_chat_cargar()" [disabled]="buttonBlocked()"/>
+                          pTooltip="Cargar" tooltipPosition="top" (onClick)="fn_chat_cargar_archivo()"
+                          [disabled]="buttonBlocked() || file_uploaded() != null"/>
 
                         <p-button [text]="false" variant="outlined" severity="info" icon="pi pi-send" pTooltip="Enviar"
                           tooltipPosition="top" (onClick)="fn_chat_send()" [disabled]="buttonBlocked()" />
