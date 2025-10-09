@@ -1,17 +1,17 @@
 import { FormArray, FormControl, FormGroup, Validators } from "@angular/forms";
 import { MenuAccesoMap, MenuDto, MenuRelacionDto } from "@type/menus.dto";
 import { inject, Injectable, signal } from "@angular/core";
+import { UserDataClient } from "@service/user-data-client";
 import { BlockUIService } from "@service/blockui-service";
-import { GlobalService } from "@service/global-service";
 import { HttpClient } from "@angular/common/http";
 import { lastValueFrom, Observable } from "rxjs";
 import { RolDto } from "@type/rol-dto";
 
 @Injectable({ providedIn: "root" })
 export class RolService {
+  private readonly userDataClient = inject(UserDataClient);
   private readonly block = inject(BlockUIService);
   private readonly http = inject(HttpClient);
-  private readonly globalService = inject(GlobalService);
 
   public readonly rolesDto = signal<RolDto[]>([]);
   public readonly rolId = signal(0);
@@ -197,7 +197,7 @@ export class RolService {
     const id = this.menuId();
 
     return new Observable(subs => {
-      this.globalService.fetch_get_permisos.subscribe({
+      this.userDataClient.fetch_get_permisos.subscribe({
         next: (permisos) => {
           const permiso = permisos.find(item => item.menu_id == id);
 

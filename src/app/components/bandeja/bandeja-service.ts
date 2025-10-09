@@ -148,6 +148,7 @@ export interface PqrAgenteResponseDto {
   },
   pqr: {
     cargada: boolean;
+    path: string;
     resaltar: string[]
   }
 }
@@ -155,7 +156,7 @@ export interface PqrAgenteResponseDto {
 export interface PqrInfoDto {
   id: number;
   agente_lectura: string | null;
-  agente_pclaves: string | null;
+  agente_pclaves: string[] | null;
   agente_clasificacion: string | null;
   agente_decision: string | null;
   cliente_nombre: string | null;
@@ -164,6 +165,7 @@ export interface PqrInfoDto {
   cliente_correo: string | null;
   pqr_cargada: boolean;
   carta_url: string | null;
+  pqr_url: string | null;
   estado: {
     id: number;
     descripcion: string;
@@ -178,7 +180,7 @@ export interface PqrInfoDto {
     id: number;
     rol: string;
     nombre: string;
-    text: string;
+    text: string | null;
     archivo_nombre: string | null;
     archivo_url: string | null;
     archivo_type: string | null;

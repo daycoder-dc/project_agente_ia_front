@@ -30,11 +30,10 @@ export class BandejaPprVer {
 
   protected readonly form = this.bandejaService.createQprForm();
 
-
   protected ngAfterViewInit() {
     const swal = this.swal();
     const client = this.client();
-    const data = JSON.parse(decodeURIComponent(atob(client)));
+    const data = JSON.parse(atob(decodeURIComponent(client)));
 
     this.bandejaService.fetch_pqr_info(data).subscribe({
       next: async (res) => {
@@ -53,7 +52,8 @@ export class BandejaPprVer {
           },
           pqr: {
             cargado: res.pqr_cargada,
-            resaltar: String(res.agente_pclaves).split(",")
+            path: res.pqr_url,
+            resaltar: res.agente_pclaves || []
           }
         });
 
@@ -76,7 +76,7 @@ export class BandejaPprVer {
 
           chatForm.patchValue({
             role: item.rol == "user" ? "user" : "model",
-            message: item.rol == "user" ? item.text : await marked(item.text),
+            message: item.rol == "user" ? item.text : await marked(item.text || ""),
             file_nombre: item.archivo_nombre,
             file_url: item.archivo_url,
             file_type: item.archivo_type,

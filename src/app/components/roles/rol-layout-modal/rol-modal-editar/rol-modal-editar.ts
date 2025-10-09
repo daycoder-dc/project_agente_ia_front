@@ -2,7 +2,7 @@ import { errorTemplate, questionTemplate, successTemplate } from "@hook/pretty-s
 import { Component, inject, model, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { RolService } from "@component/roles/roles-service";
-import { GlobalService } from "@service/global-service";
+import { UserDataClient } from "@service/user-data-client";
 import { RolLayoutModal } from "../rol-layout-modal";
 
 @Component({
@@ -18,7 +18,7 @@ export class RolModalEditar {
 
   private readonly swal = viewChild.required<SwalComponent>("mySwal");
   private readonly rolService = inject(RolService);
-  private readonly globalService = inject(GlobalService);
+  private readonly userDataClient = inject(UserDataClient);
 
   protected readonly form = this.rolService.createFormRol();
 
@@ -123,7 +123,7 @@ export class RolModalEditar {
                 this.open.set(false);
                 this.rolService.fetch_get_roles.subscribe();
                 this.rolService.fetch_get_permisos.subscribe();
-                this.globalService.fetch_get_access.subscribe();
+                this.userDataClient.fetch_get_access();
               }
             });
           },

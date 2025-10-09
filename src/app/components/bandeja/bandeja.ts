@@ -117,7 +117,7 @@ export class Bandeja {
     }
 
     const json = JSON.stringify(client);
-    const encode =  btoa(encodeURIComponent(json))
+    const encode = encodeURIComponent(btoa(json));
 
     this.router.navigate(["/home/bandeja-ver/"], {
       queryParams: {  client: encode }
@@ -131,7 +131,7 @@ export class Bandeja {
     };
 
     const json = JSON.stringify(client);
-    const encode = btoa(encodeURIComponent(json));
+    const encode = encodeURIComponent(btoa(json));
 
     this.router.navigate(["/home/bandeja-editar/"], {
       queryParams: { client: encode }

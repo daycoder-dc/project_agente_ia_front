@@ -5,7 +5,7 @@ import { errorTemplate, questionTemplate, successTemplate } from "@hook/pretty-s
 import { ToggleSwitch, ToggleSwitchChangeEvent } from "primeng/toggleswitch";
 import { Component, inject, signal, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
-import { GlobalService } from "@service/global-service";
+import { UserDataClient } from "@service/user-data-client";
 import { UsuariosService } from "./usuarios-service";
 import { ActivatedRoute } from "@angular/router";
 import { UsuarioDto } from "@type/usuario-dto";
@@ -49,7 +49,7 @@ export class Usuarios {
 
   protected readonly usuariosService = inject(UsuariosService);
   private readonly activatedRouter = inject(ActivatedRoute);
-  private readonly globalService = inject(GlobalService);
+  private readonly userDataClient = inject(UserDataClient);
 
   protected open_modal_crea_usuario = false;
   protected open_modal_editar_usuario = false;
@@ -65,7 +65,7 @@ export class Usuarios {
   protected ngOnInit() {
     const swal = this.swal();
 
-    this.globalService.fetch_get_permisos.subscribe({
+    this.userDataClient.fetch_get_permisos.subscribe({
       next: (permisos) => {
         this.activatedRouter.data.subscribe({
           next: (data) => {

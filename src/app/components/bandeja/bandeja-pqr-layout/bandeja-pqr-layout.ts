@@ -6,9 +6,10 @@ import { BandejaItemCheck } from "./bandeja-pqr-components/item-check/item-check
 import { errorSimpleTemplate, errorTemplate } from "@hook/pretty-sweetalert";
 import { BandejaService, IPqrForm } from "../bandeja-service";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
+import { UserDataClient } from "@service/user-data-client";
 import { ProgressSpinner } from "primeng/progressspinner";
-import { GlobalService } from "@service/global-service";
 import { NgxDocViewerModule } from "ngx-doc-viewer";
+import apiConfig from "@config/env/api.config.json";
 import { StepperModule } from "primeng/stepper";
 import { formatDistanceToNow } from "date-fns";
 import { Textarea } from "primeng/textarea";
@@ -52,7 +53,7 @@ export class BandejaPqrLayout {
   protected readonly swal = viewChild.required<SwalComponent>("mySwalPqrLayout");
 
   protected readonly bandejaService = inject(BandejaService);
-  protected readonly global = inject(GlobalService);
+  protected readonly userDataClient = inject(UserDataClient);
   protected readonly cdr = inject(ChangeDetectorRef);
 
   protected readonly file_uploaded = signal<File | null>(null);
@@ -92,8 +93,16 @@ export class BandejaPqrLayout {
     form.controls.lectura.setValue(lectura);
   }
 
-  protected fn_descargar() {
+  protected fn_descargar_pqr() {
+    const form = this.pqrForm();
+    const file = form.controls.pqr.controls.path.value;
 
+    if (file != null) {
+      const link = document.createElement("a");
+      const path = encodeURIComponent(btoa(file))
+      link.href = `${apiConfig.backend}/v1/bandeja/download-file/?path=${path}`;
+      link.click();
+    }
   }
 
   protected fn_cargar_pqr() {
@@ -128,7 +137,7 @@ export class BandejaPqrLayout {
     input.click();
   }
 
-  protected fn_chat_cargar_archivo() {
+  protected fn_chat_cargar_anexo() {
     const swal = this.swal();
     const allowed_ext = ".doc,.docx,.pdf,.txt,.jpg,.jpeg";
     const exts = allowed_ext.split(",");
@@ -156,13 +165,17 @@ export class BandejaPqrLayout {
     input.click();
   }
 
+  protected fn_chat_descargar_anexo() {
+
+  }
+
   protected fn_chat_eliminar_archivo() {
     this.file_uploaded.set(null);
   }
 
   protected fn_chat_send() {
     const container = this.chatContainer();
-    const user = this.global.usuario();
+    const user = this.userDataClient.get_usuario();
     const file = this.file_uploaded();
     const form = this.pqrForm();
     const swal = this.swal();

@@ -39,7 +39,7 @@
 
                       @if (form.controls.pqr.controls.cargado.value == true) {
                         <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-download"
-                          size="small" pTooltip="Descargar" tooltipPosition="top" (click)="fn_descargar()" />
+                          size="small" pTooltip="Descargar" tooltipPosition="top" (click)="fn_descargar_pqr()" />
 
                         <p-button [text]="false" variant="outlined" severity="info" icon="pi pi-eye" size="small"
                           pTooltip="Resaltar" tooltipPosition="top" (click)="fn_resaltar()" />
@@ -243,7 +243,7 @@
                       </div>
                       <div class="flex justify-center gap-4">
                         <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-upload"
-                          pTooltip="Cargar" tooltipPosition="top" (onClick)="fn_chat_cargar_archivo()"
+                          pTooltip="Cargar" tooltipPosition="top" (onClick)="fn_chat_cargar_anexo()"
                           [disabled]="buttonBlocked() || file_uploaded() != null"/>
 
                         <p-button [text]="false" variant="outlined" severity="info" icon="pi pi-send" pTooltip="Enviar"

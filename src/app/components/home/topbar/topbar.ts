@@ -1,8 +1,7 @@
 import { Component, inject, input, viewChild } from "@angular/core";
-import { GlobalService } from "@service/global-service";
+import { UserDataClient } from "@service/user-data-client";
 import { UI_MENU_BAR } from "./ui/ui-menubar";
 import { Menubar } from "primeng/menubar";
-import { Router } from "@angular/router";
 import { Avatar } from "primeng/avatar";
 import { Button } from "primeng/button";
 import { Menu } from "primeng/menu";
@@ -27,11 +26,8 @@ import { Menu } from "primeng/menu";
 })
 export class TopBar {
   public readonly welcome_user = input.required<string>();
-
   private readonly menu = viewChild.required<Menu>("menu");
-
-  private readonly globalService = inject(GlobalService);
-  private readonly router = inject(Router);
+  private readonly userDataClient = inject(UserDataClient);
 
   protected readonly avatars = {
     woman: "assets/img/women-avatar.svg",
@@ -43,7 +39,7 @@ export class TopBar {
   }
 
   protected get image_avatar() {
-    const usuario = this.globalService.usuario()
+    const usuario = this.userDataClient.get_usuario();
 
     return usuario &&
       usuario.persona?.sexo_id == 2 ?
@@ -56,7 +52,7 @@ export class TopBar {
       label: 'Cerrar sesión',
       icon: 'pi pi-times',
       command: () => {
-        this.globalService.fetchLogout.subscribe({
+        this.userDataClient.fetchLogout.subscribe({
           complete: () => {
             document.location.reload();
           },
