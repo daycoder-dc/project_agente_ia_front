@@ -23,6 +23,7 @@ import { marked } from "marked";
 export class BandejaPprVer {
   public readonly client = input.required<string>();
 
+  protected readonly myBandejaPqrView = viewChild.required<BandejaPqrLayout>("myBandejaPqrView");
   protected readonly swal = viewChild.required<SwalComponent>("mySwalPqrVer");
 
   protected readonly bandejaService = inject(BandejaService);
@@ -31,6 +32,7 @@ export class BandejaPprVer {
   protected readonly form = this.bandejaService.createQprForm();
 
   protected ngAfterViewInit() {
+    const bandejaPqr = this.myBandejaPqrView();
     const swal = this.swal();
     const client = this.client();
     const data = JSON.parse(atob(decodeURIComponent(client)));
@@ -87,6 +89,7 @@ export class BandejaPprVer {
           this.form.controls.chat.push(chatForm);
         }
 
+        bandejaPqr.fn_disble_chat();
         this.cdt.detectChanges();
       },
       error: (errorHttp) => {

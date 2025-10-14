@@ -23,6 +23,7 @@ import { marked } from "marked";
 export class BandejaPqrEditar {
   public readonly client = input.required<string>();
 
+  protected readonly bandejaPqrEditar = viewChild.required<BandejaPqrLayout>("bandejaPqrEditar");
   protected readonly swal = viewChild.required<SwalComponent>("mySwalEditarPqr");
 
   protected readonly bandejaService = inject(BandejaService);
@@ -35,6 +36,7 @@ export class BandejaPqrEditar {
   }
 
   protected ngAfterViewInit() {
+    const bandejaPqr = this.bandejaPqrEditar();
     const swal = this.swal();
     const client = this.client();
     const data = JSON.parse(atob(decodeURIComponent(client)));
@@ -91,6 +93,10 @@ export class BandejaPqrEditar {
           this.form.controls.chat.push(chatForm);
         }
 
+        if (res.pqr_cargada == false) {
+          bandejaPqr.fn_disble_chat();
+        }
+
         this.cdt.detectChanges();
       },
       error: (errorHttp) => {
@@ -101,6 +107,7 @@ export class BandejaPqrEditar {
   }
 
   protected fn_cargar_pqr(file: File) {
+    const bandejaPqr = this.bandejaPqrEditar();
     const swal = this.swal();
     const form = new FormData();
 
@@ -113,8 +120,6 @@ export class BandejaPqrEditar {
 
     this.bandejaService.fetch_post_load_pqr(form).subscribe({
       next: (res) => {
-        console.log(res);
-
         this.form.patchValue({
           lectura: res.lectura,
           clasificacion: res.clasificacion,
@@ -131,6 +136,8 @@ export class BandejaPqrEditar {
             resaltar: res.pqr.resaltar
           }
         });
+
+        bandejaPqr.fn_enable_chat();
       },
       error: (httpError) => {
         swal.update(errorTemplate(httpError));

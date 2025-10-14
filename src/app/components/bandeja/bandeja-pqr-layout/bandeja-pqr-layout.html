@@ -175,8 +175,15 @@
                                 <!-- Bubble -->
                                 <div class="bg-primary-50 text-neutral-800 px-3 py-2 rounded-2xl rounded-br-sm shadow-md text-sm">
                                   @if (chat.controls.file_nombre.value != null) {
-                                    @if (chat.controls.file_type.value.includes("image")) {
-                                      <img [src]="chat.controls.file_url.value" alt="imagen cargada" class="rounded-xl max-h-48 object-cover mb-2">
+                                    @if (chat.controls.file_type.value?.includes("image")) {
+                                      <div class="relative">
+                                        <img [src]="fn_chat_img(chat)" alt="imagen cargada" class="rounded-xl max-h-48 object-cover mb-2">
+                                        <div class="flex justify-center item-center size-full absolute top-0 hover:bg-black opacity-50 rounded-xl cursor-pointer">
+                                          <button class="inline-flex justify-center items-center cursor-pointer" (click)="fn_chat_descargar_anexo(chat)">
+                                            <i class="pi pi-cloud-download text-white! text-4xl!" pTooltip="Descargar" tooltipPosition="top"></i>
+                                          </button>
+                                        </div>
+                                      </div>
                                     }
                                     @else {
                                       <div class="flex items-center gap-2 p-2 bg-white rounded-lg border border-gray-200 shadow-sm mb-2">
@@ -184,6 +191,9 @@
                                         <div class="flex flex-col text-left">
                                           <span class="text-xs font-semibold truncate max-w-[180px]">{{ chat.controls.file_nombre.value }}</span>
                                         </div>
+                                        <button class="inline-flex justify-center items-center cursor-pointer" (click)="fn_chat_descargar_anexo(chat)">
+                                          <i class="pi pi-cloud-download" pTooltip="Descargar" tooltipPosition="top"></i>
+                                        </button>
                                       </div>
                                     }
                                   }
@@ -239,7 +249,8 @@
                     <div class="flex border-t border-t-primary-200 rounded-t-sm p-2 gap-3 min-h-0">
                       <div class="flex flex-col flex-1">
                         <textarea placeholder="Escribe tu consulta" [formControl]="inputMsg" pTextarea
-                          [autoResize]="true" rows="1" [invalid]="inputMsg.invalid && inputMsg.touched"></textarea>
+                          [autoResize]="true" rows="1" [invalid]="inputMsg.invalid && inputMsg.touched"
+                          (paste)="fn_chat_paste($event)"></textarea>
                       </div>
                       <div class="flex justify-center gap-4">
                         <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-upload"

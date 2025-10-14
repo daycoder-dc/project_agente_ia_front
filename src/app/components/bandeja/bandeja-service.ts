@@ -43,7 +43,8 @@ export class BandejaService {
       file_type: new FormControl(""),
       username: new FormControl(null),
       timestamp: new FormControl(null),
-      loading: new FormControl(false, { nonNullable: true })
+      loading: new FormControl(false, { nonNullable: true }),
+      local: new FormControl(false, { nonNullable: true })
     });
   }
 
@@ -61,24 +62,19 @@ export class BandejaService {
       const bandeja = this.bandeja();
       this.block.show();
 
-      if (bandeja.length == 0) {
-        this.http.get<IBandejaDto[]>("v1/bandeja/all").subscribe({
-          next: (res) => {
-            this.bandeja.set(res);
-          },
-          complete: () => {
-            subs.complete();
-            this.block.hide();
-          },
-          error: (httpError) => {
-            this.block.hide();
-            subs.error(httpError);
-          }
-        });
-      }
-      else {
-        this.block.hide();
-      }
+      this.http.get<IBandejaDto[]>("v1/bandeja/all").subscribe({
+        next: (res) => {
+          this.bandeja.set(res);
+        },
+        complete: () => {
+          subs.complete();
+          this.block.hide();
+        },
+        error: (httpError) => {
+          this.block.hide();
+          subs.error(httpError);
+        }
+      });
     });
   }
 
@@ -210,12 +206,13 @@ export interface IBandejaChatForm {
   role: FormControl<"user" | "model" | null>;
   message: FormControl;
   file: FormControl<File | null>;
-  file_nombre: FormControl;
-  file_url: FormControl;
-  file_type: FormControl;
-  username: FormControl;
-  timestamp: FormControl;
+  file_nombre: FormControl<string | null>;
+  file_url: FormControl<string | null>;
+  file_type: FormControl<string | null>;
+  username: FormControl<string | null>;
+  timestamp: FormControl<string | null>;
   loading: FormControl<boolean>;
+  local: FormControl<boolean>;
 }
 
 export interface IBandejaHistorialPqrForm {

@@ -113,7 +113,8 @@ export class Bandeja {
   protected fn_ver(dto:IBandejaDto) {
     const client = {
       id: dto.id,
-      table: dto.tabla
+      table: dto.tabla,
+      rad_open: dto.rad_open
     }
 
     const json = JSON.stringify(client);
@@ -127,7 +128,8 @@ export class Bandeja {
   protected fn_editar(dto:IBandejaDto) {
     const client = {
       id: dto.id,
-      table: dto.tabla
+      table: dto.tabla,
+      rad_open: dto.rad_open
     };
 
     const json = JSON.stringify(client);
