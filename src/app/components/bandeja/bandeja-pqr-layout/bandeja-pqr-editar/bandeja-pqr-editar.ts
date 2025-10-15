@@ -43,8 +43,6 @@ export class BandejaPqrEditar {
 
     this.bandejaService.fetch_pqr_info(data).subscribe({
       next: async (res) => {
-        console.log(res);
-
         this.form.patchValue({
           id: res.id,
           lectura: await marked(res.agente_lectura || ""),
