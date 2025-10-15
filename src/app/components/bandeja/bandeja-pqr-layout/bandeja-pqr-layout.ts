@@ -11,6 +11,7 @@ import { ProgressSpinner } from "primeng/progressspinner";
 import { DomSanitizer } from "@angular/platform-browser";
 import { NgxDocViewerModule } from "ngx-doc-viewer";
 import apiConfig from "@config/env/api.config.json";
+import { ActivatedRoute } from "@angular/router";
 import { StepperModule } from "primeng/stepper";
 import { formatDistanceToNow } from "date-fns";
 import { Textarea } from "primeng/textarea";
@@ -58,6 +59,8 @@ export class BandejaPqrLayout {
   protected readonly cdr = inject(ChangeDetectorRef);
   protected readonly sanitizer = inject(DomSanitizer);
 
+  private readonly activatedRouter = inject(ActivatedRoute);
+
   protected readonly file_uploaded = signal<File | null>(null);
   protected readonly openDocumentModal = signal(false);
   protected readonly document_loaded = signal(false);
@@ -69,6 +72,57 @@ export class BandejaPqrLayout {
     nonNullable: true,
     validators: [Validators.required]
   });
+
+  protected readonly permisos_detalle = signal({
+    p_ver: false,
+    p_crear: false,
+    p_editar: false,
+    p_eliminar: false,
+  });
+
+  protected readonly permisos_chat = signal({
+    p_ver: false,
+    p_crear: false,
+    p_editar: false,
+    p_eliminar: false,
+  });
+
+  protected ngOnInit() {
+    const swal = this.swal();
+
+    this.userDataClient.fetch_get_permisos.subscribe({
+      next: (permisos) => {
+        this.activatedRouter.data.subscribe({
+          next: (data) => {
+            const permisos_detalle = permisos.find(item => item.menu_id == data["detalle_pqr_id"]);
+            const permisos_chat = permisos.find(item => item.menu_id == data["chat_bot_id"]);
+
+            if (permisos_detalle) {
+              this.permisos_detalle.set({
+                p_ver: permisos_detalle.p_ver,
+                p_crear: permisos_detalle.p_crear,
+                p_editar: permisos_detalle.p_editar,
+                p_eliminar: permisos_detalle.p_eliminar
+              });
+            }
+
+            if (permisos_chat) {
+              this.permisos_chat.set({
+                p_ver: permisos_chat.p_ver,
+                p_crear: permisos_chat.p_crear,
+                p_editar: permisos_chat.p_editar,
+                p_eliminar: permisos_chat.p_eliminar
+              });
+            }
+          }
+        });
+      },
+      error: (error) => {
+        swal.update(errorTemplate(error))
+        swal.fire();
+      }
+    });
+  }
 
   protected fn_resaltar() {
     const escapeRegexp = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -334,5 +388,16 @@ export class BandejaPqrLayout {
   public fn_enable_chat() {
     this.inputMsg.enable();
     this.buttonBlocked.set(false);
+  }
+
+  protected fn_step_button(callback: () => {}) {
+    callback();
+
+    setTimeout(() => {
+      const container = this.chatContainer();
+      container.nativeElement.scrollTop = container.nativeElement.scrollHeight;
+    }, 500);
+
+    console.log("Step:", this.activateStep);
   }
 }

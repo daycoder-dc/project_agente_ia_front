@@ -1,3 +1,6 @@
+@let permiso_detalle = permisos_detalle();
+@let permiso_chat = permisos_chat();
+
 <div class="flex flex-1 min-h-0">
   @let form = pqrForm();
 
@@ -6,13 +9,13 @@
       <p-step-list class="w-60">
         <p-step [value]="1">
           <ng-template #content let-value="value" let-activateCallback="activateCallback">
-            <bandeja-buttonTap [status]="value <= activateStep" (onClick)="activateCallback()"
+            <bandeja-buttonTap [status]="value <= activateStep" (onClick)="fn_step_button(activateCallback)"
               icon="pi-info" tooltip="Detalles" />
           </ng-template>
         </p-step>
         <p-step [value]="2">
           <ng-template #content let-value="value" let-activateCallback="activateCallback">
-            <bandeja-buttonTap [status]="value <= activateStep" (onClick)="activateCallback()"
+            <bandeja-buttonTap [status]="value <= activateStep" (onClick)="fn_step_button(activateCallback)"
               icon="pi-send" tooltip="Chat IA" />
           </ng-template>
         </p-step>
@@ -32,17 +35,23 @@
                     <div class="flex items-center gap-2 min-h-0">
                       @if (form.controls.modo.value == "edit") {
                         @if (form.controls.pqr.controls.cargado.value == false) {
-                        <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-upload"
-                          size="small" pTooltip="Cargar" tooltipPosition="top" (onClick)="fn_cargar_pqr()" />
+                          @if (permiso_detalle.p_editar == true) {
+                            <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-upload"
+                              size="small" pTooltip="Cargar" tooltipPosition="top" (onClick)="fn_cargar_pqr()" />
+                          }
                         }
                       }
 
                       @if (form.controls.pqr.controls.cargado.value == true) {
-                        <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-download"
-                          size="small" pTooltip="Descargar" tooltipPosition="top" (click)="fn_descargar_pqr()" />
+                        @if (permiso_detalle.p_ver == true) {
+                          <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-download"
+                            size="small" pTooltip="Descargar" tooltipPosition="top" (click)="fn_descargar_pqr()" />
+                        }
 
-                        <p-button [text]="false" variant="outlined" severity="info" icon="pi pi-eye" size="small"
-                          pTooltip="Resaltar" tooltipPosition="top" (click)="fn_resaltar()" />
+                        @if (permiso_detalle.p_ver == true) {
+                          <p-button [text]="false" variant="outlined" severity="info" icon="pi pi-eye" size="small"
+                            pTooltip="Resaltar" tooltipPosition="top" (click)="fn_resaltar()" />
+                        }
                       }
                     </div>
                   </div>
@@ -178,11 +187,13 @@
                                     @if (chat.controls.file_type.value?.includes("image")) {
                                       <div class="relative">
                                         <img [src]="fn_chat_img(chat)" alt="imagen cargada" class="rounded-xl max-h-48 object-cover mb-2">
-                                        <div class="flex justify-center item-center size-full absolute top-0 bg-black opacity-0 hover:opacity-50 rounded-xl cursor-pointer">
-                                          <button class="flex justify-center items-center cursor-pointer" (click)="fn_chat_descargar_anexo(chat)">
-                                            <i class="pi pi-cloud-download text-white! text-4xl!" pTooltip="Descargar" tooltipPosition="top"></i>
-                                          </button>
-                                        </div>
+                                        @if (permiso_chat.p_ver == true) {
+                                          <div class="flex justify-center item-center size-full absolute top-0 bg-black opacity-0 hover:opacity-50 rounded-xl cursor-pointer">
+                                            <button class="flex justify-center items-center cursor-pointer" (click)="fn_chat_descargar_anexo(chat)">
+                                              <i class="pi pi-cloud-download text-white! text-4xl!" pTooltip="Descargar" tooltipPosition="top"></i>
+                                            </button>
+                                          </div>
+                                        }
                                       </div>
                                     }
                                     @else {
@@ -191,9 +202,11 @@
                                         <div class="flex flex-col text-left">
                                           <span class="text-xs font-semibold truncate max-w-[180px]">{{ chat.controls.file_nombre.value }}</span>
                                         </div>
-                                        <button class="inline-flex justify-center items-center cursor-pointer" (click)="fn_chat_descargar_anexo(chat)">
-                                          <i class="pi pi-cloud-download" pTooltip="Descargar" tooltipPosition="top"></i>
-                                        </button>
+                                        @if (permiso_chat.p_ver == true) {
+                                          <button class="inline-flex justify-center items-center cursor-pointer" (click)="fn_chat_descargar_anexo(chat)">
+                                            <i class="pi pi-cloud-download" pTooltip="Descargar" tooltipPosition="top"></i>
+                                          </button>
+                                        }
                                       </div>
                                     }
                                   }
@@ -246,21 +259,23 @@
                       }
                     </div>
                     <!-- acciones -->
-                    <div class="flex border-t border-t-primary-200 rounded-t-sm p-2 gap-3 min-h-0">
-                      <div class="flex flex-col flex-1">
-                        <textarea placeholder="Escribe tu consulta" [formControl]="inputMsg" pTextarea
-                          [autoResize]="true" rows="1" [invalid]="inputMsg.invalid && inputMsg.touched"
-                          (paste)="fn_chat_paste($event)"></textarea>
-                      </div>
-                      <div class="flex justify-center gap-4">
-                        <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-upload"
-                          pTooltip="Cargar" tooltipPosition="top" (onClick)="fn_chat_cargar_anexo()"
-                          [disabled]="buttonBlocked() || file_uploaded() != null"/>
+                    @if (permiso_chat.p_ver == true && (permiso_chat.p_crear == true || permiso_chat.p_editar == true)) {
+                      <div class="flex border-t border-t-primary-200 rounded-t-sm p-2 gap-3 min-h-0">
+                        <div class="flex flex-col flex-1">
+                          <textarea placeholder="Escribe tu consulta" [formControl]="inputMsg" pTextarea
+                            [autoResize]="true" rows="1" [invalid]="inputMsg.invalid && inputMsg.touched"
+                            (paste)="fn_chat_paste($event)"></textarea>
+                        </div>
+                        <div class="flex justify-center gap-4">
+                          <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-upload"
+                            pTooltip="Cargar" tooltipPosition="top" (onClick)="fn_chat_cargar_anexo()"
+                            [disabled]="buttonBlocked() || file_uploaded() != null"/>
 
-                        <p-button [text]="false" variant="outlined" severity="info" icon="pi pi-send" pTooltip="Enviar"
-                          tooltipPosition="top" (onClick)="fn_chat_send()" [disabled]="buttonBlocked()" />
+                          <p-button [text]="false" variant="outlined" severity="info" icon="pi pi-send" pTooltip="Enviar"
+                            tooltipPosition="top" (onClick)="fn_chat_send()" [disabled]="buttonBlocked()" />
+                        </div>
                       </div>
-                    </div>
+                    }
                   </div>
                 </ng-template>
               </bandeja-panelLayout>
@@ -273,10 +288,15 @@
                   <div class="flex justify-between gap-2 w-full items-center min-h-0">
                     <h1 class="font-semibold">Proyeción de la carta</h1>
                     <div class="flex gap-3">
-                      <p-button [text]="false" icon="pi pi-eye" size="small" severity="info" variant="outlined"
-                        pTooltip="Previsualizar" tooltipPosition="top" (onClick)="fn_open_documentsPreview()"/>
-                      <p-button [text]="false" icon="pi pi-cloud-download" size="small" severity="secondary" variant="outlined"
-                        pTooltip="Descargar" tooltipPosition="top" />
+                      @if (permiso_chat.p_ver == true) {
+                        <p-button [text]="false" icon="pi pi-eye" size="small" severity="info" variant="outlined"
+                          pTooltip="Previsualizar" tooltipPosition="top" (onClick)="fn_open_documentsPreview()"/>
+                      }
+
+                      @if (permiso_chat.p_ver == true) {
+                        <p-button [text]="false" icon="pi pi-cloud-download" size="small" severity="secondary" variant="outlined"
+                          pTooltip="Descargar" tooltipPosition="top" />
+                      }
                     </div>
                   </div>
                 </ng-template>

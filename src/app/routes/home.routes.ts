@@ -21,13 +21,19 @@ export const HomeRoutes: Routes = [
   },
   {
     path: "bandeja-ver",
-    data: {},
+    data: {
+      detalle_pqr_id: 6,
+      chat_bot_id: 7
+    },
     loadComponent: () => import("@component/bandeja/bandeja-pqr-layout/bandeja-pqr-ver/bandeja-pqr-ver")
       .then(c => c.BandejaPprVer)
   },
   {
     path: "bandeja-editar",
-    data: {},
+    data: {
+      detalle_pqr_id: 6,
+      chat_bot_id: 7
+    },
     loadComponent: () => import("@component/bandeja/bandeja-pqr-layout/bandeja-pqr-editar/bandeja-pqr-editar")
       .then(c => c.BandejaPqrEditar)
   }
