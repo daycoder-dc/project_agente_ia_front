@@ -1,6 +1,6 @@
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { BandejaService, IBandejaDto } from "./bandeja-service";
 import { Component, inject, signal, viewChild } from "@angular/core";
+import { BandejaService, IBandejaDto } from "./bandeja-service";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { HttpErrorResponse } from "@angular/common/http";
 import { errorTemplate } from "@hook/pretty-sweetalert";
@@ -111,11 +111,7 @@ export class Bandeja {
   }
 
   protected fn_ver(dto:IBandejaDto) {
-    const client = {
-      id: dto.id,
-      table: dto.tabla,
-      rad_open: dto.rad_open
-    }
+    const client = { id: dto.id };
 
     const json = JSON.stringify(client);
     const encode = encodeURIComponent(btoa(json));
@@ -126,11 +122,7 @@ export class Bandeja {
   }
 
   protected fn_editar(dto:IBandejaDto) {
-    const client = {
-      id: dto.id,
-      table: dto.tabla,
-      rad_open: dto.rad_open
-    };
+    const client = { id: dto.id };
 
     const json = JSON.stringify(client);
     const encode = encodeURIComponent(btoa(json));

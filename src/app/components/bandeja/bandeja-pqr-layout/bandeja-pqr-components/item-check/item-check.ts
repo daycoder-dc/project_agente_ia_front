@@ -1,4 +1,4 @@
-import { NgClass } from "@angular/common";
+import { DatePipe, NgClass } from "@angular/common";
 import { Component, input } from "@angular/core";
 
 @Component({
@@ -11,7 +11,8 @@ import { Component, input } from "@angular/core";
     }
   `,
   imports: [
-    NgClass
+    NgClass,
+    DatePipe,
   ]
 })
 export class BandejaItemCheck {

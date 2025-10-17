@@ -59,11 +59,11 @@ export class BandejaService {
 
   public get fetch_get_bandeja() {
     return new Observable<IBandejaDto[]>((subs) => {
-      const bandeja = this.bandeja();
       this.block.show();
 
       this.http.get<IBandejaDto[]>("v1/bandeja/all").subscribe({
         next: (res) => {
+          console.log(res);
           this.bandeja.set(res);
         },
         complete: () => {
@@ -146,7 +146,14 @@ export interface PqrAgenteResponseDto {
     cargada: boolean;
     path: string;
     resaltar: string[]
-  }
+  },
+  historial: {
+    id: number;
+    estado_id: number;
+    estado: string;
+    marcado: boolean;
+    fecha_marcado: string | null
+  }[];
 }
 
 export interface PqrInfoDto {
@@ -168,6 +175,7 @@ export interface PqrInfoDto {
   };
   historial: {
     id: number;
+    estado_id: number;
     estado: string;
     marcado: boolean;
     fecha_marcado: string | null
@@ -186,20 +194,19 @@ export interface PqrInfoDto {
 
 export interface IBandejaDto {
   id: number;
-  rad_open: string;
-  rad_mercurio: string;
-  asunto: string;
-  tipo_pqr: string;
-  nic: string;
-  dias_habiles: number;
-  fecha_vencimiento: string;
-  fecha_radicacion: string;
-  resumen_caso: string;
+  tabla_origen: string;
+  rad_open: string | null;
+  rad_mercurio: string | null;
+  asunto: string | null;
+  tipo_pqr: string | null;
+  nic: string | null;
+  dias_habiles: number | null;
+  fecha_vencimiento: string | null;
+  fecha_radicacion: string | null;
+  resumen_caso: string | null;
+  verbales: boolean;
+  oficina_virtual: boolean;
   estado_agente: string;
-  tabla: string;
-  nombre_reclamante: string;
-  direccion_fisica: string;
-  correo: string;
 }
 
 export interface IBandejaChatForm {

@@ -10,6 +10,10 @@
     <span>{{ description() }}</span>
   </div>
   <div class="flex pe-4 items-center">
-    <span>{{ date() }}</span>
+    @let fecha = date();
+
+    @if (fecha) {
+      <span>{{ fecha | date:"yyyy-MM-dd"}}</span>
+    }
   </div>
 </div>

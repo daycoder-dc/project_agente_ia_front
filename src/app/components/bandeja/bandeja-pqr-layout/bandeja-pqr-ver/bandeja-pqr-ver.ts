@@ -57,13 +57,14 @@ export class BandejaPprVer {
           }
         });
 
+        res.historial.sort((a, b) => a.estado_id - b.estado_id);
         res.historial.forEach(item => {
           const estadoForm = this.bandejaService.createHistorialPqrForm();
 
           estadoForm.patchValue({
             id: item.id,
             estado: item.estado,
-            fecha: item.fecha_marcado,
+            fecha: item.fecha_marcado || "",
             marcado: item.marcado
           });
 

@@ -61,6 +61,7 @@ export class BandejaPqrEditar {
           }
         });
 
+        res.historial.sort((a, b) => a.estado_id - b.estado_id);
         res.historial.forEach(item => {
           const estadoForm = this.bandejaService.createHistorialPqrForm();
 
@@ -108,10 +109,7 @@ export class BandejaPqrEditar {
     const bandejaPqr = this.bandejaPqrEditar();
     const swal = this.swal();
     const form = new FormData();
-
-    const data = {
-      id: this.form.controls.id.value
-    };
+    const data = { id: this.form.controls.id.value };
 
     form.append("file", file);
     form.append("data", JSON.stringify(data));
@@ -133,6 +131,22 @@ export class BandejaPqrEditar {
             path: res.pqr.path,
             resaltar: res.pqr.resaltar
           }
+        });
+
+        this.form.controls.historial.clear();
+
+        res.historial.sort((a, b) => a.estado_id - b.estado_id);
+        res.historial.forEach(item => {
+          const estadoForm = this.bandejaService.createHistorialPqrForm();
+
+          estadoForm.patchValue({
+            id: item.id,
+            estado: item.estado,
+            fecha: item.fecha_marcado || "",
+            marcado: item.marcado
+          });
+
+          this.form.controls.historial.push(estadoForm);
         });
 
         bandejaPqr.fn_enable_chat();
