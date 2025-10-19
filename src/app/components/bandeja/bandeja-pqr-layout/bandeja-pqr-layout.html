@@ -34,7 +34,7 @@
                     <h1 class="font-semibold">Lectura y análisis PQR</h1>
                     <div class="flex items-center gap-2 min-h-0">
                       @if (form.controls.modo.value == "edit") {
-                        @if (form.controls.pqr.controls.cargado.value == false) {
+                        @if (form.controls.pqr.controls.cargado.value == false && form.controls.is_oficina_virtual.value == false && form.controls.is_verbales.value == false) {
                           @if (permiso_detalle.p_editar == true) {
                             <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-upload"
                               size="small" pTooltip="Cargar" tooltipPosition="top" (onClick)="fn_cargar_pqr()" />
@@ -311,11 +311,11 @@
                 <ng-template #content>
                   <div class="relative flex gap-2 p-3 basis-auto flex-col overflow-hidden">
                     <div class="flex flex-col h-full overflow-y-auto p-2 [scrollbar-gutter:stable_both-edges]">
-                      <bandeja-itemCheck class="mb-3" [checked]="false" description="" />
-                      <bandeja-itemCheck class="mb-3" [checked]="true" description="" />
-                      <bandeja-itemCheck class="mb-3" [checked]="false" description="" />
-                      <bandeja-itemCheck class="mb-3" [checked]="true" description="" />
-                      <bandeja-itemCheck class="mb-3" [checked]="false" description="" />
+                      @for (item of form.controls.checklist.controls; track $index) {
+                        <bandeja-itemCheck class="mb-3"
+                          [checked]="item.controls.marcado.value"
+                          [description]="item.controls.descripcion.value" />
+                      }
                     </div>
                   </div>
                 </ng-template>

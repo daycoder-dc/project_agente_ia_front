@@ -45,21 +45,6 @@ export class App {
       "color: #ff4081; font-size:18px; font-weight:bold;",
       "color: #4caf50; font-size:14px; font-style:italic;"
     );
-
-    console.log(
-      "%c🚀 Aquí se cocina el futuro de tu app 🚀",
-      "color: #1976d2; font-size: 18px; font-weight: bold; padding: 8px;"
-    );
-
-    console.log(
-      "%c⚠️ Consejo: No pegues código raro aquí, podría ser peligroso.",
-      "color: red; font-size: 14px; font-weight: bold;"
-    );
-
-    console.log(
-      "%cHecho con ❤ en Angular",
-      "color: #4caf50; font-size: 16px; font-style: italic;"
-    );
   }
 
   protected get blockUI() {

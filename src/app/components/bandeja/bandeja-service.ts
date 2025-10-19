@@ -12,11 +12,14 @@ export class BandejaService {
 
   public createQprForm() {
     return new FormGroup<IPqrForm>({
-      id: new FormControl(null),
+      id: new FormControl(),
       modo: new FormControl("view", { nonNullable: true }),
+      estado_id: new FormControl(),
       lectura: new FormControl(""),
       clasificacion: new FormControl(""),
       decision: new FormControl(""),
+      is_oficina_virtual: new FormControl(false, { nonNullable: true }),
+      is_verbales: new FormControl(false, { nonNullable: true }),
       historial: new FormArray<FormGroup>([]),
       datos_cliente: new FormGroup({
         nombre: new FormControl(""),
@@ -29,7 +32,8 @@ export class BandejaService {
         path: new FormControl("", { nonNullable: true }),
         resaltar: new FormControl([""], { nonNullable: true })
       }),
-      chat: new FormArray<FormGroup>([])
+      chat: new FormArray<FormGroup>([]),
+      checklist: new FormArray<FormGroup>([])
     })
   }
 
@@ -57,13 +61,20 @@ export class BandejaService {
     });
   }
 
+  public createChecklistForm() {
+    return new FormGroup<IBandejaFormChecklist>({
+      id: new FormControl(),
+      descripcion: new FormControl(),
+      marcado: new FormControl(false, { nonNullable: true })
+    });
+  }
+
   public get fetch_get_bandeja() {
     return new Observable<IBandejaDto[]>((subs) => {
       this.block.show();
 
       this.http.get<IBandejaDto[]>("v1/bandeja/all").subscribe({
         next: (res) => {
-          console.log(res);
           this.bandeja.set(res);
         },
         complete: () => {
@@ -133,14 +144,15 @@ export class BandejaService {
 }
 
 export interface PqrAgenteResponseDto {
-  lectura: string;
-  clasificacion: string;
-  decision: string,
+  estado_id: number;
+  lectura: string | null;
+  clasificacion: string | null;
+  decision: string | null,
   cliente: {
-    nombre: string;
-    nic: string;
-    direccion: string;
-    correo: string;
+    nombre: string | null;
+    nic: string | null;
+    direccion: string | null;
+    correo: string | null;
   },
   pqr: {
     cargada: boolean;
@@ -153,6 +165,11 @@ export interface PqrAgenteResponseDto {
     estado: string;
     marcado: boolean;
     fecha_marcado: string | null
+  }[];
+  checklist: {
+    id: number;
+    descripcion: string;
+    marcado: boolean;
   }[];
 }
 
@@ -169,6 +186,8 @@ export interface PqrInfoDto {
   pqr_cargada: boolean;
   carta_url: string | null;
   pqr_url: string | null;
+  is_oficina_virtual: boolean;
+  is_verbales: boolean;
   estado: {
     id: number;
     descripcion: string;
@@ -179,7 +198,7 @@ export interface PqrInfoDto {
     estado: string;
     marcado: boolean;
     fecha_marcado: string | null
-  }[],
+  }[];
   chat: {
     id: number;
     rol: string;
@@ -189,7 +208,12 @@ export interface PqrInfoDto {
     archivo_url: string | null;
     archivo_type: string | null;
     fecha: string;
-  } []
+  }[];
+  checklist: {
+    id: number;
+    descripcion: string;
+    marcado: boolean;
+  }[];
 }
 
 export interface IBandejaDto {
@@ -242,14 +266,24 @@ export interface IBandejaClienteForm {
   correo: FormControl;
 }
 
+export interface IBandejaFormChecklist {
+  id: FormControl<number | null>;
+  descripcion: FormControl<string | null>;
+  marcado: FormControl<boolean>
+}
+
 export interface IPqrForm {
-  id: FormControl;
+  id: FormControl<number | null>;
   modo: FormControl<"edit" | "view">;
-  lectura: FormControl;
-  clasificacion: FormControl;
-  decision: FormControl;
+  estado_id: FormControl<number | null>;
+  lectura: FormControl<string | null>;
+  clasificacion: FormControl<string | null>;
+  decision: FormControl<string | null>;
   historial: FormArray<FormGroup<IBandejaHistorialPqrForm>>;
   datos_cliente: FormGroup<IBandejaClienteForm>;
-  pqr: FormGroup<IBandejaPqrForm>,
-  chat: FormArray<FormGroup<IBandejaChatForm>>
+  is_oficina_virtual: FormControl<boolean>;
+  is_verbales: FormControl<boolean>;
+  pqr: FormGroup<IBandejaPqrForm>;
+  chat: FormArray<FormGroup<IBandejaChatForm>>;
+  checklist: FormArray<FormGroup<IBandejaFormChecklist>>;
 }

@@ -51,7 +51,7 @@ export class BandejaPqrLayout {
   public readonly pqrForm = input.required<FormGroup<IPqrForm>>();
   public readonly loadPqr = output<File>();
 
-  protected readonly chatContainer = viewChild.required<ElementRef<HTMLElement>>("chatContainer");
+  protected readonly chatContainer = viewChild<ElementRef<HTMLElement>>("chatContainer");
   protected readonly swal = viewChild.required<SwalComponent>("mySwalPqrLayout");
 
   protected readonly bandejaService = inject(BandejaService);
@@ -309,8 +309,11 @@ export class BandejaPqrLayout {
     this.inputMsg.disable();
     this.buttonBlocked.set(true);
     this.file_uploaded.set(null);
-    container.nativeElement.scrollTop = container.nativeElement.scrollHeight;
-    this.cdr.detectChanges();
+
+    if (container) {
+      container.nativeElement.scrollTop = container.nativeElement.scrollHeight;
+      this.cdr.detectChanges();
+    }
 
     this.bandejaService.fetch_post_chat(form_data).subscribe({
       next: async (res: any) => {
@@ -324,8 +327,10 @@ export class BandejaPqrLayout {
           loading: false
         });
 
-        container.nativeElement.scrollTop = container.nativeElement.scrollHeight;
-        this.cdr.detectChanges();
+        if (container) {
+          container.nativeElement.scrollTop = container.nativeElement.scrollHeight;
+          this.cdr.detectChanges();
+        }
       },
       error: (httpError) => {
         this.inputMsg.enable();
@@ -395,9 +400,10 @@ export class BandejaPqrLayout {
 
     setTimeout(() => {
       const container = this.chatContainer();
-      container.nativeElement.scrollTop = container.nativeElement.scrollHeight;
-    }, 500);
-
-    console.log("Step:", this.activateStep);
+      if (container) {
+        container.nativeElement.scrollTop = container.nativeElement.scrollHeight;
+        this.cdr.detectChanges();
+      }
+    }, 900);
   }
 }

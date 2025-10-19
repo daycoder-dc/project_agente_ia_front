@@ -1,8 +1,11 @@
 import { ChangeDetectorRef, Component, inject, input, viewChild } from "@angular/core";
+import { errorSimpleTemplate, errorTemplate } from "@hook/pretty-sweetalert";
 import { BandejaService } from "@component/bandeja/bandeja-service";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
+import { UserDataClient } from "@service/user-data-client";
 import { BandejaPqrLayout } from "../bandeja-pqr-layout";
-import { errorTemplate } from "@hook/pretty-sweetalert";
+import apiConfig from "@config/env/api.config.json";
+import { io } from "socket.io-client";
 import { marked } from "marked";
 
 @Component({
@@ -25,6 +28,8 @@ export class BandejaPqrEditar {
 
   protected readonly bandejaPqrEditar = viewChild.required<BandejaPqrLayout>("bandejaPqrEditar");
   protected readonly swal = viewChild.required<SwalComponent>("mySwalEditarPqr");
+  protected readonly ws = io(`${apiConfig.backend}/events`);
+  protected readonly userDataClient = inject(UserDataClient);
 
   protected readonly bandejaService = inject(BandejaService);
   protected readonly cdt = inject(ChangeDetectorRef);
@@ -32,10 +37,35 @@ export class BandejaPqrEditar {
   protected readonly form = this.bandejaService.createQprForm();
 
   protected ngOnInit() {
+    const bandeja = this.bandejaPqrEditar()
+    const swal = this.swal();
+
     this.form.patchValue({ modo: "edit" });
+
+    this.ws.on("MODEL_PQR_COMPLETED", (data:any) => {
+      const userData = this.userDataClient.get_usuario();
+
+      if (userData?.id == data.id) {
+        this.fn_cargar_info();
+        bandeja.fn_enable_chat();
+      }
+    });
+
+    this.ws.on("MODEL_PQR_TIMEOUT", (data:any) => {
+      const userData = this.userDataClient.get_usuario();
+
+      if (userData?.id == data.id) {
+        swal.update(errorSimpleTemplate("La conexión con el modelo se cerror inesperadamente"));
+        swal.fire();
+      }
+    });
   }
 
   protected ngAfterViewInit() {
+    this.fn_cargar_info();
+  }
+
+  protected fn_cargar_info() {
     const bandejaPqr = this.bandejaPqrEditar();
     const swal = this.swal();
     const client = this.client();
@@ -43,11 +73,16 @@ export class BandejaPqrEditar {
 
     this.bandejaService.fetch_pqr_info(data).subscribe({
       next: async (res) => {
+        console.log(res);
+
         this.form.patchValue({
           id: res.id,
+          estado_id: res.estado.id,
           lectura: await marked(res.agente_lectura || ""),
           clasificacion: await marked(res.agente_clasificacion || ""),
           decision: await marked(res.agente_decision || ""),
+          is_oficina_virtual: res.is_oficina_virtual,
+          is_verbales: res.is_verbales,
           datos_cliente: {
             nombre: res.cliente_nombre || "",
             direccion: res.cliente_direccion || "",
@@ -60,6 +95,10 @@ export class BandejaPqrEditar {
             resaltar: res.agente_pclaves || []
           }
         });
+
+        this.form.controls.historial.clear();
+        this.form.controls.chat.clear();
+        this.form.controls.checklist.clear();
 
         res.historial.sort((a, b) => a.estado_id - b.estado_id);
         res.historial.forEach(item => {
@@ -96,6 +135,23 @@ export class BandejaPqrEditar {
           bandejaPqr.fn_disble_chat();
         }
 
+        res.checklist.sort((a, b) => a.id - b.id);
+        for (const item of res.checklist) {
+          const form_checklist = this.bandejaService.createChecklistForm();
+
+          form_checklist.patchValue({
+            id: item.id,
+            descripcion: item.descripcion,
+            marcado: item.marcado
+          });
+
+          this.form.controls.checklist.push(form_checklist);
+        }
+
+        if (res.is_oficina_virtual == true || res.is_verbales == true) {
+          bandejaPqr.fn_enable_chat();
+        }
+
         this.cdt.detectChanges();
       },
       error: (errorHttp) => {
@@ -106,7 +162,6 @@ export class BandejaPqrEditar {
   }
 
   protected fn_cargar_pqr(file: File) {
-    const bandejaPqr = this.bandejaPqrEditar();
     const swal = this.swal();
     const form = new FormData();
     const data = { id: this.form.controls.id.value };
@@ -117,23 +172,15 @@ export class BandejaPqrEditar {
     this.bandejaService.fetch_post_load_pqr(form).subscribe({
       next: (res) => {
         this.form.patchValue({
-          lectura: res.lectura,
-          clasificacion: res.clasificacion,
-          decision: res.decision,
-          datos_cliente: {
-            nombre: res.cliente.nombre,
-            correo: res.cliente.correo,
-            direccion: res.cliente.direccion,
-            nic: res.cliente.nic
-          },
+          estado_id: res.estado_id,
           pqr: {
             cargado: res.pqr.cargada,
-            path: res.pqr.path,
-            resaltar: res.pqr.resaltar
+            path: res.pqr.path
           }
         });
 
         this.form.controls.historial.clear();
+        this.form.controls.checklist.clear();
 
         res.historial.sort((a, b) => a.estado_id - b.estado_id);
         res.historial.forEach(item => {
@@ -149,7 +196,18 @@ export class BandejaPqrEditar {
           this.form.controls.historial.push(estadoForm);
         });
 
-        bandejaPqr.fn_enable_chat();
+        res.checklist.sort((a, b) => a.id - b.id);
+        for (const item of res.checklist) {
+          const form_checklist = this.bandejaService.createChecklistForm();
+
+          form_checklist.patchValue({
+            id: item.id,
+            descripcion: item.descripcion,
+            marcado: item.marcado
+          });
+
+          this.form.controls.checklist.push(form_checklist);
+        }
       },
       error: (httpError) => {
         swal.update(errorTemplate(httpError));

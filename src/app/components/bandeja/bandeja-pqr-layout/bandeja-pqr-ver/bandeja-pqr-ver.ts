@@ -41,9 +41,12 @@ export class BandejaPprVer {
       next: async (res) => {
         this.form.patchValue({
           id: res.id,
+          estado_id: res.estado.id,
           lectura: await marked(res.agente_lectura || ""),
           clasificacion: await marked(res.agente_clasificacion || ""),
           decision: await marked(res.agente_decision || ""),
+          is_oficina_virtual: res.is_oficina_virtual,
+          is_verbales: res.is_verbales,
           datos_cliente: {
             nombre: res.cliente_nombre || "",
             direccion: res.cliente_direccion || "",
@@ -86,6 +89,19 @@ export class BandejaPprVer {
           });
 
           this.form.controls.chat.push(chatForm);
+        }
+
+        res.checklist.sort((a, b) => a.id - b.id);
+        for (const item of res.checklist) {
+          const form_checklist = this.bandejaService.createChecklistForm();
+
+          form_checklist.patchValue({
+            id: item.id,
+            descripcion: item.descripcion,
+            marcado: item.marcado
+          });
+
+          this.form.controls.checklist.push(form_checklist);
         }
 
         bandejaPqr.fn_disble_chat();
