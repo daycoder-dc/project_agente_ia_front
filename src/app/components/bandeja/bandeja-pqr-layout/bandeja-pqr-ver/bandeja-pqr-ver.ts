@@ -57,6 +57,10 @@ export class BandejaPprVer {
             cargado: res.pqr_cargada,
             path: res.pqr_url,
             resaltar: res.agente_pclaves || []
+          },
+          carta: {
+            cargado: res.carta_url != null || res.carta_url != "",
+            path: res.carta_url
           }
         });
 

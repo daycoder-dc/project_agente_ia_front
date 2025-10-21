@@ -29,8 +29,12 @@ export class BandejaService {
       }),
       pqr: new FormGroup({
         cargado: new FormControl(false, { nonNullable: true }),
-        path: new FormControl("", { nonNullable: true }),
+        path: new FormControl(""),
         resaltar: new FormControl([""], { nonNullable: true })
+      }),
+      carta: new FormGroup({
+        cargado: new FormControl(false, { nonNullable: true }),
+        path: new FormControl("")
       }),
       chat: new FormArray<FormGroup>([]),
       checklist: new FormArray<FormGroup>([])
@@ -137,6 +141,19 @@ export class BandejaService {
         error: (errorHttp) => {
           this.block.hide();
           subs.error(errorHttp);
+        }
+      })
+    });
+  }
+
+  public fetch_download_file(path: string) {
+    return new Observable<any>(subs => {
+      this.http.get(path, { responseType: "blob"}).subscribe({
+        next: (res) => {
+          subs.next(res);
+        },
+        error: (error) => {
+          subs.error(error);
         }
       })
     });
@@ -255,9 +272,15 @@ export interface IBandejaHistorialPqrForm {
 
 export interface IBandejaPqrForm {
   cargado: FormControl<boolean>;
-  path: FormControl;
+  path: FormControl<string | null>;
   resaltar: FormControl<string[]>;
 }
+
+export interface IBandejaCartaProyectada {
+  cargado: FormControl<boolean>;
+  path: FormControl<string | null>;
+}
+
 
 export interface IBandejaClienteForm {
   nombre: FormControl;
@@ -286,4 +309,5 @@ export interface IPqrForm {
   pqr: FormGroup<IBandejaPqrForm>;
   chat: FormArray<FormGroup<IBandejaChatForm>>;
   checklist: FormArray<FormGroup<IBandejaFormChecklist>>;
+  carta: FormGroup<IBandejaCartaProyectada>
 }

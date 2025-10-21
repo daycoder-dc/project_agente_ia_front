@@ -295,7 +295,7 @@
 
                       @if (permiso_chat.p_ver == true) {
                         <p-button [text]="false" icon="pi pi-cloud-download" size="small" severity="secondary" variant="outlined"
-                          pTooltip="Descargar" tooltipPosition="top" />
+                          pTooltip="Descargar" tooltipPosition="top" (onClick)="fn_descargar_carta()" />
                       }
                     </div>
                   </div>
@@ -351,10 +351,9 @@
             </div>
           }
           <ngx-doc-viewer
-            url="https://1drv.ms/w/c/b93a386c644fe2bf/IQQ6neF5AElwR4QFIGFZOyMMAdOq8Ch9NV3njky78laTlfk"
+            [url]="carta_url()"
             viewer="url"
-            style="width:100%;height:80vh;"
-            (loaded)="fn_document_loaded()" />
+            style="width:100%;height:80vh;"/>
         </div>
       </ng-template>
     </bandeja-panelLayout>

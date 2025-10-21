@@ -65,6 +65,7 @@ export class BandejaPqrLayout {
   protected readonly openDocumentModal = signal(false);
   protected readonly document_loaded = signal(false);
   protected readonly buttonBlocked = signal(false);
+  protected readonly carta_url = signal("");
 
   protected activateStep = 1;
 
@@ -372,17 +373,54 @@ export class BandejaPqrLayout {
   }
 
   protected fn_open_documentsPreview() {
+    const swal = this.swal();
+    const form = this.pqrForm();
     this.document_loaded.set(false);
-    this.openDocumentModal.set(true);
+
+    if (form.controls.carta.controls.cargado.value == true) {
+      const path = form.controls.carta.controls.path.value;
+
+      if (path) {
+        const encode = encodeURIComponent(btoa(path));
+        const path_full = `v1/bandeja/download-file/?path=${encode})`;
+        this.bandejaService.fetch_download_file(path_full).subscribe({
+          next: (res) => {
+            const fileUrl = URL.createObjectURL(res);
+            this.carta_url.set(fileUrl);
+            this.openDocumentModal.set(true);
+            this.document_loaded.set(true);
+          },
+          error: (httpError) => {
+            swal.update(errorTemplate(httpError));
+            swal.fire();
+          }
+        });
+      }
+    }
+  }
+
+  protected fn_descargar_carta() {
+    const form = this.pqrForm();
+
+    if (form.controls.carta.controls.cargado.value == true) {
+      const path = form.controls.carta.controls.path.value;
+
+      if (path) {
+        const encode = encodeURIComponent(btoa(path));
+        const link = document.createElement("a");
+
+        link.href = `${apiConfig.backend}/v1/bandeja/download-file/?path=${encode})`;
+        link.target = "_blank";
+        link.click();
+      }
+    }
   }
 
   protected fn_close_documentsPreview() {
     this.document_loaded.set(false);
     this.openDocumentModal.set(false);
-  }
-
-  protected fn_document_loaded() {
-    this.document_loaded.set(true);
+    const fileUrl = this.carta_url();
+    URL.revokeObjectURL(fileUrl);
   }
 
   public fn_disble_chat() {
