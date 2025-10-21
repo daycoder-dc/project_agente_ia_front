@@ -381,14 +381,18 @@ export class BandejaPqrLayout {
       const path = form.controls.carta.controls.path.value;
 
       if (path) {
+        console.log(path);
         const encode = encodeURIComponent(btoa(path));
-        const path_full = `v1/bandeja/download-file/?path=${encode})`;
+        const path_full = `v1/bandeja/download-file/?path=${encode}`;
+
+        console.log(path_full);
         this.bandejaService.fetch_download_file(path_full).subscribe({
           next: (res) => {
-            const fileUrl = URL.createObjectURL(res);
-            this.carta_url.set(fileUrl);
-            this.openDocumentModal.set(true);
-            this.document_loaded.set(true);
+            // const fileUrl = URL.createObjectURL(res);
+            // this.carta_url.set(fileUrl);
+            // this.openDocumentModal.set(true);
+            // this.document_loaded.set(true);
+            console.log(res);
           },
           error: (httpError) => {
             swal.update(errorTemplate(httpError));
