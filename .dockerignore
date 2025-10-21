@@ -9,5 +9,3 @@
 .gitignore
 .editorconfig
 .env
-
-Dockerfile

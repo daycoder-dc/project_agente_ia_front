@@ -1,16 +1,16 @@
 import { ChangeDetectorRef, Component, ElementRef, inject, input, output, signal, viewChild } from "@angular/core";
+import { errorSimpleTemplate, errorTemplate, warningTemplate } from "@hook/pretty-sweetalert";
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from "@angular/forms";
 import { BandejaPanelLayout } from "./bandeja-pqr-components/panel-layout/panel-layout";
 import { BandejaButtonTap } from "./bandeja-pqr-components/button-tap/button-tap";
 import { BandejaItemCheck } from "./bandeja-pqr-components/item-check/item-check";
 import { BandejaService, IBandejaChatForm, IPqrForm } from "../bandeja-service";
-import { errorSimpleTemplate, errorTemplate, warningTemplate } from "@hook/pretty-sweetalert";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { UserDataClient } from "@service/user-data-client";
 import { ProgressSpinner } from "primeng/progressspinner";
 import { DomSanitizer } from "@angular/platform-browser";
+import apiConfig from "@config/api/api.config.json";
 import { NgxDocViewerModule } from "ngx-doc-viewer";
-import apiConfig from "@config/env/api.config.json";
 import { ActivatedRoute } from "@angular/router";
 import { StepperModule } from "primeng/stepper";
 import { formatDistanceToNow } from "date-fns";
@@ -147,7 +147,7 @@ export class BandejaPqrLayout {
     if (file != null) {
       const link = document.createElement("a");
       const path = encodeURIComponent(btoa(file))
-      link.href = `${apiConfig.backend}/v1/bandeja/download-file/?path=${path}`;
+      link.href = `${apiConfig.target}/v1/bandeja/download-file/?path=${path}`;
       link.click();
     }
   }
@@ -223,7 +223,7 @@ export class BandejaPqrLayout {
       }
       else {
         const path = encodeURIComponent(btoa(file.file_url));
-        link.href = `${apiConfig.backend}/v1/bandeja/download-file/?path=${path}`;
+        link.href = `${apiConfig.target}/v1/bandeja/download-file/?path=${path}`;
       }
 
       link.click();
@@ -244,7 +244,7 @@ export class BandejaPqrLayout {
 
     if (url && url != "#") {
       const path = encodeURIComponent(btoa(url));
-      return `${apiConfig.backend}/v1/bandeja/download-file/?path=${path}`;
+      return `${apiConfig.target}/v1/bandeja/download-file/?path=${path}`;
     }
 
     return "#"
@@ -415,7 +415,7 @@ export class BandejaPqrLayout {
         const encode = encodeURIComponent(btoa(path));
         const link = document.createElement("a");
 
-        link.href = `${apiConfig.backend}/v1/bandeja/download-file/?path=${encode})`;
+        link.href = `${apiConfig.target}/v1/bandeja/download-file/?path=${encode}`;
         link.target = "_blank";
         link.click();
       }
