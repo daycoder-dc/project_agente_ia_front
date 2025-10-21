@@ -4,7 +4,7 @@ import { BandejaPanelLayout } from "./bandeja-pqr-components/panel-layout/panel-
 import { BandejaButtonTap } from "./bandeja-pqr-components/button-tap/button-tap";
 import { BandejaItemCheck } from "./bandeja-pqr-components/item-check/item-check";
 import { BandejaService, IBandejaChatForm, IPqrForm } from "../bandeja-service";
-import { errorSimpleTemplate, errorTemplate } from "@hook/pretty-sweetalert";
+import { errorSimpleTemplate, errorTemplate, warningTemplate } from "@hook/pretty-sweetalert";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { UserDataClient } from "@service/user-data-client";
 import { ProgressSpinner } from "primeng/progressspinner";
@@ -347,7 +347,7 @@ export class BandejaPqrLayout {
     });
   }
 
-  protected fn_chat_paste(event:ClipboardEvent) {
+  protected fn_chat_paste(event: ClipboardEvent) {
     const file_uploaded = this.file_uploaded();
     const items = event.clipboardData?.items;
 
@@ -381,18 +381,15 @@ export class BandejaPqrLayout {
       const path = form.controls.carta.controls.path.value;
 
       if (path) {
-        console.log(path);
         const encode = encodeURIComponent(btoa(path));
         const path_full = `v1/bandeja/download-file/?path=${encode}`;
 
-        console.log(path_full);
         this.bandejaService.fetch_download_file(path_full).subscribe({
           next: (res) => {
-            // const fileUrl = URL.createObjectURL(res);
-            // this.carta_url.set(fileUrl);
-            // this.openDocumentModal.set(true);
-            // this.document_loaded.set(true);
-            console.log(res);
+            const fileUrl = URL.createObjectURL(res);
+            this.carta_url.set(fileUrl);
+            this.openDocumentModal.set(true);
+            this.document_loaded.set(true);
           },
           error: (httpError) => {
             swal.update(errorTemplate(httpError));
@@ -400,10 +397,15 @@ export class BandejaPqrLayout {
           }
         });
       }
+      else {
+        swal.update(warningTemplate("Este caso aún no tiene carta proyectada"));
+        swal.fire();
+      }
     }
   }
 
   protected fn_descargar_carta() {
+    const swal = this.swal();
     const form = this.pqrForm();
 
     if (form.controls.carta.controls.cargado.value == true) {
@@ -416,6 +418,10 @@ export class BandejaPqrLayout {
         link.href = `${apiConfig.backend}/v1/bandeja/download-file/?path=${encode})`;
         link.target = "_blank";
         link.click();
+      }
+      else {
+        swal.update(warningTemplate("Este caso aún no tiene carta proyectada"));
+        swal.fire();
       }
     }
   }
