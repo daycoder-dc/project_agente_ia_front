@@ -4,7 +4,7 @@ import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { Component, inject, viewChild } from "@angular/core";
 import { HttpErrorResponse } from "@angular/common/http";
 import { errorTemplate } from "@hook/pretty-sweetalert";
-import apiConfig from "@config/api/api.config.json";
+import { apiConfig } from "@config/api/api.config";
 import { Table, TableModule } from "primeng/table";
 import { DatePicker } from "primeng/datepicker";
 import { InputText } from "primeng/inputtext";

@@ -1,5 +1,5 @@
 import { HttpHandlerFn, HttpRequest } from "@angular/common/http"
-import apiConfig from "@config/api/api.config.json";
+import { apiConfig } from "@config/api/api.config";
 
 export const requestInterceptor = (req: HttpRequest<unknown>, next: HttpHandlerFn) => {
   const path = req.url;

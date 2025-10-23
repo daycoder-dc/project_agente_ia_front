@@ -4,7 +4,7 @@ import { BandejaService } from "@component/bandeja/bandeja-service";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { UserDataClient } from "@service/user-data-client";
 import { BandejaPqrLayout } from "../bandeja-pqr-layout";
-import apiConfig from "@config/api/api.config.json";
+import { apiConfig } from "@config/api/api.config";
 import { io } from "socket.io-client";
 import { marked } from "marked";
 
@@ -28,8 +28,13 @@ export class BandejaPqrEditar {
 
   protected readonly bandejaPqrEditar = viewChild.required<BandejaPqrLayout>("bandejaPqrEditar");
   protected readonly swal = viewChild.required<SwalComponent>("mySwalEditarPqr");
-  protected readonly ws = io(`${apiConfig.target}/events`);
   protected readonly userDataClient = inject(UserDataClient);
+
+  protected readonly ws = io(`${apiConfig.socket_target}/events`, {
+    path: apiConfig.socket,
+    transports: ["websocket"],
+    withCredentials: apiConfig.credentials
+  });
 
   protected readonly bandejaService = inject(BandejaService);
   protected readonly cdt = inject(ChangeDetectorRef);
@@ -73,8 +78,6 @@ export class BandejaPqrEditar {
 
     this.bandejaService.fetch_pqr_info(data).subscribe({
       next: async (res) => {
-        console.log(res);
-
         this.form.patchValue({
           id: res.id,
           estado_id: res.estado.id,
