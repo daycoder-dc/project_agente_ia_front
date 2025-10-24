@@ -177,45 +177,6 @@ export class BandejaPqrEditar {
     form.append("data", JSON.stringify(data));
 
     this.bandejaService.fetch_post_load_pqr(form).subscribe({
-      next: (res) => {
-        this.form.patchValue({
-          estado_id: res.estado_id,
-          pqr: {
-            cargado: res.pqr.cargada,
-            path: res.pqr.path
-          }
-        });
-
-        this.form.controls.historial.clear();
-        this.form.controls.checklist.clear();
-
-        res.historial.sort((a, b) => a.estado_id - b.estado_id);
-        res.historial.forEach(item => {
-          const estadoForm = this.bandejaService.createHistorialPqrForm();
-
-          estadoForm.patchValue({
-            id: item.id,
-            estado: item.estado,
-            fecha: item.fecha_marcado || "",
-            marcado: item.marcado
-          });
-
-          this.form.controls.historial.push(estadoForm);
-        });
-
-        res.checklist.sort((a, b) => a.id - b.id);
-        for (const item of res.checklist) {
-          const form_checklist = this.bandejaService.createChecklistForm();
-
-          form_checklist.patchValue({
-            id: item.id,
-            descripcion: item.descripcion,
-            marcado: item.marcado
-          });
-
-          this.form.controls.checklist.push(form_checklist);
-        }
-      },
       error: (httpError) => {
         swal.update(errorTemplate(httpError));
         swal.fire();

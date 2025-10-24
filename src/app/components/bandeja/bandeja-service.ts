@@ -110,9 +110,9 @@ export class BandejaService {
   }
 
   public fetch_post_load_pqr(data: FormData) {
-    return new Observable<PqrAgenteResponseDto>(subs => {
+    return new Observable(subs => {
       this.block.show();
-      this.http.post<PqrAgenteResponseDto>("v1/bandeja/pqr-upload", data).subscribe({
+      this.http.post("v1/bandeja/pqr-upload", data).subscribe({
         next: (res) => {
           subs.next(res);
         },

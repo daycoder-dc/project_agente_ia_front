@@ -234,7 +234,7 @@ export class BandejaPqrLayout {
     this.file_uploaded.set(null);
   }
 
-  public fn_chat_img(form: FormGroup<IBandejaChatForm>) {
+  protected fn_chat_img(form: FormGroup<IBandejaChatForm>) {
     const url = form.controls.file_url.value;
     const local = form.controls.local.value;
 
