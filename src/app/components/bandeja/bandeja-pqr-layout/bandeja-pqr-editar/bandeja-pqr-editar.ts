@@ -56,11 +56,11 @@ export class BandejaPqrEditar {
       }
     });
 
-    this.ws.on("MODEL_PQR_TIMEOUT", (data:any) => {
+    this.ws.on("MODEL_PQR_ERROR", (data:any) => {
       const userData = this.userDataClient.get_usuario();
 
       if (userData?.id == data.id) {
-        swal.update(errorSimpleTemplate("La conexión con el modelo se cerror inesperadamente"));
+        swal.update(errorSimpleTemplate("Ocurrio un error en la comunicación con el modelo IA"));
         swal.fire();
       }
     });

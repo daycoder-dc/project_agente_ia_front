@@ -142,7 +142,23 @@ export class BandejaService {
           this.block.hide();
           subs.error(errorHttp);
         }
-      })
+      });
+    });
+  }
+
+  public fetch_pqr_chat(data:any) {
+    return new Observable<IPqrInfoChatDto[]>(subs => {
+      this.http.get<IPqrInfoChatDto[]>("v1/bandeja/chat", { params: data }).subscribe({
+        next: (res) => {
+          subs.next(res);
+        },
+        complete: () => {
+          subs.complete();
+        },
+        error: (error) => {
+          subs.error(error);
+        }
+      });
     });
   }
 
@@ -216,21 +232,23 @@ export interface PqrInfoDto {
     marcado: boolean;
     fecha_marcado: string | null
   }[];
-  chat: {
-    id: number;
-    rol: string;
-    nombre: string;
-    text: string | null;
-    archivo_nombre: string | null;
-    archivo_url: string | null;
-    archivo_type: string | null;
-    fecha: string;
-  }[];
+  chat: IPqrInfoChatDto[];
   checklist: {
     id: number;
     descripcion: string;
     marcado: boolean;
   }[];
+}
+
+export interface IPqrInfoChatDto {
+  id: number;
+  rol: string;
+  nombre: string;
+  text: string;
+  archivo_nombre: string | null;
+  archivo_url: string | null;
+  archivo_type: string | null;
+  fecha: string;
 }
 
 export interface IBandejaDto {
@@ -280,7 +298,6 @@ export interface IBandejaCartaProyectada {
   cargado: FormControl<boolean>;
   path: FormControl<string | null>;
 }
-
 
 export interface IBandejaClienteForm {
   nombre: FormControl;

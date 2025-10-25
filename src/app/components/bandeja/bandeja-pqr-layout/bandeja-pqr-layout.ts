@@ -18,6 +18,7 @@ import { Textarea } from "primeng/textarea";
 import { Tooltip } from "primeng/tooltip";
 import { Dialog } from "primeng/dialog";
 import { Button } from "primeng/button";
+import { io } from "socket.io-client";
 import { Panel } from "primeng/panel";
 import { es } from "date-fns/locale";
 import { marked } from "marked";
@@ -67,7 +68,53 @@ export class BandejaPqrLayout {
   protected readonly buttonBlocked = signal(false);
   protected readonly carta_url = signal("");
 
+  protected readonly ws = io(`${apiConfig.socket_target}/events`, {
+    path: apiConfig.socket,
+    transports: ["websocket"],
+    withCredentials: apiConfig.credentials
+  });
+
   protected activateStep = 1;
+
+  constructor() {
+    this.ws.on("CHAT_MODELO_COMPLETE", (data:any) => {
+      const userData = this.userDataClient.get_usuario();
+      const container = this.chatContainer();
+      const form = this.pqrForm();
+
+      if (userData?.id == data.id) {
+        this.bandejaService.fetch_pqr_chat({ caso_id: form.controls.id.value }).subscribe({
+          next: async (res) => {
+            this.inputMsg.enable();
+            this.buttonBlocked.set(false);
+
+            const model_chat = res.at(-1);
+
+            if (model_chat) {
+              const html = await marked(model_chat.text);
+
+              for (const chat of form.controls.chat.controls) {
+                if (chat.controls.role.value == "model" && chat.controls.loading.value == true) {
+
+                  chat.patchValue({
+                    message: this.sanitizer.bypassSecurityTrustHtml(html),
+                    timestamp: model_chat.fecha,
+                    loading: false
+                  });
+
+                  if (container) {
+                    container.nativeElement.scrollTop = container.nativeElement.scrollHeight;
+                    this.cdr.detectChanges();
+                  }
+                  break;
+                }
+              }
+            }
+          }
+        });
+      }
+    });
+  }
 
   protected readonly inputMsg = new FormControl("", {
     nonNullable: true,
@@ -317,22 +364,6 @@ export class BandejaPqrLayout {
     }
 
     this.bandejaService.fetch_post_chat(form_data).subscribe({
-      next: async (res: any) => {
-        this.inputMsg.enable();
-        this.buttonBlocked.set(false);
-        const html = await marked(res.message);
-
-        formModel.patchValue({
-          message: this.sanitizer.bypassSecurityTrustHtml(html),
-          timestamp: res.timestamp,
-          loading: false
-        });
-
-        if (container) {
-          container.nativeElement.scrollTop = container.nativeElement.scrollHeight;
-          this.cdr.detectChanges();
-        }
-      },
       error: (httpError) => {
         this.inputMsg.enable();
         this.buttonBlocked.set(false);
