@@ -14,6 +14,7 @@ import { apiConfig } from "@config/api/api.config";
 import { ActivatedRoute } from "@angular/router";
 import { StepperModule } from "primeng/stepper";
 import { formatDistanceToNow } from "date-fns";
+import { SelectModule } from "primeng/select";
 import { Textarea } from "primeng/textarea";
 import { Tooltip } from "primeng/tooltip";
 import { Dialog } from "primeng/dialog";
@@ -41,6 +42,7 @@ import { marked } from "marked";
     ProgressSpinner,
     StepperModule,
     SwalComponent,
+    SelectModule,
     Textarea,
     Tooltip,
     Dialog,
@@ -55,18 +57,30 @@ export class BandejaPqrLayout {
   protected readonly chatContainer = viewChild<ElementRef<HTMLElement>>("chatContainer");
   protected readonly swal = viewChild.required<SwalComponent>("mySwalPqrLayout");
 
+  protected readonly activatedRouter = inject(ActivatedRoute);
   protected readonly bandejaService = inject(BandejaService);
   protected readonly userDataClient = inject(UserDataClient);
-  protected readonly cdr = inject(ChangeDetectorRef);
   protected readonly sanitizer = inject(DomSanitizer);
+  protected readonly cdr = inject(ChangeDetectorRef);
 
-  private readonly activatedRouter = inject(ActivatedRoute);
-
-  protected readonly file_uploaded = signal<File | null>(null);
   protected readonly openDocumentModal = signal(false);
   protected readonly document_loaded = signal(false);
   protected readonly buttonBlocked = signal(false);
   protected readonly carta_url = signal("");
+
+  protected readonly tipo_anexos = [
+    { label: "Consumos", value: "consumos" },
+    { label: "Deuda", value: "deuda" },
+    { label: "Contexto", value: "contexto" },
+    { label: "Evidencia", value: "evidencia" },
+    { label: "Webservices", value: "webservice_fallback" }
+  ];
+
+  protected readonly formChat = new FormGroup({
+    message: new FormControl<string | null>("", Validators.required),
+    file: new FormControl<File | null>(null),
+    tipo_anexo: new FormControl<string | null>("")
+  })
 
   protected readonly ws = io(`${apiConfig.socket_target}/events`, {
     path: apiConfig.socket,
@@ -85,7 +99,7 @@ export class BandejaPqrLayout {
       if (userData?.id == data.id) {
         this.bandejaService.fetch_pqr_chat({ caso_id: form.controls.id.value }).subscribe({
           next: async (res) => {
-            this.inputMsg.enable();
+            this.formChat.enable();
             this.buttonBlocked.set(false);
 
             const model_chat = res.at(-1);
@@ -115,11 +129,6 @@ export class BandejaPqrLayout {
       }
     });
   }
-
-  protected readonly inputMsg = new FormControl("", {
-    nonNullable: true,
-    validators: [Validators.required]
-  });
 
   protected readonly permisos_detalle = signal({
     p_ver: false,
@@ -233,7 +242,7 @@ export class BandejaPqrLayout {
 
   protected fn_chat_cargar_anexo() {
     const swal = this.swal();
-    const allowed_ext = ".doc,.docx,.pdf,.txt,.jpg,.jpeg";
+    const allowed_ext = ".pdf,.png,.jpg";
     const exts = allowed_ext.split(",");
     const input = document.createElement("input");
     const regexp = (str: string) => new RegExp(`.*\\${str}`);
@@ -252,7 +261,10 @@ export class BandejaPqrLayout {
           return;
         }
 
-        this.file_uploaded.set(file);
+        this.formChat.patchValue({ file });
+        this.formChat.controls.tipo_anexo.setValidators(Validators.required);
+        this.formChat.controls.tipo_anexo.updateValueAndValidity();
+        this.cdr.detectChanges();
       }
     }
 
@@ -278,7 +290,8 @@ export class BandejaPqrLayout {
   }
 
   protected fn_chat_eliminar_archivo() {
-    this.file_uploaded.set(null);
+    this.formChat.reset();
+    this.formChat.updateValueAndValidity();
   }
 
   protected fn_chat_img(form: FormGroup<IBandejaChatForm>) {
@@ -298,23 +311,33 @@ export class BandejaPqrLayout {
   }
 
   protected fn_chat_send() {
-    const container = this.chatContainer();
     const user = this.userDataClient.get_usuario();
-    const file = this.file_uploaded();
+    const container = this.chatContainer();
     const form = this.pqrForm();
     const swal = this.swal();
 
     const form_data = new FormData();
     const date = new Date();
 
-    const message = this.inputMsg.value;
+    const tipo_anexo = this.formChat.controls.tipo_anexo.value;
+    const archivo = this.formChat.controls.file.value;
+    const message = this.formChat.controls.message.value;
     const username = `${user?.persona.nombres} ${user?.persona.apellidos}`;
+    let hasErrors = false;
 
     const formUser = this.bandejaService.createChatForm();
     const formModel = this.bandejaService.createChatForm();
 
-    if (this.inputMsg.invalid) {
-      this.inputMsg.markAllAsTouched();
+    for (const name in this.formChat.controls) {
+      const control = this.formChat.get(name);
+
+      if (control && control.invalid) {
+        control.markAsTouched();
+        hasErrors = true;
+      }
+    }
+
+    if (hasErrors) {
       return;
     }
 
@@ -327,21 +350,22 @@ export class BandejaPqrLayout {
 
     form_data.append("data", JSON.stringify({
       id: form.controls.id.value,
-      username: username,
-      message: message,
+      username,
+      message,
+      tipo_anexo,
       timestamp: date.toISOString()
     }));
 
-    if (file != null) {
+    if (archivo != null) {
       formUser.patchValue({
-        file: file,
-        file_nombre: file.name,
-        file_url: URL.createObjectURL(file),
-        file_type: file.type,
+        file: archivo,
+        file_nombre: archivo.name,
+        file_url: URL.createObjectURL(archivo),
+        file_type: archivo.type,
         local: true
       });
 
-      form_data.append("file", file);
+      form_data.append("file", archivo);
     }
 
     formModel.patchValue({
@@ -353,10 +377,10 @@ export class BandejaPqrLayout {
     form.controls.chat.push(formUser);
     form.controls.chat.push(formModel);
 
-    this.inputMsg.reset();
-    this.inputMsg.disable();
+    this.formChat.reset();
+    this.formChat.disable();
+    this.formChat.updateValueAndValidity();
     this.buttonBlocked.set(true);
-    this.file_uploaded.set(null);
 
     if (container) {
       container.nativeElement.scrollTop = container.nativeElement.scrollHeight;
@@ -365,7 +389,7 @@ export class BandejaPqrLayout {
 
     this.bandejaService.fetch_post_chat(form_data).subscribe({
       error: (httpError) => {
-        this.inputMsg.enable();
+        this.formChat.enable();
         this.buttonBlocked.set(false);
 
         form.controls.chat.removeAt(
@@ -379,10 +403,9 @@ export class BandejaPqrLayout {
   }
 
   protected fn_chat_paste(event: ClipboardEvent) {
-    const file_uploaded = this.file_uploaded();
     const items = event.clipboardData?.items;
 
-    if (file_uploaded == null) {
+    if (this.formChat.controls.file.value == null) {
       if (items) {
         const temp = items[0];
 
@@ -391,12 +414,14 @@ export class BandejaPqrLayout {
 
           if (file) {
             const rename_file = new File([file], "captura_chat.png", { type: file.type });
-            this.file_uploaded.set(rename_file);
+            this.formChat.patchValue({ file: rename_file });
+            this.formChat.controls.tipo_anexo.setValidators(Validators.required);
+            this.formChat.controls.tipo_anexo.updateValueAndValidity();
+            this.cdr.detectChanges();
           }
         }
       }
     }
-
   }
 
   protected parseRelativeDate(date: string) {
@@ -465,12 +490,12 @@ export class BandejaPqrLayout {
   }
 
   public fn_disble_chat() {
-    this.inputMsg.disable();
+    this.formChat.disable();
     this.buttonBlocked.set(true);
   }
 
   public fn_enable_chat() {
-    this.inputMsg.enable();
+    this.formChat.enable();
     this.buttonBlocked.set(false);
   }
 

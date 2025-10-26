@@ -139,7 +139,7 @@
             <div class="flex flex-col flex-1 min-h-0">
               <bandeja-panelLayout header="CHAT AGENTE IA" class="flex-1 min-h-0">
                 <ng-template #content>
-                  <div class="flex flex-1 flex-col min-h-0">
+                  <div class="flex flex-1 flex-col min-h-0" [formGroup]="formChat">
                     <!-- chat -->
                     <div class="flex flex-col flex-1 min-h-0 relative">
                       <div class="flex h-full flex-col overflow-y-auto p-0 py-2 pe-3 [scrollbar-gutter:stable_both-edges]" #chatContainer>
@@ -229,9 +229,10 @@
                         }
                       </div>
                       <!-- Archivo cargado temporalmente -->
-                      @if (file_uploaded() != null) {
+                      @if (formChat.controls.file.value != null) {
                         <div class="absolute bottom-0 left-0 w-full bg-white/95 border-t border-gray-200 shadow-lg animate-fadeIn">
-                          <div class="flex items-center justify-between px-4 py-3">
+                          <div class="flex gap-5 items-center justify-between px-4 py-3">
+                            <!-- archivo -->
                             <div class="flex items-center gap-3">
                               <!-- Icono -->
                               <div class="flex items-center justify-center w-12 h-12 bg-primary-50 text-primary-600 rounded-lg border border-primary-200">
@@ -240,10 +241,15 @@
                               <!-- Detalles -->
                               <div class="flex flex-col text-left">
                                 <span class="text-sm font-medium text-gray-800 truncate max-w-[200px]">
-                                  {{ file_uploaded()?.name }}
+                                  {{ formChat.controls.file.value.name }}
                                 </span>
                                 <span class="text-xs text-gray-500">Archivo listo para enviar</span>
                               </div>
+                            </div>
+                            <!-- tipo de anexo -->
+                            <div class="flex flex-1 items-center">
+                              <p-select [options]="tipo_anexos" placeholder="Selecciona el tipo de anexo" class="w-80"
+                                formControlName="tipo_anexo" [invalid]="formChat.controls.tipo_anexo.invalid && formChat.controls.tipo_anexo.touched" />
                             </div>
                             <!-- Botón eliminar -->
                             <p-button
@@ -262,14 +268,14 @@
                     @if (permiso_chat.p_ver == true && (permiso_chat.p_crear == true || permiso_chat.p_editar == true)) {
                       <div class="flex border-t border-t-primary-200 rounded-t-sm p-2 gap-3 min-h-0">
                         <div class="flex flex-col flex-1">
-                          <textarea placeholder="Escribe tu consulta" [formControl]="inputMsg" pTextarea
-                            [autoResize]="true" rows="1" [invalid]="inputMsg.invalid && inputMsg.touched"
+                          <textarea placeholder="Escribe tu consulta" formControlName="message" pTextarea
+                            [autoResize]="true" rows="1" [invalid]="formChat.controls.message.invalid && formChat.controls.message.touched"
                             (paste)="fn_chat_paste($event)"></textarea>
                         </div>
                         <div class="flex justify-center gap-4">
                           <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-upload"
                             pTooltip="Cargar" tooltipPosition="top" (onClick)="fn_chat_cargar_anexo()"
-                            [disabled]="buttonBlocked() || file_uploaded() != null"/>
+                            [disabled]="buttonBlocked() || formChat.controls.file.value != null"/>
 
                           <p-button [text]="false" variant="outlined" severity="info" icon="pi pi-send" pTooltip="Enviar"
                             tooltipPosition="top" (onClick)="fn_chat_send()" [disabled]="buttonBlocked()" />
