@@ -47,7 +47,7 @@
       </div>
     </ng-template>
     <ng-template #header>
-      <tr>
+      <tr class="text-md!">
         <th class="min-w-45" pSortableColumn="radicado_open">
           <div class="flex justify-between">
             <span>Radicado open</span>
@@ -72,64 +72,83 @@
             <p-sortIcon field="tipologia"/>
           </div>
         </th>
-        <th class="min-w-45" pSortableColumn="nic">
+        <th class="min-w-25" pSortableColumn="nic">
           <div class="flex justify-between">
             <span>NIC</span>
             <p-sortIcon field="nic"/>
           </div>
         </th>
-        <th class="min-w-45" pSortableColumn="dia_habil">
+        <th class="min-w-30" pSortableColumn="dia_habil">
           <div class="flex justify-between">
             <span>Día Habil</span>
             <p-sortIcon field="dia_habil"/>
           </div>
         </th>
-        <th class="min-w-65" pSortableColumn="fecha_vencimiento">
+        <th class="min-w-37" pSortableColumn="fecha_vencimiento">
           <div class="flex justify-between">
-            <span>Fecha de Vencimiento</span>
+            <span>Vencimiento</span>
             <p-sortIcon field="fecha_vencimiento"/>
           </div>
         </th>
-        <th class="min-w-55" pSortableColumn="fecha_radicacion">
+        <th class="min-w-37" pSortableColumn="fecha_radicacion">
           <div class="flex justify-between">
-            <span>Fecha de Radicación</span>
+            <span>Radicación</span>
             <p-sortIcon field="fecha_radicacion"/>
           </div>
         </th>
         <th class="min-w-90" pSortableColumn="resumen_caso">
           <div class="flex justify-between">
-            <span>Resumen del caso</span>
+            <span>Resumen</span>
             <p-sortIcon field="resumen_caso"/>
           </div>
         </th>
-        <th class="min-w-60" pSortableColumn="estado_agente">
+        <th class="min-w-50" pSortableColumn="estado_agente">
           <div class="flex justify-between">
             <span>Estado agente</span>
             <p-sortIcon field="estado_agente"/>
           </div>
         </th>
-        <th class="min-w-45">
+        <th class="min-w-45 text-center!">
           <span>Acciones</span>
         </th>
       </tr>
     </ng-template>
     <ng-template #body let-item>
-      <tr>
+      <tr class="text-sm!">
         <td>{{ item.rad_open }}</td>
         <td>{{ item.rad_mercurio }}</td>
         <td>{{ item.asunto }}</td>
-        <td>{{ item.tipo_pqr }}</td>
+        <td class="lowercase">
+          @if (item.tipo_pqr_show == true) {
+            <span>{{ item.tipo_pqr }}</span><br/>
+            <a (click)="fn_open_close_tipo_pqr(item)" class="underline text-blue-500 text-sm cursor-pointer">&nbsp;ver menos&nbsp;</a>
+          }
+          @else {
+            <span>{{ fn_truncate_text(item.tipo_pqr, 18) }}</span>
+            <a (click)="fn_open_close_tipo_pqr(item)" class="underline text-blue-500 text-sm cursor-pointer">&nbsp;ver mas&nbsp;</a>
+          }
+
+        </td>
         <td>{{ item.nic }}</td>
         <td>{{ item.dias_habiles }}</td>
         <td>{{ item.fecha_vencimiento | date:"dd-MM-yyyy" }}</td>
         <td>{{ item.fecha_radicacion | date:"dd-MM-yyyy" }}</td>
-        <td>{{ item.resumen_caso }}</td>
+        <td class="lowercase">
+          @if (item.resumen_show == true) {
+            <span>{{ item.resumen_caso }}</span><br/>
+            <a (click)="fn_open_close_resume(item)" class="underline text-blue-500 text-sm cursor-pointer">&nbsp;ver menos&nbsp;</a>
+          }
+          @else {
+            <span>{{ fn_truncate_text(item.resumen_caso, 37) }}</span>
+            <a (click)="fn_open_close_resume(item)" class="underline text-blue-500 text-sm cursor-pointer">&nbsp;ver mas&nbsp;</a>
+          }
+        </td>
         <td>{{ item.estado_agente }}</td>
         <td>
           <div class="flex justify-center gap-3">
             <p-button [text]="false" variant="outlined" size="small" icon="pi pi-cloud-download"
               severity="secondary" pTooltip="Descargar carta proyectada" tooltipPosition="top"
-              (onClick)="fn_descargar(item)" />
+              (onClick)="fn_descargar(item)" [disabled]="item.estado_agente != 'Carta Proyectada'" />
 
             <p-button [text]="false" variant="outlined" size="small" icon="pi pi-eye"
               severity="info" pTooltip="Ver" tooltipPosition="top" (onClick)="fn_ver(item)" />

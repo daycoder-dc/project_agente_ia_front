@@ -3,7 +3,7 @@ import { BandejaService, IBandejaDto } from "./bandeja-service";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { Component, inject, viewChild } from "@angular/core";
 import { HttpErrorResponse } from "@angular/common/http";
-import { errorTemplate } from "@hook/pretty-sweetalert";
+import { errorTemplate, warningTemplate } from "@hook/pretty-sweetalert";
 import { apiConfig } from "@config/api/api.config";
 import { Table, TableModule } from "primeng/table";
 import { DatePicker } from "primeng/datepicker";
@@ -133,7 +133,21 @@ export class Bandeja {
   }
 
   protected fn_descargar(dto:IBandejaDto) {
-    console.log(dto);
+    const swal = this.swal();
+    const path = dto.carta_url;
+
+    if (path) {
+      const encode = encodeURIComponent(btoa(path));
+      const link = document.createElement("a");
+
+      link.href = `${apiConfig.target}/v1/bandeja/download-file/?path=${encode}`;
+      link.target = "_blank";
+      link.click();
+    }
+    else {
+      swal.update(warningTemplate("Este caso aún no tiene carta proyectada"));
+      swal.fire();
+    }
   }
 
   protected get get_fecha_inicial() {
@@ -150,5 +164,17 @@ export class Bandeja {
     const link = document.createElement("a");
     link.href = `${apiConfig.target}/v1/bandeja/download-report`;
     link.click();
+  }
+
+  protected fn_open_close_resume(item:IBandejaDto) {
+    item.resumen_show = !item.resumen_show;
+  }
+
+  protected fn_open_close_tipo_pqr(item:IBandejaDto) {
+    item.tipo_pqr_show = !item.tipo_pqr_show;
+  }
+
+  protected fn_truncate_text(text:string | null, len: number) {
+    return text ? text.slice(0, len).concat(" ... ") : "";
   }
 }

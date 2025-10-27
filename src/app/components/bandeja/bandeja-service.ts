@@ -258,14 +258,18 @@ export interface IBandejaDto {
   rad_mercurio: string | null;
   asunto: string | null;
   tipo_pqr: string | null;
+  tipo_pqr_show: boolean;
   nic: string | null;
   dias_habiles: number | null;
   fecha_vencimiento: string | null;
   fecha_radicacion: string | null;
   resumen_caso: string | null;
+  resumen_show: boolean;
   verbales: boolean;
   oficina_virtual: boolean;
   estado_agente: string;
+  estado_agente_color: string;
+  carta_url: string | null;
 }
 
 export interface IBandejaChatForm {
