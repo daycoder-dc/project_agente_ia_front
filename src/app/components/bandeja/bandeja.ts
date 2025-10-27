@@ -1,9 +1,9 @@
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import { errorTemplate, warningTemplate } from "@hook/pretty-sweetalert";
 import { BandejaService, IBandejaDto } from "./bandeja-service";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { Component, inject, viewChild } from "@angular/core";
 import { HttpErrorResponse } from "@angular/common/http";
-import { errorTemplate, warningTemplate } from "@hook/pretty-sweetalert";
 import { apiConfig } from "@config/api/api.config";
 import { Table, TableModule } from "primeng/table";
 import { DatePicker } from "primeng/datepicker";
@@ -15,6 +15,7 @@ import { DatePipe } from "@angular/common";
 import { Tooltip } from "primeng/tooltip";
 import { Router } from "@angular/router";
 import { Button } from "primeng/button";
+import { TagModule } from "primeng/tag";
 
 @Component({
   selector: "app-bandeja",
@@ -35,6 +36,7 @@ import { Button } from "primeng/button";
     IconField,
     InputIcon,
     DatePipe,
+    TagModule,
     Tooltip,
     Button,
   ]
@@ -176,5 +178,9 @@ export class Bandeja {
 
   protected fn_truncate_text(text:string | null, len: number) {
     return text ? text.slice(0, len).concat(" ... ") : "";
+  }
+
+  protected fn_open_close_desicion(item:IBandejaDto) {
+    item.desicion_show = !item.desicion_show;
   }
 }

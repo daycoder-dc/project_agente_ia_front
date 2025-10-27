@@ -60,7 +60,7 @@ export class BandejaPqrEditar {
       const userData = this.userDataClient.get_usuario();
 
       if (userData?.id == data.id) {
-        swal.update(errorSimpleTemplate("Ocurrio un error en la comunicación con el modelo IA"));
+        swal.update(errorSimpleTemplate(data?.message));
         swal.fire();
       }
     });

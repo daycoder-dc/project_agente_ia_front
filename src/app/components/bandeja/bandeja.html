@@ -102,7 +102,13 @@
             <p-sortIcon field="resumen_caso"/>
           </div>
         </th>
-        <th class="min-w-50" pSortableColumn="estado_agente">
+        <th class="min-w-90" pSortableColumn="desicion">
+          <div class="flex justify-between">
+            <span>Desición</span>
+            <p-sortIcon field="desicion"/>
+          </div>
+        </th>
+        <th class="min-w-55" pSortableColumn="estado_agente">
           <div class="flex justify-between">
             <span>Estado agente</span>
             <p-sortIcon field="estado_agente"/>
@@ -117,7 +123,7 @@
       <tr class="text-sm!">
         <td>{{ item.rad_open }}</td>
         <td>{{ item.rad_mercurio }}</td>
-        <td>{{ item.asunto }}</td>
+        <td class="lowercase">{{ item.asunto }}</td>
         <td class="lowercase">
           @if (item.tipo_pqr_show == true) {
             <span>{{ item.tipo_pqr }}</span><br/>
@@ -134,16 +140,37 @@
         <td>{{ item.fecha_vencimiento | date:"dd-MM-yyyy" }}</td>
         <td>{{ item.fecha_radicacion | date:"dd-MM-yyyy" }}</td>
         <td class="lowercase">
-          @if (item.resumen_show == true) {
-            <span>{{ item.resumen_caso }}</span><br/>
-            <a (click)="fn_open_close_resume(item)" class="underline text-blue-500 text-sm cursor-pointer">&nbsp;ver menos&nbsp;</a>
-          }
-          @else {
-            <span>{{ fn_truncate_text(item.resumen_caso, 37) }}</span>
-            <a (click)="fn_open_close_resume(item)" class="underline text-blue-500 text-sm cursor-pointer">&nbsp;ver mas&nbsp;</a>
+          @if (item.resumen_caso) {
+            @if (item.resumen_show == true) {
+              <span>{{ item.resumen_caso }}</span><br/>
+              <a (click)="fn_open_close_resume(item)" class="underline text-blue-500 text-sm cursor-pointer">&nbsp;ver menos&nbsp;</a>
+            }
+            @else {
+              @if (item.resumen_caso.length >= 30) {
+                <span>{{ fn_truncate_text(item.resumen_caso, 30) }}</span>
+                <a (click)="fn_open_close_resume(item)" class="underline text-blue-500 text-sm cursor-pointer">&nbsp;ver mas&nbsp;</a>
+              }
+              @else {
+                {{ item.resumen_caso }}
+              }
+            }
           }
         </td>
-        <td>{{ item.estado_agente }}</td>
+        <td class="lowercase">
+          @if (item.desicion) {
+            @if (item.desicion_show == true) {
+              <span>{{ item.desicion }}</span>
+              <a (click)="fn_open_close_desicion(item)" class="underline text-blue-500 text-sm cursor-pointer">&nbsp;ver menos&nbsp;</a>
+            }
+            @else {
+              <span>{{ fn_truncate_text(item.desicion, 30) }}</span>
+              <a (click)="fn_open_close_desicion(item)" class="underline text-blue-500 text-sm cursor-pointer">&nbsp;ver mas&nbsp;</a>
+            }
+          }
+        </td>
+        <td>
+          <p-tag [severity]="item.estado_agente_color" [value]="item.estado_agente" />
+        </td>
         <td>
           <div class="flex justify-center gap-3">
             <p-button [text]="false" variant="outlined" size="small" icon="pi pi-cloud-download"

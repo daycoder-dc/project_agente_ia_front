@@ -267,6 +267,8 @@ export interface IBandejaDto {
   resumen_show: boolean;
   verbales: boolean;
   oficina_virtual: boolean;
+  desicion: string | null;
+  desicion_show: boolean;
   estado_agente: string;
   estado_agente_color: string;
   carta_url: string | null;
