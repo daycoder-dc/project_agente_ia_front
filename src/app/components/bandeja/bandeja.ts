@@ -2,11 +2,12 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angula
 import { errorTemplate, warningTemplate } from "@hook/pretty-sweetalert";
 import { BandejaService, IBandejaDto } from "./bandeja-service";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
-import { Component, inject, viewChild } from "@angular/core";
+import { Component, inject, signal, viewChild } from "@angular/core";
 import { HttpErrorResponse } from "@angular/common/http";
 import { apiConfig } from "@config/api/api.config";
 import { Table, TableModule } from "primeng/table";
 import { DatePicker } from "primeng/datepicker";
+import { MessageModule } from "primeng/message"
 import { InputText } from "primeng/inputtext";
 import { IconField } from "primeng/iconfield";
 import { InputIcon } from "primeng/inputicon";
@@ -30,6 +31,7 @@ import { TagModule } from "primeng/tag";
   imports: [
     ReactiveFormsModule,
     SwalComponent,
+    MessageModule,
     TableModule,
     DatePicker,
     InputText,
@@ -42,11 +44,12 @@ import { TagModule } from "primeng/tag";
   ]
 })
 export class Bandeja {
-  private readonly swal = viewChild.required<SwalComponent>("mySwalBandeja");
-  private readonly filterService = inject(FilterService);
-  private readonly router = inject(Router);
-
+  protected readonly swal = viewChild.required<SwalComponent>("mySwalBandeja");
   protected readonly bandejaService = inject(BandejaService);
+  protected readonly filterService = inject(FilterService);
+  protected readonly router = inject(Router);
+
+  protected readonly info_row = signal<IBandejaDto | null>(null);
 
   protected readonly formDateFilter = new FormGroup({
     fecha_inicial: new FormControl<string>("", { validators: [Validators.required]}),
@@ -182,5 +185,13 @@ export class Bandeja {
 
   protected fn_open_close_desicion(item:IBandejaDto) {
     item.desicion_show = !item.desicion_show;
+  }
+
+  protected fn_row_mouseover(item:IBandejaDto) {
+    this.info_row.set(item);
+  }
+
+  protected fn_row_mouseleave() {
+    this.info_row.set(null)
   }
 }

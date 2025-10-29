@@ -1,8 +1,9 @@
-import { errorTemplate, questionTemplate, successTemplate } from "@hook/pretty-sweetalert";
+import { errorSimpleTemplate, errorTemplate, questionTemplate, successTemplate } from "@hook/pretty-sweetalert";
 import { Component, inject, model, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { RolService } from "@component/roles/roles-service";
 import { UserDataClient } from "@service/user-data-client";
+import { HttpErrorResponse } from "@angular/common/http";
 import { RolLayoutModal } from "../rol-layout-modal";
 
 @Component({
@@ -127,8 +128,14 @@ export class RolModalEditar {
               }
             });
           },
-          error: (error) => {
-            swal.update(errorTemplate(error));
+          error: (httpError) => {
+            if (httpError instanceof HttpErrorResponse && httpError.status < 500) {
+              swal.update(errorSimpleTemplate(httpError.error?.error));
+            }
+            else {
+              swal.update(errorTemplate(httpError));
+            }
+
             swal.fire();
           }
         });

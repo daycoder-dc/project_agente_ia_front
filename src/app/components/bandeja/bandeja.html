@@ -13,7 +13,7 @@
     ]" [showGridlines]="true">
 
     <ng-template #caption>
-      <div class="flex py-2">
+      <div class="flex py-3">
         <div class="flex gap-3 items-center" [formGroup]="formDateFilter">
           <!-- filtro - buscador -->
           <p-iconfield iconPosition="left">
@@ -35,6 +35,27 @@
               (onSelect)="fn_filtro_fecha_final(dtBandeja)" formControlName="fecha_final"
               [minDate]="get_fecha_inicial"/>
           </div>
+        </div>
+        <div class="flex items-center px-3">
+          @let info = info_row();
+
+          @if (info != null) {
+            @if (info.verbales == true) {
+              <p-message size="small" variant="simple" severity="info">
+                <span>Verbales</span>
+              </p-message>
+            }
+            @else if (info.oficina_virtual == true) {
+              <p-message size="small" variant="simple" severity="info">
+                <span>Oficina virtual</span>
+              </p-message>
+            }
+            @else {
+              <p-message size="small" variant="simple" severity="info">
+                <span>Escritas</span>
+              </p-message>
+            }
+          }
         </div>
         <div class="flex flex-1 items-center justify-end gap-3">
           <p-button [text]="false" variant="outlined" size="small" icon="pi pi-file-export"
@@ -120,7 +141,7 @@
       </tr>
     </ng-template>
     <ng-template #body let-item>
-      <tr class="text-sm!">
+      <tr class="text-sm!" (mouseover)="fn_row_mouseover(item)" (mouseleave)="fn_row_mouseleave()">
         <td>{{ item.rad_open }}</td>
         <td>{{ item.rad_mercurio }}</td>
         <td class="lowercase">{{ item.asunto }}</td>
@@ -130,8 +151,13 @@
             <a (click)="fn_open_close_tipo_pqr(item)" class="underline text-blue-500 text-sm cursor-pointer">&nbsp;ver menos&nbsp;</a>
           }
           @else {
-            <span>{{ fn_truncate_text(item.tipo_pqr, 18) }}</span>
-            <a (click)="fn_open_close_tipo_pqr(item)" class="underline text-blue-500 text-sm cursor-pointer">&nbsp;ver mas&nbsp;</a>
+            @if (item.tipo_pqr.length >= 16) {
+              <span>{{ fn_truncate_text(item.tipo_pqr, 16) }}</span>
+              <a (click)="fn_open_close_tipo_pqr(item)" class="underline text-blue-500 text-sm cursor-pointer">&nbsp;ver mas&nbsp;</a>
+            }
+            @else {
+              {{ item.tipo_pqr }}
+            }
           }
 
         </td>
@@ -163,8 +189,13 @@
               <a (click)="fn_open_close_desicion(item)" class="underline text-blue-500 text-sm cursor-pointer">&nbsp;ver menos&nbsp;</a>
             }
             @else {
-              <span>{{ fn_truncate_text(item.desicion, 30) }}</span>
-              <a (click)="fn_open_close_desicion(item)" class="underline text-blue-500 text-sm cursor-pointer">&nbsp;ver mas&nbsp;</a>
+              @if (item.desicion.length >= 30) {
+                <span>{{ fn_truncate_text(item.desicion, 30) }}</span>
+                <a (click)="fn_open_close_desicion(item)" class="underline text-blue-500 text-sm cursor-pointer">&nbsp;ver mas&nbsp;</a>
+              }
+              @else {
+                {{ item.desicion }}
+              }
             }
           }
         </td>

@@ -1,8 +1,9 @@
-import { errorTemplate, questionTemplate, successTemplate } from "@hook/pretty-sweetalert";
+import { errorSimpleTemplate, errorTemplate, questionTemplate, successTemplate } from "@hook/pretty-sweetalert";
 import { Component, inject, model, viewChild } from "@angular/core";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { RolService } from "@component/roles/roles-service";
 import { RolLayoutModal } from "../rol-layout-modal";
+import { HttpErrorResponse } from "@angular/common/http";
 
 @Component({
   selector: "rol-modalCrear",
@@ -42,7 +43,7 @@ export class RolModalCrear {
     }
 
     const data: Record<string, any> = {
-      'nombre': this.form.controls.nombre.value,
+      'nombre': this.form.controls.nombre.value.trim(),
       'permisos': []
     }
 
@@ -84,8 +85,14 @@ export class RolModalCrear {
               }
             });
           },
-          error: (error) => {
-            swal.update(errorTemplate(error));
+          error: (httpError) => {
+            if (httpError instanceof HttpErrorResponse) {
+              swal.update(errorSimpleTemplate(httpError.error?.error));
+            }
+            else {
+              swal.update(errorTemplate(httpError));
+            }
+
             swal.fire();
           }
         });
