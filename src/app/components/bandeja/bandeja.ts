@@ -1,8 +1,8 @@
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { errorTemplate, warningTemplate } from "@hook/pretty-sweetalert";
+import { Component, inject, signal, viewChild } from "@angular/core";
 import { BandejaService, IBandejaDto } from "./bandeja-service";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
-import { Component, inject, signal, viewChild } from "@angular/core";
 import { HttpErrorResponse } from "@angular/common/http";
 import { apiConfig } from "@config/api/api.config";
 import { Table, TableModule } from "primeng/table";
@@ -145,7 +145,7 @@ export class Bandeja {
       const encode = encodeURIComponent(btoa(path));
       const link = document.createElement("a");
 
-      link.href = `${apiConfig.target}/v1/bandeja/download-file/?path=${encode}`;
+      link.href = `${apiConfig.target}/v1/bandeja/word-download/?path=${encode}`;
       link.target = "_blank";
       link.click();
     }

@@ -471,7 +471,7 @@ export class BandejaPqrLayout {
         const encode = encodeURIComponent(btoa(path));
         const link = document.createElement("a");
 
-        link.href = `${apiConfig.target}/v1/bandeja/download-file/?path=${encode}`;
+        link.href = `${apiConfig.target}/v1/bandeja/word-download/?path=${encode}`;
         link.target = "_blank";
         link.click();
       }
