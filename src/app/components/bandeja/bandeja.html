@@ -87,7 +87,7 @@
             <p-sortIcon field="asunto"/>
           </div>
         </th>
-        <th class="min-w-60" pSortableColumn="tipologia">
+        <th class="min-w-100" pSortableColumn="tipologia">
           <div class="flex justify-between">
             <span>Tipología</span>
             <p-sortIcon field="tipologia"/>
@@ -146,7 +146,7 @@
         <td>{{ item.rad_mercurio }}</td>
         <td class="lowercase">{{ item.asunto }}</td>
         <td class="lowercase">
-          @if (item.tipo_pqr_show == true) {
+          <!-- @if (item.tipo_pqr_show == true) {
             <span>{{ item.tipo_pqr }}</span><br/>
             <a (click)="fn_open_close_tipo_pqr(item)" class="underline text-blue-500 text-sm cursor-pointer">&nbsp;ver menos&nbsp;</a>
           }
@@ -156,10 +156,10 @@
               <a (click)="fn_open_close_tipo_pqr(item)" class="underline text-blue-500 text-sm cursor-pointer">&nbsp;ver mas&nbsp;</a>
             }
             @else {
-              {{ item.tipo_pqr }}
             }
-          }
+          } -->
 
+          {{ item.tipo_pqr }}
         </td>
         <td>{{ item.nic }}</td>
         <td>{{ item.dias_habiles }}</td>
