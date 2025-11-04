@@ -1,11 +1,13 @@
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from "@angular/forms";
 import { errorTemplate, warningTemplate } from "@hook/pretty-sweetalert";
 import { Component, inject, signal, viewChild } from "@angular/core";
 import { BandejaService, IBandejaDto } from "./bandeja-service";
+import { ProgressSpinnerModule } from "primeng/progressspinner";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { HttpErrorResponse } from "@angular/common/http";
 import { apiConfig } from "@config/api/api.config";
 import { Table, TableModule } from "primeng/table";
+import { CheckboxModule } from "primeng/checkbox";
 import { DatePicker } from "primeng/datepicker";
 import { MessageModule } from "primeng/message"
 import { InputText } from "primeng/inputtext";
@@ -29,9 +31,12 @@ import { TagModule } from "primeng/tag";
     }
   `,
   imports: [
+    ProgressSpinnerModule,
     ReactiveFormsModule,
+    CheckboxModule,
     SwalComponent,
     MessageModule,
+    FormsModule,
     TableModule,
     DatePicker,
     InputText,
@@ -50,6 +55,7 @@ export class Bandeja {
   protected readonly router = inject(Router);
 
   protected readonly info_row = signal<IBandejaDto | null>(null);
+  protected readonly zip_download = signal(false);
 
   protected readonly formDateFilter = new FormGroup({
     fecha_inicial: new FormControl<string>("", { validators: [Validators.required]}),
@@ -193,5 +199,58 @@ export class Bandeja {
 
   protected fn_row_mouseleave() {
     this.info_row.set(null)
+  }
+
+  protected fn_descargar_zip() {
+    const swal = this.swal();
+    const bandeja = this.bandejaService.bandeja();
+    const items = bandeja.filter(it => it.check_descargar == true);
+    const count = items.length;
+
+    if (count < 3) {
+      swal.update(warningTemplate("Para descargar el zip, se requiere minímo 3 casos con carta a proyectada."));
+      swal.fire();
+      return;
+    }
+
+    if (count > 50) {
+      swal.update(warningTemplate("Solo se puede descargar en el zip hasta 50 casos con carta proyectada."));
+      swal.fire();
+      return;
+    }
+
+    const data = {
+      casos_ids: items.map(it => it.id)
+    }
+
+    this.zip_download.set(true);
+
+    this.bandejaService.fetch_post_download("v1/bandeja/download-zip", data).subscribe({
+      next: (res) => {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(res);
+        link.download = `archivo_${this.timeStamp()}.zip`;
+        link.click();
+
+        this.zip_download.set(false);
+      },
+      error: (err) => {
+        this.zip_download.set(false);
+        console.log(err);
+      }
+    });
+  }
+
+  private timeStamp() {
+    const date = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const year = date.getFullYear();
+    const month = pad(date.getMonth() + 1);
+    const day = pad(date.getDay());
+    const hours = pad(date.getHours());
+    const minutes = pad(date.getMinutes());
+    const seconds = pad(date.getSeconds());
+
+    return `${year}${month}${day}_${hours}${minutes}${seconds}`;
   }
 }

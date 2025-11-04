@@ -58,17 +58,26 @@
           }
         </div>
         <div class="flex flex-1 items-center justify-end gap-3">
-          <p-button [text]="false" variant="outlined" size="small" icon="pi pi-file-export"
-           severity="secondary" pTooltip="Descargar zip" tooltipPosition="top" />
+          <p-button [text]="false" variant="outlined" size="small" severity="secondary"
+            pTooltip="Descargar zip" tooltipPosition="top" (onClick)="fn_descargar_zip()" [disabled]="zip_download()">
+            @if (zip_download()) {
+              <p-progress-spinner strokeWidth="5" fill="transparent" [style]="{ width: '15px', height: '15px' }" />
+            }
+            @else {
+              <i class="pi pi-file-export"></i>
+            }
+          </p-button>
 
-          <p-button [text]="false" variant="outlined" size="small" icon="pi pi-cloud-download"
-            severity="secondary" pTooltip="Descargar info tabla" tooltipPosition="left"
-            (onClick)="fn_descargar_reporte()" />
+          <p-button [text]="false" variant="outlined" size="small" severity="secondary"
+            pTooltip="Descargar info tabla" tooltipPosition="left" (onClick)="fn_descargar_reporte()">
+            <i class="pi pi-cloud-download"></i>
+          </p-button>
         </div>
       </div>
     </ng-template>
     <ng-template #header>
       <tr class="text-md!">
+        <th></th>
         <th class="min-w-45" pSortableColumn="radicado_open">
           <div class="flex justify-between">
             <span>Radicado open</span>
@@ -142,6 +151,11 @@
     </ng-template>
     <ng-template #body let-item>
       <tr class="text-sm!" (mouseover)="fn_row_mouseover(item)" (mouseleave)="fn_row_mouseleave()">
+        <td>
+          <p-checkbox [binary]="true"
+            [(ngModel)]="item.check_descargar"
+            [disabled]="item.estado_agente != 'Carta Proyectada'"/>
+        </td>
         <td>{{ item.rad_open }}</td>
         <td>{{ item.rad_mercurio }}</td>
         <td class="lowercase">{{ item.asunto }}</td>
@@ -204,15 +218,21 @@
         </td>
         <td>
           <div class="flex justify-center gap-3">
-            <p-button [text]="false" variant="outlined" size="small" icon="pi pi-cloud-download"
-              severity="secondary" pTooltip="Descargar carta proyectada" tooltipPosition="top"
-              (onClick)="fn_descargar(item)" [disabled]="item.estado_agente != 'Carta Proyectada'" />
+            <p-button [text]="false" variant="outlined" size="small" severity="secondary"
+              pTooltip="Descargar carta proyectada" tooltipPosition="top"
+              (onClick)="fn_descargar(item)" [disabled]="item.estado_agente != 'Carta Proyectada'">
+              <i class="pi pi-cloud-download"></i>
+            </p-button>
 
-            <p-button [text]="false" variant="outlined" size="small" icon="pi pi-eye"
-              severity="info" pTooltip="Ver" tooltipPosition="top" (onClick)="fn_ver(item)" />
+            <p-button [text]="false" variant="outlined" size="small" severity="info"
+              pTooltip="Ver" tooltipPosition="top" (onClick)="fn_ver(item)">
+              <i class="pi pi-eye"></i>
+            </p-button>
 
-            <p-button [text]="false" variant="outlined" size="small" icon="pi pi-pencil"
-              severity="warn" pTooltip="Editar" tooltipPosition="top" (onClick)="fn_editar(item)" />
+            <p-button [text]="false" variant="outlined" size="small" severity="warn"
+              pTooltip="Editar" tooltipPosition="top" (onClick)="fn_editar(item)">
+              <i class="pi pi-pencil"></i>
+            </p-button>
           </div>
         </td>
       </tr>

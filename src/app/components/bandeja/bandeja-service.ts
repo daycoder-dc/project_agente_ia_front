@@ -1,7 +1,7 @@
 import { FormArray, FormControl, FormGroup } from "@angular/forms";
 import { inject, Injectable, signal } from "@angular/core";
 import { BlockUIService } from "@service/blockui-service";
-import { HttpClient } from "@angular/common/http";
+import { HttpClient, HttpResponse } from "@angular/common/http";
 import { Observable } from "rxjs";
 
 @Injectable({ providedIn: "root" })
@@ -174,6 +174,19 @@ export class BandejaService {
       })
     });
   }
+
+  public fetch_post_download(path: string, body: any) {
+    return new Observable<Blob>(subs => {
+      this.http.post(path, body, { responseType: "blob"}).subscribe({
+        next: (res) => {
+          subs.next(res);
+        },
+        error: (error) => {
+          subs.error(error);
+        }
+      });
+    });
+  }
 }
 
 export interface PqrAgenteResponseDto {
@@ -272,6 +285,7 @@ export interface IBandejaDto {
   estado_agente: string;
   estado_agente_color: string;
   carta_url: string | null;
+  check_descargar: boolean;
 }
 
 export interface IBandejaChatForm {
