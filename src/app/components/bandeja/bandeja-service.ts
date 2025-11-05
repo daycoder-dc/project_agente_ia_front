@@ -175,9 +175,22 @@ export class BandejaService {
     });
   }
 
-  public fetch_post_download(path: string, body: any) {
+  public fetch_get_download_xlsx() {
     return new Observable<Blob>(subs => {
-      this.http.post(path, body, { responseType: "blob"}).subscribe({
+      this.http.get("v1/bandeja/download-xlsx", { responseType: "blob" }).subscribe({
+        next: (res) => {
+          subs.next(res);
+        },
+        error: (err) => {
+          subs.error(err);
+        }
+      });
+    });
+  }
+
+  public fetch_post_download_zip(body: any) {
+    return new Observable<Blob>(subs => {
+      this.http.post("v1/bandeja/download-zip", body, { responseType: "blob"}).subscribe({
         next: (res) => {
           subs.next(res);
         },
