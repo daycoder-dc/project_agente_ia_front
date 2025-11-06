@@ -70,7 +70,12 @@
 
           <p-button [text]="false" variant="outlined" size="small" severity="secondary"
             pTooltip="Descargar info tabla" tooltipPosition="left" (onClick)="fn_descargar_reporte()">
-            <i class="pi pi-cloud-download"></i>
+            @if (xlsx_download()) {
+              <p-progress-spinner strokeWidth="5" fill="transparent" [style]="{ width: '15px', height: '15px' }" />
+            }
+            @else {
+              <i class="pi pi-cloud-download"></i>
+            }
           </p-button>
         </div>
       </div>

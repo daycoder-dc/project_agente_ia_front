@@ -56,6 +56,7 @@ export class Bandeja {
 
   protected readonly info_row = signal<IBandejaDto | null>(null);
   protected readonly zip_download = signal(false);
+  protected readonly xlsx_download = signal(false);
 
   protected readonly formDateFilter = new FormGroup({
     fecha_inicial: new FormControl<string>("", { validators: [Validators.required]}),
@@ -152,7 +153,6 @@ export class Bandeja {
       const link = document.createElement("a");
 
       link.href = `${apiConfig.target}/v1/bandeja/word-download/?path=${encode}`;
-      link.target = "_blank";
       link.click();
     }
     else {
@@ -172,9 +172,26 @@ export class Bandeja {
   }
 
   protected fn_descargar_reporte() {
-    const link = document.createElement("a");
-    link.href = `${apiConfig.target}/v1/bandeja/download-report`;
-    link.click();
+    const swal = this.swal();
+
+    this.xlsx_download.set(true);
+
+    this.bandejaService.fetch_get_download_xlsx().subscribe({
+      next: (res) => {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(res);
+        link.download = `bandeja_reporte_${this.timeStamp()}.xlsx` ;
+        link.click();
+
+        this.xlsx_download.set(false);
+      },
+      error: (err) => {
+        this.xlsx_download.set(false);
+
+        swal.update(errorTemplate(err));
+        swal.fire();
+      }
+    });
   }
 
   protected fn_open_close_resume(item:IBandejaDto) {
@@ -219,13 +236,11 @@ export class Bandeja {
       return;
     }
 
-    const data = {
-      casos_ids: items.map(it => it.id)
-    }
+    const data = items.map(it => it.id);
 
     this.zip_download.set(true);
 
-    this.bandejaService.fetch_post_download("v1/bandeja/download-zip", data).subscribe({
+    this.bandejaService.fetch_post_download_zip(data).subscribe({
       next: (res) => {
         const link = document.createElement("a");
         link.href = URL.createObjectURL(res);
@@ -236,7 +251,9 @@ export class Bandeja {
       },
       error: (err) => {
         this.zip_download.set(false);
-        console.log(err);
+
+        swal.update(errorTemplate(err));
+        swal.fire();
       }
     });
   }
