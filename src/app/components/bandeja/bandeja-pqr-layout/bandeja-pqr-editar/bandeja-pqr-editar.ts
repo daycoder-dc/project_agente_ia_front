@@ -42,25 +42,28 @@ export class BandejaPqrEditar {
   protected readonly form = this.bandejaService.createQprForm();
 
   protected ngOnInit() {
-    const bandeja = this.bandejaPqrEditar()
+    const bandeja = this.bandejaPqrEditar();
+    bandeja.fn_disble_chat();
+
+    const client = this.client();
     const swal = this.swal();
+    const data = JSON.parse(atob(decodeURIComponent(client)));
 
     this.form.patchValue({ modo: "edit" });
 
-    this.ws.on("MODEL_PQR_COMPLETED", (data:any) => {
+    this.ws.on("MODEL_PQR_COMPLETED", (res:any) => {
       const userData = this.userDataClient.get_usuario();
 
-      if (userData?.id == data.id) {
+      if (userData?.id == res.id && data.rad_open == res.rad_open) {
         this.fn_cargar_info();
-        bandeja.fn_enable_chat();
       }
     });
 
-    this.ws.on("MODEL_PQR_ERROR", (data:any) => {
+    this.ws.on("MODEL_PQR_ERROR", (res:any) => {
       const userData = this.userDataClient.get_usuario();
 
-      if (userData?.id == data.id) {
-        swal.update(errorSimpleTemplate(data?.message));
+      if (userData?.id == res.id && data.rad_open == res.rad_open) {
+        swal.update(errorSimpleTemplate(res?.message));
         swal.fire();
       }
     });
@@ -71,7 +74,7 @@ export class BandejaPqrEditar {
   }
 
   protected fn_cargar_info() {
-    const bandejaPqr = this.bandejaPqrEditar();
+    const bandeja = this.bandejaPqrEditar();
     const swal = this.swal();
     const client = this.client();
     const data = JSON.parse(atob(decodeURIComponent(client)));
@@ -138,10 +141,6 @@ export class BandejaPqrEditar {
           this.form.controls.chat.push(chatForm);
         }
 
-        if (res.pqr_cargada == false) {
-          bandejaPqr.fn_disble_chat();
-        }
-
         res.checklist.sort((a, b) => a.id - b.id);
         for (const item of res.checklist) {
           const form_checklist = this.bandejaService.createChecklistForm();
@@ -155,8 +154,8 @@ export class BandejaPqrEditar {
           this.form.controls.checklist.push(form_checklist);
         }
 
-        if (res.is_oficina_virtual == true || res.is_verbales == true) {
-          bandejaPqr.fn_enable_chat();
+        if (res.estado.id > 2) {
+          bandeja.fn_enable_chat();
         }
 
         this.cdt.detectChanges();
