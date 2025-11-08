@@ -1,8 +1,11 @@
 import { ChangeDetectorRef, Component, inject, input, viewChild } from "@angular/core";
 import { BandejaService } from "@component/bandeja/bandeja-service";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
+import { UserDataClient } from "@service/user-data-client";
 import { BandejaPqrLayout } from "../bandeja-pqr-layout";
-import { errorTemplate } from "@hook/pretty-sweetalert";
+import { errorSimpleTemplate, errorTemplate } from "@hook/pretty-sweetalert";
+import { apiConfig } from "@config/api/api.config";
+import { io } from "socket.io-client";
 import { marked } from "marked";
 
 @Component({
@@ -27,12 +30,50 @@ export class BandejaPprVer {
   protected readonly swal = viewChild.required<SwalComponent>("mySwalPqrVer");
 
   protected readonly bandejaService = inject(BandejaService);
+  protected readonly userDataClient = inject(UserDataClient);
   protected readonly cdt = inject(ChangeDetectorRef);
 
   protected readonly form = this.bandejaService.createQprForm();
 
-  protected ngAfterViewInit() {
+  protected readonly ws = io(`${apiConfig.socket_target}/events`, {
+    path: apiConfig.socket,
+    transports: ["websocket"],
+    withCredentials: apiConfig.credentials
+  });
+
+  protected ngOnInit() {
     const bandejaPqr = this.myBandejaPqrView();
+    bandejaPqr.fn_disble_chat();
+
+    const client = this.client();
+    const swal = this.swal();
+    const data = JSON.parse(atob(decodeURIComponent(client)));
+
+    this.form.patchValue({ modo: "view" });
+
+    this.ws.on("MODEL_PQR_COMPLETED", (res:any) => {
+      const userData = this.userDataClient.get_usuario();
+
+      if (userData?.id == res.id && data.rad_open == res.rad_open) {
+        this.fn_cargar_info();
+      }
+    });
+
+    this.ws.on("MODEL_PQR_ERROR", (res:any) => {
+      const userData = this.userDataClient.get_usuario();
+
+      if (userData?.id == res.id && data.rad_open == res.rad_open) {
+        swal.update(errorSimpleTemplate(res?.message));
+        swal.fire();
+      }
+    });
+  }
+
+  protected ngAfterViewInit() {
+    this.fn_cargar_info();
+  }
+
+  protected fn_cargar_info() {
     const swal = this.swal();
     const client = this.client();
     const data = JSON.parse(atob(decodeURIComponent(client)));
@@ -108,7 +149,6 @@ export class BandejaPprVer {
           this.form.controls.checklist.push(form_checklist);
         }
 
-        bandejaPqr.fn_disble_chat();
         this.cdt.detectChanges();
       },
       error: (errorHttp) => {
