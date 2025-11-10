@@ -37,6 +37,7 @@ import { TagModule } from "primeng/tag";
     SwalComponent,
     MessageModule,
     FormsModule,
+    FormsModule,
     TableModule,
     DatePicker,
     InputText,
