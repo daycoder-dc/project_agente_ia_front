@@ -49,8 +49,8 @@
     "typeface-roboto": "^1.1.13"
   },
   "devDependencies": {
-    "@angular/build": "^20.3.7",
-    "@angular/cli": "^20.3.7",
+    "@angular/build": "^20.3.9",
+    "@angular/cli": "^20.3.9",
     "@angular/compiler-cli": "^20.3.7",
     "@types/jasmine": "~5.1.0",
     "jasmine-core": "~5.9.0",
