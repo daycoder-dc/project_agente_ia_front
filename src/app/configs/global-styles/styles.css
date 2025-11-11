@@ -72,7 +72,15 @@
   @apply p-1 rounded-sm text-sm w-full;
 }
 
-.p-datatable .p-datatable-table .p-datatable-thead tr > th button.p-button.p-button-icon-only {
+.p-datatable .p-datatable-table .p-datatable-thead tr > th .p-datatable-filter {
+  @apply flex justify-between;
+}
+
+.p-datatable .p-datatable-table .p-datatable-thead tr > th .p-datatable-filter .p-fluid {
+  @apply flex-1;
+}
+
+.p-datatable .p-datatable-table .p-datatable-thead tr > th .p-datatable-filter button.p-button.p-button-icon-only {
   @apply p-0 m-0 size-8;
 }
 

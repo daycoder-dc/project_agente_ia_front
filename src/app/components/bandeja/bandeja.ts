@@ -14,7 +14,7 @@ import { InputText } from "primeng/inputtext";
 import { IconField } from "primeng/iconfield";
 import { InputIcon } from "primeng/inputicon";
 import { FilterService } from "primeng/api";
-import { DatePipe } from "@angular/common";
+import { DatePipe, SlicePipe } from "@angular/common";
 import { Tooltip } from "primeng/tooltip";
 import { Router } from "@angular/router";
 import { Button } from "primeng/button";
@@ -40,6 +40,7 @@ import { TagModule } from "primeng/tag";
     FormsModule,
     TableModule,
     DatePicker,
+    SlicePipe,
     InputText,
     IconField,
     InputIcon,
