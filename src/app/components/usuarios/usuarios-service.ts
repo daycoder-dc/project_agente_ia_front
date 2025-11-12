@@ -34,7 +34,8 @@ export class UsuariosService {
         Validators.required,
         Validators.email,
         Validators.pattern('^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.com\.co$')
-      ]})
+      ]}),
+      area_id: new FormControl(null)
     });
   }
 
@@ -177,4 +178,5 @@ export interface FormUsuario {
   rol_id: FormControl<number>;
   proyecto_id: FormControl<number>;
   correo: FormControl<string>;
+  area_id: FormControl<string | null>
 }

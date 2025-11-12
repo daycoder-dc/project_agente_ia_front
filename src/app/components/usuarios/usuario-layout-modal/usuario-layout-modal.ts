@@ -36,6 +36,11 @@ export class UsuarioLayoutModal {
   protected readonly roles = signal<RolDto[]>([]);
   protected readonly habilitar_guardar = signal(false);
 
+  protected readonly area_items = [
+    { value: "escritas", label: "Escritas" },
+    { value: "verbales", label: "Verbales" }
+  ];
+
   protected get form() {
     return this.formUsuario();
   }
