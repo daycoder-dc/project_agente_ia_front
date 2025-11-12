@@ -6,7 +6,7 @@ import { InputText } from "primeng/inputtext";
 import { KeyFilter } from "primeng/keyfilter";
 import { Button } from "primeng/button";
 import { Dialog } from "primeng/dialog";
-import { Select } from "primeng/select";
+import { Select, SelectChangeEvent } from "primeng/select";
 import { RolDto } from "@type/rol-dto";
 
 @Component({
@@ -93,5 +93,9 @@ export class UsuarioLayoutModal {
   protected fn_is_invalid(name:string, ...errors: string[]) {
     const control =  this.form.get(name);
     return control && control.invalid && control.touched && errors.some(e => control.hasError(e));
+  }
+
+  protected fn_proyecto_change(event: SelectChangeEvent) {
+    console.log(event.value);
   }
 }

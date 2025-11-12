@@ -73,20 +73,22 @@
           <label for="proyecto">Proyecto</label>
           <p-select [options]="proyectos()" id="proyecto" name="proyecto" size="small" appendTo="body"
             formControlName="proyecto_id" optionValue="id" optionLabel="nombre"
-            [invalid]="fn_is_invalid('proyecto_id', 'required', 'min')" />
+            [invalid]="fn_is_invalid('proyecto_id', 'required', 'min')" (onChange)="fn_proyecto_change($event)" />
           @if (fn_is_invalid('proyecto_id', 'required', 'min')) {
             <small class="text-red-500 ml-3">Requerido</small>
           }
         </div>
         <!-- area -->
-        <div class="flex flex-col gap-1">
-          <label for="area">Area</label>
-          <p-select [options]="area_items" id="area_id" name="area_id" size="small" appendTo="body"
-            formControlName="area_id" [invalid]="fn_is_invalid('area_id', 'required')"/>
-          @if (fn_is_invalid('area_id', 'required')) {
-            <small class="text-red-500 ml-3">Requerido</small>
-          }
-        </div>
+        @if (form.controls.proyecto_id.value == 1) {
+          <div class="flex flex-col gap-1">
+            <label for="area">Area</label>
+            <p-select [options]="area_items" id="area_id" name="area_id" size="small" appendTo="body"
+              formControlName="area_id" [invalid]="fn_is_invalid('area_id', 'required')"/>
+            @if (fn_is_invalid('area_id', 'required')) {
+              <small class="text-red-500 ml-3">Requerido</small>
+            }
+          </div>
+        }
       </div>
     </form>
     <div class="flex justify-center gap-6 w-full mt-6">
