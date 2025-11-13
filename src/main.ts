@@ -1,6 +1,6 @@
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideAnimationsAsync } from "@angular/platform-browser/animations/async";
-import { requestInterceptor } from "@config/interceptors/request-interceptor";
+import { requestInterceptor } from "@config/interceptors/request_interceptor";
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideSweetAlert2 } from "@sweetalert2/ngx-sweetalert2";
 import { bootstrapApplication } from '@angular/platform-browser';
@@ -22,7 +22,7 @@ const appConfig: ApplicationConfig = {
     provideAnimationsAsync(),
     provideHttpClient(
       withFetch(),
-      withInterceptors([ requestInterceptor ])
+      withInterceptors([ requestInterceptor])
     ),
     providePrimeNG({
       ripple: true,
