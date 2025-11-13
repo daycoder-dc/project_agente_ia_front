@@ -34,7 +34,8 @@ export class UsuariosService {
         Validators.required,
         Validators.email,
         Validators.pattern('^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.com\.co$')
-      ]})
+      ]}),
+      area_id: new FormControl(null)
     });
   }
 
@@ -123,11 +124,11 @@ export class UsuariosService {
     });
   }
 
-  public fetch_get_usuario(filter:string, select:string) {
+  public fetch_get_usuario(filter:string) {
     return new Observable<UsuarioDto>((subs) => {
       this.block.show();
 
-      this.http.get<UsuarioDto>(`v1/usuarios/find`, { params: { filter, select }}).subscribe({
+      this.http.get<UsuarioDto>(`v1/usuarios/find`, { params: { filter }}).subscribe({
         next: (res) => {
           this.block.hide();
           subs.next(res);
@@ -177,4 +178,5 @@ export interface FormUsuario {
   rol_id: FormControl<number>;
   proyecto_id: FormControl<number>;
   correo: FormControl<string>;
+  area_id: FormControl<string | null>
 }

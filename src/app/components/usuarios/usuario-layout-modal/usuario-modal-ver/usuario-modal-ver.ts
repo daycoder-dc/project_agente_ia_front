@@ -24,13 +24,9 @@ export class UsuarioModalVer {
     const id = this.usuariosService.usuarioId();
     const swal = this.swal();
     const filter = `$.id eq ${id}`;
-    const select = `
-      $.id, $.username, persona.nombres, persona.apellidos, persona.identificacion,
-      persona.correo, rol.id, proyecto.id,
-    `;
 
     this.form.disable();
-    this.usuariosService.fetch_get_usuario(filter, select).subscribe({
+    this.usuariosService.fetch_get_usuario(filter).subscribe({
       next: (res) => {
         this.form.patchValue({
           id: res.id,
@@ -40,6 +36,7 @@ export class UsuarioModalVer {
           identificacion: res.persona.identificacion,
           rol_id: res.persona.rol?.id,
           proyecto_id: res.persona.proyecto?.id,
+          area_id: res.persona.area_id,
           correo: res.persona.correo
         });
       },

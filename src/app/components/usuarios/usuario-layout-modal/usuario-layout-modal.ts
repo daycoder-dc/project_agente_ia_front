@@ -1,12 +1,12 @@
+import { FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { Component, inject, input, output, signal } from "@angular/core";
 import { FormUsuario, UsuariosService } from "../usuarios-service";
-import { FormGroup, ReactiveFormsModule } from "@angular/forms";
+import { Select, SelectChangeEvent } from "primeng/select";
 import { ProyectoDto } from "@type/proyecto-dto";
 import { InputText } from "primeng/inputtext";
 import { KeyFilter } from "primeng/keyfilter";
 import { Button } from "primeng/button";
 import { Dialog } from "primeng/dialog";
-import { Select } from "primeng/select";
 import { RolDto } from "@type/rol-dto";
 
 @Component({
@@ -35,6 +35,13 @@ export class UsuarioLayoutModal {
   protected readonly proyectos = signal<ProyectoDto[]>([]);
   protected readonly roles = signal<RolDto[]>([]);
   protected readonly habilitar_guardar = signal(false);
+
+  protected readonly keyFilterText = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]+$/;
+
+  protected readonly area_items = [
+    { value: "escritas", label: "Escritas" },
+    { value: "verbales", label: "Verbales" }
+  ];
 
   protected get form() {
     return this.formUsuario();
@@ -81,6 +88,7 @@ export class UsuarioLayoutModal {
     this.form.controls.rol_id.enable();
     this.form.controls.proyecto_id.enable();
     this.form.controls.correo.enable();
+    this.form.controls.area_id.enable();
 
     this.habilitar_guardar.set(true);
   }
@@ -88,5 +96,16 @@ export class UsuarioLayoutModal {
   protected fn_is_invalid(name:string, ...errors: string[]) {
     const control =  this.form.get(name);
     return control && control.invalid && control.touched && errors.some(e => control.hasError(e));
+  }
+
+  protected fn_proyecto_change(event: SelectChangeEvent) {
+    this.form.controls.area_id.clearValidators();
+    this.form.controls.area_id.reset();
+
+    if (event.value == 1) { // Afinia
+      this.form.controls.area_id.setValidators(Validators.required);
+    }
+
+    this.form.controls.area_id.updateValueAndValidity();
   }
 }

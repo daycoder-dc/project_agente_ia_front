@@ -45,7 +45,8 @@ export class UsuarioModalCrear {
       'correo': this.form.controls.correo.value.trim(),
       'rol_id': this.form.controls.rol_id.value,
       'proyecto_id': this.form.controls.proyecto_id.value,
-      'sexo_id': 1 // Masculino
+      'sexo_id': 1, // Masculino
+      "area_id": this.form.controls.area_id.value,
     };
 
     swal.update(questionTemplate("¿Estás seguro de guardar este usuario?"));

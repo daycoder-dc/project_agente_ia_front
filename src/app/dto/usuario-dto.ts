@@ -13,6 +13,7 @@ export interface UsuarioDto {
     identificacion: string;
     correo: string;
     sexo_id: number;
+    area_id: string | null;
     editado_por: number;
     fecha_editado: string;
     rol?: {

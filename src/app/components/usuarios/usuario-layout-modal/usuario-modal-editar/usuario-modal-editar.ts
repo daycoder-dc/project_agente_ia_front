@@ -24,14 +24,9 @@ export class UsuarioModalEditar {
     const id = this.usuariosService.usuarioId();
     const swal = this.swal();
     const filter = `$.id eq ${id}`;
-    const select = `
-      $.id, $.username, persona.nombres, persona.apellidos, persona.identificacion,
-      persona.correo, rol.id, proyecto.id,
-    `;
 
     this.form.disable();
-
-    this.usuariosService.fetch_get_usuario(filter, select).subscribe({
+    this.usuariosService.fetch_get_usuario(filter).subscribe({
       next: (res) => {
         this.form.patchValue({
           id: res.id,
@@ -41,6 +36,7 @@ export class UsuarioModalEditar {
           identificacion: res.persona.identificacion,
           rol_id: res.persona.rol?.id,
           proyecto_id: res.persona.proyecto?.id,
+          area_id: res.persona.area_id,
           correo: res.persona.correo
         });
       },
@@ -74,7 +70,8 @@ export class UsuarioModalEditar {
       'identificacion': this.form.controls.identificacion.value.trim(),
       'correo': this.form.controls.correo.value.trim(),
       'rol_id': this.form.controls.rol_id.value,
-      'proyecto_id': this.form.controls.proyecto_id.value
+      'proyecto_id': this.form.controls.proyecto_id.value,
+      "area_id": this.form.controls.area_id.value,
     };
 
     swal.update(questionTemplate("¿Estás seguro de editar este usuario?"));
