@@ -9,10 +9,9 @@ export const HomeGuard: CanActivateFn = async () => {
   const http = inject(HttpClient);
 
   try {
-    await lastValueFrom(
-      http.get("v1/auth")
-    );
-  } catch (error) {
+    await lastValueFrom(http.get("v1/auth"));
+  }
+  catch (err) {
     return router.createUrlTree(["/"]);
   }
 
@@ -27,7 +26,8 @@ export const AccessGuard: CanActivateChildFn = async (childRoute:ActivatedRouteS
     await lastValueFrom(
       http.get("v1/menus/verify", { params: { path: state.url }})
     );
-  } catch (httpException) {
+  }
+  catch (err) {
     return router.createUrlTree(["/home"]);
   }
 
