@@ -124,11 +124,11 @@ export class UsuariosService {
     });
   }
 
-  public fetch_get_usuario(filter:string, select:string) {
+  public fetch_get_usuario(filter:string) {
     return new Observable<UsuarioDto>((subs) => {
       this.block.show();
 
-      this.http.get<UsuarioDto>(`v1/usuarios/find`, { params: { filter, select }}).subscribe({
+      this.http.get<UsuarioDto>(`v1/usuarios/find`, { params: { filter }}).subscribe({
         next: (res) => {
           this.block.hide();
           subs.next(res);

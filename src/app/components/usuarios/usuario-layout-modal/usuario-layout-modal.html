@@ -21,7 +21,7 @@
         <div class="flex flex-col gap-1">
           <label for="nombres">Nombres</label>
           <input type="text" pInputText pSize="small" id="nombres" name="nombres" maxlength="250"
-            formControlName="nombres" [invalid]="fn_is_invalid('nombres', 'required')">
+            formControlName="nombres" [invalid]="fn_is_invalid('nombres', 'required')" [pKeyFilter]="keyFilterText">
           @if (fn_is_invalid('nombres', 'required')) {
             <small class="text-red-500 ml-3">Requerido</small>
           }
@@ -63,7 +63,7 @@
         <div class="flex flex-col gap-1">
           <label for="apellidos">Apellidos</label>
           <input type="text" pInputText pSize="small" id="apellidos" name="apellidos" maxlength="250"
-            formControlName="apellidos" [invalid]="fn_is_invalid('apellidos', 'required')">
+            formControlName="apellidos" [invalid]="fn_is_invalid('apellidos', 'required')" [pKeyFilter]="keyFilterText">
           @if (fn_is_invalid('apellidos', 'required')) {
             <small class="text-red-500 ml-3">Requerido</small>
           }

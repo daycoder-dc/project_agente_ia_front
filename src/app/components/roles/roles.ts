@@ -108,7 +108,7 @@ export class Roles {
 
         if (event.checked == false) {
           const result = await lastValueFrom(
-            this.usuariosService.fetch_get_usuario(filter, "$.id")
+            this.usuariosService.fetch_get_usuario(filter)
           );
 
           if (result != null) {
