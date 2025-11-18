@@ -299,7 +299,7 @@ export interface IBandejaDto {
   estado_agente_color: string;
   carta_url: string | null;
   check_descargar: boolean;
-  pasos: number | null;
+  paso: number | null;
 }
 
 export interface IBandejaChatForm {
