@@ -8,7 +8,7 @@
     [rowsPerPageOptions]="[5,10,20]" [showCurrentPageReport]="true"
     currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros" size="small"
     [globalFilterFields]="[
-      'rad_open', 'rad_mercurio', 'asunto', 'tipo_pqr', 'nic', 'dias_habiles',
+      'rad_open', 'rad_mercurio', 'asunto', 'tipo_pqr', 'nic', 'dias_habiles', 'pasos',
       'fecha_vencimiento', 'fecha_radicacion', 'resumen_caso', 'estado_agente', 'desicion'
     ]" [showGridlines]="true">
 
@@ -131,6 +131,12 @@
             <p-sortIcon field="fecha_radicacion"/>
           </div>
         </th>
+        <th class="min-w-50" pSortableColumn="pasos">
+          <div class="flex justify-between">
+            <span>Paso</span>
+            <p-sortIcon field="pasos"/>
+          </div>
+        </th>
         <th class="min-w-90" pSortableColumn="resumen_caso">
           <div class="flex justify-between">
             <span>Resumen</span>
@@ -180,6 +186,9 @@
           <p-columnfilter field="fecha_radicacion" filterOn="input" placeholder="Buscar radicación"/>
         </th>
         <th>
+          <p-columnfilter field="pasos" filterOn="input" placeholder="Buscar paso" />
+        </th>
+        <th>
           <p-columnfilter field="resumen_caso" filterOn="input" placeholder="Buscar resumen"/>
         </th>
         <th>
@@ -206,6 +215,7 @@
         <td>{{ item.dias_habiles }}</td>
         <td>{{ item.fecha_vencimiento | date:"dd-MM-yyyy" }}</td>
         <td>{{ item.fecha_radicacion | date:"dd-MM-yyyy" }}</td>
+        <td>{{ item.paso }}</td>
         <td class="lowercase">
           <ng-container>
             <span>

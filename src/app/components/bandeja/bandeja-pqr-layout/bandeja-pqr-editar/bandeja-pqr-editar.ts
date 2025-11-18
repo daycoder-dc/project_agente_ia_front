@@ -67,6 +67,29 @@ export class BandejaPqrEditar {
         swal.fire();
       }
     });
+
+    this.ws.on("MODEL_CHAT_ERROR", (res:any) => {
+      const userData = this.userDataClient.get_usuario();
+
+      if (userData?.id == res.id && data.rad_open == res.rad_open) {
+        for (const chat of this.form.controls.chat.controls) {
+          if (chat.controls.role.value == "model" && chat.controls.loading.value == true) {
+            const fecha = new Date();
+
+            chat.patchValue({
+              loading: false,
+              message: "Error: " + res?.message,
+              username: "agente",
+              timestamp: fecha.toISOString()
+            });
+
+            this.cdt.detectChanges();
+
+            break;
+          }
+        }
+      }
+    });
   }
 
   protected ngAfterViewInit() {
