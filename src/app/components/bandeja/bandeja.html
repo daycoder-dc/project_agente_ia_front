@@ -4,8 +4,8 @@
 </div>
 <!-- Tabla -->
 <div class="flex flex-col">
-  <p-table #dtBandeja [value]="bandejaService.bandeja()" [rows]="5" [paginator]="true"
-    [rowsPerPageOptions]="[5,10,20]" [showCurrentPageReport]="true"
+  <p-table #dtBandeja [value]="bandejaService.bandeja()" [rows]="10" [paginator]="true"
+    [rowsPerPageOptions]="[10,15,20,25]" [showCurrentPageReport]="true"
     currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros" size="small"
     [globalFilterFields]="[
       'rad_open', 'rad_mercurio', 'asunto', 'tipo_pqr', 'nic', 'dias_habiles', 'pasos',
