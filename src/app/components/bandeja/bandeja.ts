@@ -5,7 +5,6 @@ import { BandejaService, IBandejaDto } from "./bandeja-service";
 import { ProgressSpinnerModule } from "primeng/progressspinner";
 import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { HttpErrorResponse } from "@angular/common/http";
-import { DatePipe, SlicePipe } from "@angular/common";
 import { apiConfig } from "@config/api/api.config";
 import { Table, TableModule } from "primeng/table";
 import { CheckboxModule } from "primeng/checkbox";
@@ -14,6 +13,7 @@ import { MessageModule } from "primeng/message"
 import { InputText } from "primeng/inputtext";
 import { IconField } from "primeng/iconfield";
 import { InputIcon } from "primeng/inputicon";
+import { SlicePipe } from "@angular/common";
 import { FilterService } from "primeng/api";
 import { Tooltip } from "primeng/tooltip";
 import { Router } from "@angular/router";
@@ -44,7 +44,6 @@ import { TagModule } from "primeng/tag";
     InputText,
     IconField,
     InputIcon,
-    DatePipe,
     TagModule,
     Tooltip,
     Button,
