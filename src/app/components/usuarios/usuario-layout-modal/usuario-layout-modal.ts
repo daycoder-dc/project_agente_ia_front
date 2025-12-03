@@ -40,7 +40,8 @@ export class UsuarioLayoutModal {
 
   protected readonly area_items = [
     { value: "escritas", label: "Escritas" },
-    { value: "verbales", label: "Verbales" }
+    { value: "verbales", label: "Verbales" },
+    { value: "todos", label: "Todos"}
   ];
 
   protected get form() {

@@ -6,9 +6,7 @@
         variant="outlined" size="small" (onClick)="fn_toggle_menu()"/>
     </div>
     <div class="flex flex-col">
-      @if (show_menu == true) {
-        <menu-items [items]="items" />
-      } @else {
+      @if (show_menu == false) {
         <ul class="flex flex-col">
           @for (item of items; track $index) {
             <li class="flex grow cursor-context-menu hover:bg-primary-50 select-none">
@@ -24,6 +22,8 @@
             </li>
           }
         </ul>
+      } @else {
+        <menu-items [items]="items" />
       }
     </div>
   </div>
