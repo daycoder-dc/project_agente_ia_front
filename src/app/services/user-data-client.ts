@@ -4,6 +4,7 @@ import { BlockUIService } from "./blockui-service";
 import { HttpClient } from "@angular/common/http";
 import { UsuarioDto } from "@type/usuario-dto";
 import { Observable } from "rxjs";
+import { MenuItem } from "primeng/api";
 
 @Injectable({ providedIn: "root" })
 export class UserDataClient {
@@ -16,6 +17,9 @@ export class UserDataClient {
   public get_usuario = this.usuario.asReadonly();
   public get_menu = this.menus.asReadonly();
 
+  public readonly menu_bar = signal<MenuItem[]>([])
+
+
   constructor() {
     this.fetch_get_suario();
     this.fetch_get_access();
@@ -25,6 +29,29 @@ export class UserDataClient {
     this.blockUI.show();
     this.http.get<MenuAccesoDto[]>("v1/menus/get-menus-access").subscribe({
       next: (res) => {
+        const transform_menu = (source:MenuAccesoDto[], targe: MenuItem[]) => {
+          for (const item of source) {
+            if (item.visible == true) {
+              const dataItem: MenuItem = {
+                label: item.nombre,
+                icon: item.icon,
+                routerLink: item.path
+              }
+
+              if (item.submenu.length > 0) {
+                dataItem.items = [];
+                transform_menu(item.submenu, dataItem.items);
+              }
+
+              targe.push(dataItem);
+            }
+          }
+        }
+
+        const menu_bar: MenuItem[] = [];
+        transform_menu(res, menu_bar);
+
+        this.menu_bar.set(menu_bar);
         this.menus.set(res);
       },
       complete: () => {
