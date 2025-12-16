@@ -2,8 +2,10 @@ import { SwalComponent } from "@sweetalert2/ngx-sweetalert2";
 import { Component, inject, viewChild } from "@angular/core";
 import { UserDataClient } from "@service/user-data-client";
 import { RouterOutlet } from "@angular/router";
-import { TopBar } from "./topbar/topbar";
-import { MenuCustom } from "./menu/menu";
+import { Menubar } from "primeng/menubar";
+import { Avatar } from "primeng/avatar";
+import { Button } from "primeng/button";
+import { Menu } from "primeng/menu";
 
 @Component({
   selector: "app-home",
@@ -20,15 +22,89 @@ import { MenuCustom } from "./menu/menu";
   imports: [
     SwalComponent,
     RouterOutlet,
-    MenuCustom,
-    TopBar,
+    Menubar,
+    Avatar,
+    Button,
+    Menu,
   ]
 })
 export class Home {
-  private readonly swal = viewChild.required<SwalComponent>("mySwalHome");
-  protected readonly userDataClient = inject(UserDataClient);
+  private readonly menu = viewChild.required<Menu>("menu");
+  private readonly userDataClient = inject(UserDataClient);
 
-  protected get welcome_name() {
+  protected readonly avatars = {
+    woman: "assets/img/women-avatar.svg",
+    man: "assets/img/man-avatar.svg"
+  }
+
+  protected get bar_menu_items() {
+    return this.userDataClient.menu_bar.asReadonly();
+  }
+
+  protected get UImenubar() {
+    return {
+      root: {
+        borderRadius: "none",
+        padding: "0"
+      },
+      colorScheme: {
+        light: {
+          root: {
+            background: "{primary.200}",
+            borderColor: "none",
+          },
+          item: {
+            color: "#FFF",
+            focusBackground: "{primary.50}",
+            activeBackground: "{primary.50}",
+            icon: {
+              color: "#FFF"
+            }
+          },
+          submenu: {
+            background: "{primary.200}",
+            color: "#FFF",
+            icon: {
+              color: "#FFF"
+            }
+          }
+        }
+      }
+    }
+  }
+
+  protected get image_avatar() {
+    const usuario = this.userDataClient.get_usuario();
+
+    return usuario &&
+      usuario.persona?.sexo_id == 2 ?
+      this.avatars.woman :
+      this.avatars.man;
+  }
+
+  protected readonly perfil_menu_items = [
+    {
+      label: 'Cerrar sesión',
+      icon: 'pi pi-times',
+      command: () => {
+        this.userDataClient.fetchLogout.subscribe({
+          complete: () => {
+            document.location.reload();
+          },
+          error: (error) => {
+            console.error(error);
+          }
+        });
+      }
+    }
+  ]
+
+  protected menu_click(e: Event) {
+    const menu = this.menu();
+    menu.toggle(e);
+  }
+
+  protected welcome_name() {
     const usuario = this.userDataClient.get_usuario();
 
     if (usuario) {
