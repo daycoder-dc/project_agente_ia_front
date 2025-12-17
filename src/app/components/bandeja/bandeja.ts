@@ -50,6 +50,7 @@ import { TagModule } from "primeng/tag";
   ]
 })
 export class Bandeja {
+  protected readonly com_dtBandeja = viewChild.required<Table<IBandejaDto>>("dtBandeja");
   protected readonly swal = viewChild.required<SwalComponent>("mySwalBandeja");
   protected readonly bandejaService = inject(BandejaService);
   protected readonly filterService = inject(FilterService);
@@ -88,17 +89,53 @@ export class Bandeja {
       }
     });
 
-    this.bandejaService.fetch_get_bandeja.subscribe({
-      error: (httpError: HttpErrorResponse) => {
-        swal.update(errorTemplate(httpError));
-        swal.fire();
+    if (this.bandejaService.bandeja().length == 0) {
+      this.bandejaService.fetch_get_bandeja.subscribe({
+        error: (httpError: HttpErrorResponse) => {
+          swal.update(errorTemplate(httpError));
+          swal.fire();
+        }
+      });
+    }
+    else {
+      const com_dtBandeja = this.com_dtBandeja();
+
+      const buscar = this.bandejaService.filtro_global_buscar();
+      const fecha_inicial = this.bandejaService.filtro_global_fecha_inicial();
+      const fecha_final = this.bandejaService.filtro_global_fecha_final();
+      const filtros_columnas = this.bandejaService.filtros_columns();
+
+      if (this.bandejaService.bandeja().length > 0) {
+        if (buscar.length > 0) {
+          com_dtBandeja.filterGlobal(buscar, "contains");
+        }
+
+        if (fecha_inicial && !fecha_final) {
+          com_dtBandeja.filter({fecha_inicial}, "fecha_radicacion", "range_date");
+          this.formDateFilter.controls.fecha_inicial.setValue(fecha_inicial);
+          this.formDateFilter.controls.fecha_final.enable();
+        }
+
+        if (fecha_inicial && fecha_final) {
+          com_dtBandeja.filter({fecha_inicial, fecha_final}, "fecha_radicacion", "range_date");
+
+          this.formDateFilter.controls.fecha_inicial.setValue(fecha_inicial);
+          this.formDateFilter.controls.fecha_final.enable();
+          this.formDateFilter.controls.fecha_final.setValue(fecha_final);
+        }
+
+        for (const columna of filtros_columnas) {
+          com_dtBandeja.filter(columna.value, columna.name, columna.mode);
+        }
       }
-    });
+    }
   }
 
   protected fn_filtro_buscar(dt: Table<IBandejaDto>, event: Event) {
     const input = event.target as HTMLInputElement;
-    dt.filterGlobal(input.value, 'contains')
+    dt.filterGlobal(input.value, 'contains');
+
+    this.bandejaService.filtro_global_buscar.set(input.value);
   }
 
   protected fn_filtro_fecha_inicial(dt: Table<IBandejaDto>) {
@@ -114,6 +151,7 @@ export class Bandeja {
     }
 
     dt.filter({fecha_inicial}, "fecha_radicacion", "range_date");
+    this.bandejaService.filtro_global_fecha_inicial.set(fecha_inicial);
   }
 
   protected fn_filtro_fecha_final(dt: Table<IBandejaDto>) {
@@ -121,6 +159,7 @@ export class Bandeja {
     const fecha_final = this.formDateFilter.controls.fecha_final.value;
 
     dt.filter({fecha_inicial, fecha_final}, "fecha_radicacion", "range_date");
+    this.bandejaService.filtro_global_fecha_final.set(fecha_final);
   }
 
   protected fn_ver(dto:IBandejaDto) {
@@ -136,6 +175,7 @@ export class Bandeja {
 
   protected fn_editar(dto:IBandejaDto) {
     const client = { id: dto.id, rad_open: dto.rad_open };
+    const tbBandeja = this.com_dtBandeja();
 
     const json = JSON.stringify(client);
     const encode = encodeURIComponent(btoa(json));
@@ -143,6 +183,21 @@ export class Bandeja {
     this.router.navigate(["/home/bandeja-editar/"], {
       queryParams: { client: encode }
     });
+
+    const filtros_columns: Record<string, any>[] = [];
+    this.bandejaService.filtros_columns.set([]);
+
+    for (const column in tbBandeja.filters) {
+      const items = tbBandeja.filters[column];
+
+      if (!Array.isArray(items)) {
+        if (items.value) {
+          filtros_columns.push({ name: column, value: items.value, mode: items.matchMode });
+        }
+      }
+    }
+
+    this.bandejaService.filtros_columns.set(filtros_columns);
   }
 
   protected fn_descargar(dto:IBandejaDto) {
