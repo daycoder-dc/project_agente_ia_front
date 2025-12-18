@@ -14,24 +14,24 @@
 
     <ng-template #caption>
       <div class="flex py-3">
-        <div class="flex gap-3 items-center" [formGroup]="formDateFilter">
+        <div class="flex gap-3 items-center" [formGroup]="formFilter">
           <!-- filtro - buscador -->
           <p-iconfield iconPosition="left">
             <p-inputicon>
               <i class="pi pi-search"></i>
             </p-inputicon>
             <input type="text" pInputText pSize="small" placeholder="Buscar palabra clave"
-              (input)="fn_filtro_buscar(dtBandeja, $event)">
+              (input)="fn_filtro_buscar(dtBandeja, $event)" formControlName="buscar_all">
           </p-iconfield>
 
           <!-- filtro - fechas -->
           <div class="flex items-center gap-3">
-            <p-datepicker iconDisplay="input" [showIcon]="true" size="small" placeholder="dd/mm/aaaa"
+            <p-datepicker #fecha_inicial iconDisplay="input" [showIcon]="true" size="small" placeholder="dd/mm/aaaa"
               className="min-w-45"
               (onSelect)="fn_filtro_fecha_inicial(dtBandeja)" formControlName="fecha_inicial"
               (onClear)="fn_filtro_fecha_inicial(dtBandeja)" [showClear]="true" />
 
-            <p-datepicker iconDisplay="input" [showIcon]="true" size="small" placeholder="dd/mm/aaaa"
+            <p-datepicker #fecha_final iconDisplay="input" [showIcon]="true" size="small" placeholder="dd/mm/aaaa"
               (onSelect)="fn_filtro_fecha_final(dtBandeja)" formControlName="fecha_final"
               [minDate]="get_fecha_inicial"/>
           </div>

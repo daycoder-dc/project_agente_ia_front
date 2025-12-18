@@ -1,7 +1,7 @@
 import { FormArray, FormControl, FormGroup } from "@angular/forms";
 import { inject, Injectable, signal } from "@angular/core";
 import { BlockUIService } from "@service/blockui-service";
-import { HttpClient, HttpResponse } from "@angular/common/http";
+import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 
 @Injectable({ providedIn: "root" })
@@ -9,6 +9,10 @@ export class BandejaService {
   private readonly block = inject(BlockUIService);
   private readonly http = inject(HttpClient);
   public readonly bandeja = signal<IBandejaDto[]>([]);
+  public readonly filtro_global_buscar = signal("");
+  public readonly filtro_global_fecha_inicial = signal<string | null>(null);
+  public readonly filtro_global_fecha_final = signal<string | null>(null);
+  public readonly filtros_columns = signal<any[]>([]);
 
   public createQprForm() {
     return new FormGroup<IPqrForm>({
