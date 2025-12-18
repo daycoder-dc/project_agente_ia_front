@@ -51,6 +51,7 @@ import { TagModule } from "primeng/tag";
 })
 export class Bandeja {
   protected readonly com_dtBandeja = viewChild.required<Table<IBandejaDto>>("dtBandeja");
+
   protected readonly swal = viewChild.required<SwalComponent>("mySwalBandeja");
   protected readonly bandejaService = inject(BandejaService);
   protected readonly filterService = inject(FilterService);
@@ -60,8 +61,9 @@ export class Bandeja {
   protected readonly zip_download = signal(false);
   protected readonly xlsx_download = signal(false);
 
-  protected readonly formDateFilter = new FormGroup({
-    fecha_inicial: new FormControl<string>("", { validators: [Validators.required]}),
+  protected readonly formFilter = new FormGroup({
+    buscar_all: new FormControl<string>(""),
+    fecha_inicial: new FormControl<string>(""),
     fecha_final: new FormControl<string>({ value: "", disabled: true })
   });
 
@@ -108,20 +110,21 @@ export class Bandeja {
       if (this.bandejaService.bandeja().length > 0) {
         if (buscar.length > 0) {
           com_dtBandeja.filterGlobal(buscar, "contains");
+          this.formFilter.controls.buscar_all.setValue(buscar);
         }
 
         if (fecha_inicial && !fecha_final) {
           com_dtBandeja.filter({fecha_inicial}, "fecha_radicacion", "range_date");
-          this.formDateFilter.controls.fecha_inicial.setValue(fecha_inicial);
-          this.formDateFilter.controls.fecha_final.enable();
+          this.formFilter.controls.fecha_inicial.setValue(fecha_inicial);
+          this.formFilter.controls.fecha_final.enable();
         }
 
         if (fecha_inicial && fecha_final) {
           com_dtBandeja.filter({fecha_inicial, fecha_final}, "fecha_radicacion", "range_date");
 
-          this.formDateFilter.controls.fecha_inicial.setValue(fecha_inicial);
-          this.formDateFilter.controls.fecha_final.enable();
-          this.formDateFilter.controls.fecha_final.setValue(fecha_final);
+          this.formFilter.controls.fecha_inicial.setValue(fecha_inicial);
+          this.formFilter.controls.fecha_final.enable();
+          this.formFilter.controls.fecha_final.setValue(fecha_final);
         }
 
         for (const columna of filtros_columnas) {
@@ -139,15 +142,15 @@ export class Bandeja {
   }
 
   protected fn_filtro_fecha_inicial(dt: Table<IBandejaDto>) {
-    const fecha_inicial = this.formDateFilter.controls.fecha_inicial.value;
+    const fecha_inicial = this.formFilter.controls.fecha_inicial.value;
 
-    if (this.formDateFilter.controls.fecha_inicial.valid) {
-      this.formDateFilter.controls.fecha_final.enable();
+    if (this.formFilter.controls.fecha_inicial.valid) {
+      this.formFilter.controls.fecha_final.enable();
     }
 
-    if (this.formDateFilter.controls.fecha_inicial.invalid) {
-      this.formDateFilter.controls.fecha_final.reset();
-      this.formDateFilter.controls.fecha_final.disable();
+    if (this.formFilter.controls.fecha_inicial.invalid) {
+      this.formFilter.controls.fecha_final.reset();
+      this.formFilter.controls.fecha_final.disable();
     }
 
     dt.filter({fecha_inicial}, "fecha_radicacion", "range_date");
@@ -155,8 +158,8 @@ export class Bandeja {
   }
 
   protected fn_filtro_fecha_final(dt: Table<IBandejaDto>) {
-    const fecha_inicial = this.formDateFilter.controls.fecha_inicial.value;
-    const fecha_final = this.formDateFilter.controls.fecha_final.value;
+    const fecha_inicial = this.formFilter.controls.fecha_inicial.value;
+    const fecha_final = this.formFilter.controls.fecha_final.value;
 
     dt.filter({fecha_inicial, fecha_final}, "fecha_radicacion", "range_date");
     this.bandejaService.filtro_global_fecha_final.set(fecha_final);
@@ -218,7 +221,7 @@ export class Bandeja {
   }
 
   protected get get_fecha_inicial() {
-    const fecha_inicial = this.formDateFilter.controls.fecha_inicial.value;
+    const fecha_inicial = this.formFilter.controls.fecha_inicial.value;
 
     if (fecha_inicial) {
       return new Date(fecha_inicial)
