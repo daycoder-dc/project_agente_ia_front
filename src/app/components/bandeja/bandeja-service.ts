@@ -83,6 +83,7 @@ export class BandejaService {
 
       this.http.get<IBandejaDto[]>("v1/bandeja/all").subscribe({
         next: (res) => {
+          console.log(res);
           this.bandeja.set(res);
         },
         complete: () => {
@@ -304,6 +305,7 @@ export interface IBandejaDto {
   carta_url: string | null;
   check_descargar: boolean;
   paso: number | null;
+  fecha_procesamiento: string | null;
 }
 
 export interface IBandejaChatForm {

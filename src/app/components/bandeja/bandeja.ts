@@ -167,6 +167,7 @@ export class Bandeja {
 
   protected fn_ver(dto:IBandejaDto) {
     const client = { id: dto.id, rad_open: dto.rad_open };
+    const tbBandeja = this.com_dtBandeja();
 
     const json = JSON.stringify(client);
     const encode = encodeURIComponent(btoa(json));
@@ -174,6 +175,21 @@ export class Bandeja {
     this.router.navigate(["/home/bandeja-ver/"], {
       queryParams: {  client: encode }
     });
+
+    const filtros_columns: Record<string, any>[] = [];
+    this.bandejaService.filtros_columns.set([]);
+
+    for (const column in tbBandeja.filters) {
+      const items = tbBandeja.filters[column];
+
+      if (!Array.isArray(items)) {
+        if (items.value) {
+          filtros_columns.push({ name: column, value: items.value, mode: items.matchMode });
+        }
+      }
+    }
+
+    this.bandejaService.filtros_columns.set(filtros_columns);
   }
 
   protected fn_editar(dto:IBandejaDto) {

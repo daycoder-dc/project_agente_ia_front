@@ -9,7 +9,8 @@
     currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros" size="small"
     [globalFilterFields]="[
       'rad_open', 'rad_mercurio', 'asunto', 'tipo_pqr', 'nic', 'dias_habiles', 'paso',
-      'fecha_vencimiento', 'fecha_radicacion', 'resumen_caso', 'estado_agente', 'desicion'
+      'fecha_vencimiento', 'fecha_radicacion', 'resumen_caso', 'estado_agente', 'desicion',
+      'fecha_procesamiento'
     ]" [showGridlines]="true">
 
     <ng-template #caption>
@@ -149,6 +150,12 @@
             <p-sortIcon field="desicion"/>
           </div>
         </th>
+        <th class="min-w-60" pSortableColumn="fecha_procesamiento">
+          <div class="flex justify-between">
+            <span>Fecha procesamiento</span>
+            <p-sortIcon field="fecha_procesamiento"/>
+          </div>
+        </th>
         <th class="min-w-55" pSortableColumn="estado_agente">
           <div class="flex justify-between">
             <span>Estado agente</span>
@@ -244,6 +251,7 @@
             </a>
           </ng-container>
         </td>
+        <td>{{ item.fecha_procesamiento }}</td>
         <td>
           <p-tag [severity]="item.estado_agente_color" [value]="item.estado_agente" />
         </td>
