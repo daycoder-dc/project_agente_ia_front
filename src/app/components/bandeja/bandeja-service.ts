@@ -83,7 +83,6 @@ export class BandejaService {
 
       this.http.get<IBandejaDto[]>("v1/bandeja/all").subscribe({
         next: (res) => {
-          console.log(res);
           this.bandeja.set(res);
         },
         complete: () => {
