@@ -67,6 +67,15 @@ export class BandejaPqrLayout {
   protected readonly document_loaded = signal(false);
   protected readonly buttonBlocked = signal(false);
   protected readonly carta_url = signal("");
+  protected readonly mostrar_preguntas = signal(false);
+
+  protected readonly lista_pregunstas = [
+    "¿Se cumplen los requisitos para emitir carta?",
+    "¿Por qué el caso debe ser escalado a pruebas?",
+    "¿Cuáles son los consumos del cliente?",
+    "¿Por qué reclama el cliente?",
+    "Regalame la información del cliente",
+  ];
 
   protected readonly tipo_anexos = [
     { label: "Consumos", value: "consumos" },
@@ -179,6 +188,10 @@ export class BandejaPqrLayout {
         swal.fire();
       }
     });
+  }
+
+  protected fn_mostrar_preguntas() {
+    this.mostrar_preguntas.update((value) => !value);
   }
 
   protected fn_resaltar() {
