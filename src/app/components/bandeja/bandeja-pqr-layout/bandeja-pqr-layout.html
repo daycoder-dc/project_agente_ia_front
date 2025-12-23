@@ -263,11 +263,15 @@
                           </div>
                         </div>
                       }
+                      <!-- panel de preguntas -->
                       @if (formChat.controls.file.value == null && mostrar_preguntas()) {
                         <div class="absolute bottom-0 left-0 w-full bg-white/95 border-t border-gray-200 shadow-lg animate-fadeIn overflow-hidden">
                           <div class="flex gap-5 items-center justify-between px-4 py-3 flex-nowrap overflow-x-auto">
                             @for (question of lista_pregunstas; track $index) {
-                              <span class="whitespace-nowrap bg-gray-200 rounded-full p-2 cursor-pointer hover:bg-primary-50 text-xs">{{ question }}</span>
+                              <span class="whitespace-nowrap bg-gray-200 rounded-full p-2 cursor-pointer hover:bg-primary-50 text-xs"
+                                (click)="fn_preguntar_chat($index)">
+                                {{ question }}
+                              </span>
                             }
                           </div>
                         </div>
