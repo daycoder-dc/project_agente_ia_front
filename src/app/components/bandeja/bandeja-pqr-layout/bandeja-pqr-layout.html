@@ -263,6 +263,19 @@
                           </div>
                         </div>
                       }
+                      <!-- panel de preguntas -->
+                      @if (formChat.controls.file.value == null && mostrar_preguntas()) {
+                        <div class="absolute bottom-0 left-0 w-full bg-white/95 border-t border-gray-200 shadow-lg animate-fadeIn overflow-hidden">
+                          <div class="flex gap-5 items-center justify-between px-4 py-3 flex-nowrap overflow-x-auto">
+                            @for (question of lista_pregunstas; track $index) {
+                              <span class="whitespace-nowrap bg-gray-200 rounded-full p-2 cursor-pointer hover:bg-primary-50 text-xs"
+                                (click)="fn_preguntar_chat($index)">
+                                {{ question }}
+                              </span>
+                            }
+                          </div>
+                        </div>
+                      }
                     </div>
                     <!-- acciones -->
                     @if (permiso_chat.p_ver == true && (permiso_chat.p_crear == true || permiso_chat.p_editar == true)) {
@@ -274,8 +287,12 @@
                         </div>
                         <div class="flex justify-center gap-4">
                           <p-button [text]="false" variant="outlined" severity="secondary" icon="pi pi-cloud-upload"
-                            pTooltip="Cargar" tooltipPosition="top" (onClick)="fn_chat_cargar_anexo()"
-                            [disabled]="buttonBlocked() || formChat.controls.file.value != null"/>
+                          pTooltip="Cargar" tooltipPosition="top" (onClick)="fn_chat_cargar_anexo()"
+                          [disabled]="buttonBlocked() || formChat.controls.file.value != null"/>
+
+                          <p-button [text]="false" variant="outlined" severity="secondary" icon="pi   pi-question-circle"
+                          pTooltip="Preguntar" tooltipPosition="top" (onClick)="fn_mostrar_preguntas()"
+                          [disabled]="buttonBlocked()"/>
 
                           <p-button [text]="false" variant="outlined" severity="info" icon="pi pi-send" pTooltip="Enviar"
                             tooltipPosition="top" (onClick)="fn_chat_send()" [disabled]="buttonBlocked()" />

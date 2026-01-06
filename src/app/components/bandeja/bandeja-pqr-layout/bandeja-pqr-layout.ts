@@ -67,6 +67,15 @@ export class BandejaPqrLayout {
   protected readonly document_loaded = signal(false);
   protected readonly buttonBlocked = signal(false);
   protected readonly carta_url = signal("");
+  protected readonly mostrar_preguntas = signal(false);
+
+  protected readonly lista_pregunstas = [
+    "¿Se cumplen los requisitos para emitir carta?",
+    "¿Por qué el caso debe ser escalado a pruebas?",
+    "¿Cuáles son los consumos del cliente?",
+    "¿Por qué reclama el cliente?",
+    "Regalame la información del cliente",
+  ];
 
   protected readonly tipo_anexos = [
     { label: "Consumos", value: "consumos" },
@@ -179,6 +188,78 @@ export class BandejaPqrLayout {
         swal.fire();
       }
     });
+  }
+
+  protected fn_preguntar_chat(index: number) {
+    this.mostrar_preguntas.update((value) => !value);
+
+    const message = this.lista_pregunstas[index];
+
+    const user = this.userDataClient.get_usuario();
+    const container = this.chatContainer();
+    const form = this.pqrForm();
+    const swal = this.swal();
+
+    const form_data = new FormData();
+    const date = new Date();
+
+    const tipo_anexo = this.formChat.controls.tipo_anexo.value;
+    const username = `${user?.persona.nombres} ${user?.persona.apellidos}`;
+
+    const formUser = this.bandejaService.createChatForm();
+    const formModel = this.bandejaService.createChatForm();
+
+    formUser.patchValue({
+      role: "user",
+      username: username,
+      message: `<p>${message}</p>`,
+      timestamp: date.toISOString()
+    });
+
+    form_data.append("data", JSON.stringify({
+      id: form.controls.id.value,
+      username,
+      message,
+      tipo_anexo,
+      timestamp: date.toISOString()
+    }));
+
+    formModel.patchValue({
+      role: "model",
+      username: "Agente",
+      loading: true
+    });
+
+    form.controls.chat.push(formUser);
+    form.controls.chat.push(formModel);
+
+    this.formChat.reset();
+    this.formChat.disable();
+    this.formChat.updateValueAndValidity();
+    this.buttonBlocked.set(true);
+
+    if (container) {
+      container.nativeElement.scrollTop = container.nativeElement.scrollHeight;
+      this.cdr.detectChanges();
+    }
+
+    this.bandejaService.fetch_post_chat(form_data).subscribe({
+      error: (httpError) => {
+        this.formChat.enable();
+        this.buttonBlocked.set(false);
+
+        form.controls.chat.removeAt(
+          form.controls.chat.length - 1
+        );
+
+        swal.update(errorTemplate(httpError));
+        swal.fire();
+      }
+    });
+  }
+
+  protected fn_mostrar_preguntas() {
+    this.mostrar_preguntas.update((value) => !value);
   }
 
   protected fn_resaltar() {

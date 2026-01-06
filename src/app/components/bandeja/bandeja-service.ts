@@ -304,6 +304,7 @@ export interface IBandejaDto {
   carta_url: string | null;
   check_descargar: boolean;
   paso: number | null;
+  fecha_procesamiento: string | null;
 }
 
 export interface IBandejaChatForm {
